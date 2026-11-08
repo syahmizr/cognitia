@@ -1,11 +1,40 @@
-<div class="mx-auto w-full max-w-6xl">
+<div class="mx-auto w-full max-w-6xl animate-enter">
     <x-page-header :heading="__('Administration')"
         :subheading="__('Anonymous system statistics. Administrators cannot access identifiable child information.')" />
 
-    <div class="grid gap-4 sm:grid-cols-3">
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <x-stat-card :label="__('User accounts')" :value="$userCount" icon="users" :href="route('admin.users.index')" />
         <x-stat-card :label="__('Child profiles')" :value="$childCount" icon="user-group" />
         <x-stat-card :label="__('Screenings completed')" :value="$assessmentCount" icon="clipboard-document-check" />
         <x-stat-card :label="__('Observations submitted')" :value="$observationCount" icon="document-text" />
+    </div>
+
+    <div class="mt-6 grid gap-6 lg:grid-cols-5">
+        <flux:card class="lg:col-span-3">
+            <flux:heading>{{ __('Screenings completed per month') }}</flux:heading>
+            <flux:text class="mb-4 text-xs">{{ __('Last six months') }}</flux:text>
+            <x-bar-chart :items="$monthlyScreenings" height="h-40" :label="__('Screenings completed per month')" />
+        </flux:card>
+
+        <flux:card class="lg:col-span-2">
+            <div class="mb-3 flex items-center justify-between">
+                <flux:heading>{{ __('Recent activity') }}</flux:heading>
+                <flux:link :href="route('admin.audit-log')" wire:navigate class="text-sm">{{ __('Audit log') }}</flux:link>
+            </div>
+            <ul class="space-y-2.5">
+                @forelse ($recentActivity as $log)
+                    <li class="flex items-start justify-between gap-3 text-sm" wire:key="activity-{{ $log->id }}">
+                        <div class="min-w-0">
+                            <code class="text-xs">{{ $log->action }}</code>
+                            <div class="truncate text-xs text-zinc-500">{{ $log->actor?->name ?? __('System') }}</div>
+                        </div>
+                        <span class="shrink-0 text-xs text-zinc-500">{{ $log->created_at->diffForHumans(short: true) }}</span>
+                    </li>
+                @empty
+                    <flux:text class="text-sm">{{ __('No activity yet.') }}</flux:text>
+                @endforelse
+            </ul>
+        </flux:card>
     </div>
 
     <div class="mt-6 grid gap-6 lg:grid-cols-3">

@@ -5,6 +5,11 @@
             :description="__('Enter your details below to get started')"
         />
 
+        <div class="rounded-lg border border-teal-200 bg-teal-50 p-3 text-sm text-teal-900 dark:border-teal-800 dark:bg-teal-950 dark:text-teal-100">
+            <p><strong>{{ __('Parents:') }}</strong> {{ __('after registering you can create your child\'s profile.') }}</p>
+            <p class="mt-1"><strong>{{ __('Caregivers and educators:') }}</strong> {{ __('register with the email address your invitation was sent to.') }}</p>
+        </div>
+
         <form method="POST" action="{{ route('register.store') }}" class="flex flex-col gap-6">
             @csrf
 

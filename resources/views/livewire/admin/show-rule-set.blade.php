@@ -20,7 +20,7 @@
     @if ($ruleSet->isEditable())
         @if ($validationErrors === [])
             <flux:callout variant="success" icon="check-circle" class="mb-6">
-                <flux:callout.text>{{ __('Validation passed: exactly one rule fires for every possible score (0–20) and age (16–30 months).') }}</flux:callout.text>
+                <flux:callout.text>{{ __('Validation passed: in each stage exactly one rule fires for every possible case (score 0–20 × age 16–30 months; Follow-Up 0–7 failed items).') }}</flux:callout.text>
             </flux:callout>
         @else
             <flux:callout variant="danger" icon="x-circle" class="mb-6">
@@ -57,25 +57,26 @@
         @foreach ($ruleSet->rules as $rule)
             <flux:card wire:key="rule-{{ $rule->id }}" class="space-y-3">
                 <div class="flex flex-wrap items-center gap-2">
-                    <flux:badge size="sm" color="blue">{{ $rule->code }}</flux:badge>
+                    <flux:badge size="sm" color="teal">{{ $rule->code }}</flux:badge>
+                    <flux:badge size="sm">{{ $rule->stage->label() }}</flux:badge>
                     <flux:heading>{{ $rule->name }}</flux:heading>
                     <flux:text class="ms-auto text-xs">{{ __('Priority :priority', ['priority' => $rule->priority]) }}</flux:text>
                 </div>
 
                 <div class="rounded-lg bg-zinc-50 p-3 font-mono text-sm dark:bg-zinc-800">
-                    <div><span class="font-semibold text-blue-600 dark:text-blue-400">IF</span></div>
+                    <div><span class="font-semibold text-teal-700 dark:text-teal-300">IF</span></div>
                     @foreach ($rule->conditions as $condition)
                         <div class="flex items-center gap-2 ps-4" wire:key="condition-{{ $condition->id }}">
-                            @if (! $loop->first)<span class="font-semibold text-blue-600 dark:text-blue-400">AND</span>@endif
+                            @if (! $loop->first)<span class="font-semibold text-teal-700 dark:text-teal-300">AND</span>@endif
                             <span>{{ $condition->describe() }}</span>
                             @if ($ruleSet->isEditable())
                                 <flux:button size="xs" variant="ghost" icon="pencil" wire:click="editCondition({{ $condition->id }})" />
                             @endif
                         </div>
                     @endforeach
-                    <div><span class="font-semibold text-blue-600 dark:text-blue-400">THEN</span></div>
+                    <div><span class="font-semibold text-teal-700 dark:text-teal-300">THEN</span></div>
                     <div class="ps-4">
-                        {{ $rule->concludes_risk_level->label() }} · {{ $rule->concludes_outcome->label() }} · {{ __('recommendation :code', ['code' => $rule->recommendation->code]) }}
+                        @if ($rule->stage !== \App\Enums\RuleStage::Followup){{ $rule->concludes_risk_level->label() }} · @endif{{ $rule->concludes_outcome->label() }} · {{ __('recommendation :code', ['code' => $rule->recommendation->code]) }}
                     </div>
                 </div>
 

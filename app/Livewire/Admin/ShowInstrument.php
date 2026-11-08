@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Actions\KnowledgeBase\ActivateInstrumentVersion;
 use App\Enums\AnswerValue;
+use App\Enums\VersionStatus;
 use App\Models\AuditLog;
 use App\Models\InstrumentVersion;
 use Flux\Flux;
@@ -122,6 +123,24 @@ class ShowInstrument extends Component
 
         Flux::modal('activate-version')->close();
         Flux::toast(variant: 'success', text: __('Version activated.'));
+    }
+
+    /**
+     * Withdraw the active version so screening becomes unavailable (e.g. if permission is withdrawn).
+     * Past results keep referring to it; screenings already in progress can still be submitted.
+     */
+    public function retire(): void
+    {
+        $this->authorize('manage-knowledge-base');
+
+        abort_unless($this->instrumentVersion->status === VersionStatus::Active, 403);
+
+        $this->instrumentVersion->update(['status' => VersionStatus::Retired]);
+
+        AuditLog::record('instrument.retired', $this->instrumentVersion);
+
+        Flux::modal('retire-version')->close();
+        Flux::toast(text: __('Version retired. New screenings are unavailable until another version is activated.'));
     }
 
     /**

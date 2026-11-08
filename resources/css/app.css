@@ -23,16 +23,48 @@
     --color-zinc-900: #171717;
     --color-zinc-950: #0a0a0a;
 
-    --color-accent: var(--color-neutral-800);
-    --color-accent-content: var(--color-neutral-800);
+    /* Cognitia accent: calm teal. teal-700 on white meets WCAG AA (5.5:1) for button text. */
+    --color-accent: var(--color-teal-700);
+    --color-accent-content: var(--color-teal-700);
     --color-accent-foreground: var(--color-white);
+
+    --animate-enter: enter 0.35s ease-out both;
+
+    @keyframes enter {
+        from {
+            opacity: 0;
+            transform: translateY(6px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
 }
 
 @layer theme {
     .dark {
-        --color-accent: var(--color-white);
-        --color-accent-content: var(--color-white);
-        --color-accent-foreground: var(--color-neutral-800);
+        --color-accent: var(--color-teal-400);
+        --color-accent-content: var(--color-teal-300);
+        --color-accent-foreground: var(--color-zinc-950);
+    }
+}
+
+[x-cloak] {
+    display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animate-enter {
+        animation: none;
+    }
+}
+
+@media print {
+    [data-flux-sidebar],
+    [data-flux-header],
+    .print\:hidden {
+        display: none !important;
     }
 }
 

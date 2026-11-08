@@ -32,7 +32,7 @@ class ShowObservation extends Component
     {
         $this->authorize('view', $this->observationReport);
 
-        $report = $this->observationReport->load(['supersedes', 'amendments', 'child']);
+        $report = $this->observationReport->load(['supersedes', 'amendments', 'child', 'responses']);
 
         return view('livewire.observations.show-observation', [
             'report' => $report,

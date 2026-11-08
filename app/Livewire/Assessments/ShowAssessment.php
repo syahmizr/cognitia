@@ -10,6 +10,11 @@ use Livewire\Component;
 #[Title('Screening result')]
 class ShowAssessment extends Component
 {
+    /**
+     * Observations recorded within this many days before the screening are shown as context.
+     */
+    private const OBSERVATION_WINDOW_DAYS = 90;
+
     public Assessment $assessment;
 
     /**
@@ -20,6 +25,10 @@ class ShowAssessment extends Component
         $this->authorize('view', $assessment);
 
         $this->assessment = $assessment;
+
+        if (! $assessment->isCompleted()) {
+            $this->redirectRoute('screening.show', $assessment, navigate: true);
+        }
     }
 
     /**
@@ -29,8 +38,29 @@ class ShowAssessment extends Component
     {
         $this->authorize('view', $this->assessment);
 
+        $assessment = $this->assessment->load([
+            'child',
+            'completedBy',
+            'responses.checklistItem',
+            'followupResult.itemResults.checklistItem',
+        ]);
+
+        $completedAt = $assessment->completed_at ?? now();
+
         return view('livewire.assessments.show-assessment', [
-            'assessment' => $this->assessment->load(['child', 'responses.checklistItem', 'completedBy']),
+            'assessment' => $assessment,
+            'followup' => $assessment->followupResult,
+            'previous' => $assessment->child->assessments()
+                ->completed()
+                ->where('completed_at', '<', $completedAt)
+                ->latest('completed_at')
+                ->first(),
+            'relatedObservations' => $assessment->child->observationReports()
+                ->whereBetween('observed_on', [$completedAt->copy()->subDays(self::OBSERVATION_WINDOW_DAYS)->toDateString(), $completedAt->toDateString()])
+                ->latest('observed_on')
+                ->get(),
+            'observationWindowDays' => self::OBSERVATION_WINDOW_DAYS,
+            'canRecordFollowup' => auth()->user()?->can('recordFollowup', $assessment) ?? false,
         ]);
     }
 }

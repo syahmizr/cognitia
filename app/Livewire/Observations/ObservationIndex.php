@@ -3,9 +3,10 @@
 namespace App\Livewire\Observations;
 
 use App\Enums\ChildMemberRole;
+use App\Enums\ObservationEnvironment;
 use App\Livewire\Concerns\ResolvesLinkedChild;
 use Illuminate\Contracts\View\View;
-use Illuminate\Validation\Rule;
+use Illuminate\Database\Eloquent\Builder;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -18,7 +19,16 @@ class ObservationIndex extends Component
     use WithPagination;
 
     #[Url]
+    public string $search = '';
+
+    #[Url]
     public string $role = '';
+
+    #[Url]
+    public string $environment = '';
+
+    #[Url]
+    public string $sort = 'newest';
 
     /**
      * Ensure the user is linked to a child.
@@ -29,12 +39,21 @@ class ObservationIndex extends Component
     }
 
     /**
-     * Reset pagination when the filter changes.
+     * Return to the first page whenever a filter changes.
      */
-    public function updatedRole(): void
+    public function updated(string $property): void
     {
-        $this->validate(['role' => ['nullable', Rule::enum(ChildMemberRole::class)]]);
+        if (in_array($property, ['search', 'role', 'environment', 'sort'], true)) {
+            $this->resetPage();
+        }
+    }
 
+    /**
+     * Clear every filter.
+     */
+    public function clearFilters(): void
+    {
+        $this->reset('search', 'role', 'environment', 'sort');
         $this->resetPage();
     }
 
@@ -47,7 +66,7 @@ class ObservationIndex extends Component
         $user = $this->user();
         $isParent = $user->isParentOf($child);
 
-        $query = $child->observationReports()->with('supersedes')->latest('observed_on')->latest('submitted_at');
+        $query = $child->observationReports()->withCount('responses');
 
         if (! $isParent) {
             $query->where('observer_user_id', $user->id);
@@ -55,11 +74,31 @@ class ObservationIndex extends Component
             $query->where('observer_role', $this->role);
         }
 
+        if (ObservationEnvironment::tryFrom($this->environment) !== null) {
+            $query->where('environment', $this->environment);
+        }
+
+        if (trim($this->search) !== '') {
+            $term = '%'.trim($this->search).'%';
+
+            $query->where(fn (Builder $inner) => $inner
+                ->where('content', 'like', $term)
+                ->orWhere('environment_detail', 'like', $term)
+                ->orWhere('observer_name', 'like', $term)
+                ->orWhereHas('responses', fn (Builder $responses) => $responses->where('response', 'like', $term)));
+        }
+
+        $this->sort === 'oldest'
+            ? $query->oldest('observed_on')->oldest('submitted_at')
+            : $query->latest('observed_on')->latest('submitted_at');
+
         return view('livewire.observations.observation-index', [
             'child' => $child,
             'isParent' => $isParent,
-            'reports' => $query->paginate(10),
+            'reports' => $query->with('responses')->paginate(10),
             'roles' => ChildMemberRole::cases(),
+            'environments' => ObservationEnvironment::cases(),
+            'hasFilters' => $this->search !== '' || $this->role !== '' || $this->environment !== '' || $this->sort !== 'newest',
         ]);
     }
 }

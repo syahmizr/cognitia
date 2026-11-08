@@ -3,9 +3,12 @@
 namespace App\Livewire\Observations;
 
 use App\Actions\Observations\SubmitObservation;
+use App\Enums\ChildMemberRole;
 use App\Enums\ObservationEnvironment;
 use App\Livewire\Concerns\ResolvesLinkedChild;
+use App\Models\ObservationPrompt;
 use App\Models\ObservationReport;
+use App\Models\ObservationResponse;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
@@ -24,6 +27,13 @@ class CreateObservation extends Component
 
     public string $environment_detail = '';
 
+    /**
+     * Free-text answers keyed by observation prompt id.
+     *
+     * @var array<int, string>
+     */
+    public array $responses = [];
+
     public string $content = '';
 
     #[Locked]
@@ -39,11 +49,16 @@ class CreateObservation extends Component
         $this->authorize('view', $child);
 
         $this->observed_on = now()->toDateString();
+        $this->environment = match ($this->user()->activeMembership?->role) {
+            ChildMemberRole::Educator => ObservationEnvironment::ChildcareSchool->value,
+            ChildMemberRole::Parent, ChildMemberRole::Caregiver => ObservationEnvironment::Home->value,
+            default => '',
+        };
 
         $amendsId = request()->integer('amend');
 
         if ($amendsId > 0) {
-            $original = ObservationReport::findOrFail($amendsId);
+            $original = ObservationReport::with('responses')->findOrFail($amendsId);
 
             $this->authorize('amend', $original);
 
@@ -51,7 +66,11 @@ class CreateObservation extends Component
             $this->observed_on = $original->observed_on->toDateString();
             $this->environment = $original->environment->value;
             $this->environment_detail = $original->environment_detail ?? '';
-            $this->content = $original->content;
+            $this->content = $original->content ?? '';
+            $this->responses = $original->responses
+                ->filter(fn (ObservationResponse $response): bool => $response->observation_prompt_id !== null)
+                ->mapWithKeys(fn (ObservationResponse $response) => [(int) $response->observation_prompt_id => $response->response])
+                ->all();
         }
     }
 
@@ -66,7 +85,9 @@ class CreateObservation extends Component
             'observed_on' => ['required', 'date', 'before_or_equal:today', 'after_or_equal:'.$child->date_of_birth->toDateString()],
             'environment' => ['required', Rule::enum(ObservationEnvironment::class)],
             'environment_detail' => ['nullable', 'string', 'max:255'],
-            'content' => ['required', 'string', 'min:10', 'max:5000'],
+            'responses' => ['array'],
+            'responses.*' => ['nullable', 'string', 'max:2000'],
+            'content' => ['nullable', 'string', 'max:5000'],
         ]);
 
         $original = $this->amendsId ? ObservationReport::findOrFail($this->amendsId) : null;
@@ -80,7 +101,7 @@ class CreateObservation extends Component
             'environment' => $this->environment,
             'environment_detail' => $this->environment_detail ?: null,
             'content' => $this->content,
-        ], $original);
+        ], $this->responses, $original);
 
         Flux::toast(variant: 'success', text: __('Observation submitted.'));
 
@@ -95,6 +116,7 @@ class CreateObservation extends Component
         return view('livewire.observations.create-observation', [
             'child' => $this->linkedChild(),
             'environments' => ObservationEnvironment::cases(),
+            'prompts' => ObservationPrompt::query()->activeInOrder()->get(),
         ]);
     }
 }

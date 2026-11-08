@@ -13,6 +13,10 @@
                 <flux:modal.trigger name="activate-version">
                     <flux:button variant="primary" size="sm">{{ __('Activate') }}</flux:button>
                 </flux:modal.trigger>
+            @elseif ($version->status === \App\Enums\VersionStatus::Active)
+                <flux:modal.trigger name="retire-version">
+                    <flux:button variant="danger" size="sm">{{ __('Retire') }}</flux:button>
+                </flux:modal.trigger>
             @endif
         </x-slot:actions>
     </x-page-header>
@@ -94,6 +98,19 @@
                 <flux:button type="submit" variant="primary">{{ __('Save item') }}</flux:button>
             </div>
         </form>
+    </flux:modal>
+
+    <flux:modal name="retire-version" class="md:w-96">
+        <div class="space-y-6">
+            <div>
+                <flux:heading size="lg">{{ __('Retire this version?') }}</flux:heading>
+                <flux:text class="mt-2">{{ __('New screenings will be unavailable until another version is activated. Past results and screenings already in progress are not affected.') }}</flux:text>
+            </div>
+            <div class="flex justify-end gap-2">
+                <flux:modal.close><flux:button variant="ghost">{{ __('Cancel') }}</flux:button></flux:modal.close>
+                <flux:button wire:click="retire" variant="danger">{{ __('Retire') }}</flux:button>
+            </div>
+        </div>
     </flux:modal>
 
     <flux:modal name="activate-version" class="md:w-96">
