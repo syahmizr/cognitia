@@ -1,11 +1,51 @@
 <?php
 
+use App\Livewire\Assessments\AssessmentIndex;
+use App\Livewire\Assessments\ShowAssessment;
+use App\Livewire\Child\CreateChild;
+use App\Livewire\Child\EditChild;
+use App\Livewire\Child\ManageMembers;
+use App\Livewire\Dashboard;
+use App\Livewire\Invitations\ReviewInvitation;
+use App\Livewire\Observations\CreateObservation;
+use App\Livewire\Observations\ObservationIndex;
+use App\Livewire\Observations\ShowObservation;
+use App\Livewire\Screening\ScreeningQuestionnaire;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
 
-Route::middleware(['auth', 'verified'])->group(function () {
-    Route::view('dashboard', 'dashboard')->name('dashboard');
+Route::view('about-screening', 'about-screening')->name('about-screening');
+
+/*
+|--------------------------------------------------------------------------
+| Parent and observer area
+|--------------------------------------------------------------------------
+|
+| Child routes never carry a child identifier. Every non-administrator account is
+| linked to at most one child, so the child is always resolved from the signed-in
+| user's active membership. This removes the IDOR surface for child records.
+|
+*/
+
+Route::middleware(['auth', 'verified', 'member'])->group(function () {
+    Route::livewire('dashboard', Dashboard::class)->name('dashboard');
+
+    Route::livewire('child/create', CreateChild::class)->name('child.create');
+    Route::livewire('child/edit', EditChild::class)->name('child.edit');
+    Route::livewire('child/access', ManageMembers::class)->name('child.members');
+
+    Route::livewire('observations', ObservationIndex::class)->name('observations.index');
+    Route::livewire('observations/create', CreateObservation::class)->name('observations.create');
+    Route::livewire('observations/{observationReport}', ShowObservation::class)->name('observations.show');
+
+    Route::livewire('screening', ScreeningQuestionnaire::class)->name('screening.create');
+    Route::livewire('assessments', AssessmentIndex::class)->name('assessments.index');
+    Route::livewire('assessments/{assessment}', ShowAssessment::class)->name('assessments.show');
+
+    Route::livewire('invitations/{token}', ReviewInvitation::class)
+        ->middleware('throttle:20,1')
+        ->name('invitations.show');
 });
 
 require __DIR__.'/settings.php';

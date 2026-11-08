@@ -68,6 +68,8 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::resetPasswordView(fn () => view('livewire.auth.reset-password'));
 
         Fortify::requestPasswordResetLinkView(fn () => view('livewire.auth.forgot-password'));
+
+        Fortify::verifyEmailView(fn () => view('livewire.auth.verify-email'));
     }
 
     /**

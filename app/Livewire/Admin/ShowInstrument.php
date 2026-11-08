@@ -1,0 +1,156 @@
+<?php
+
+namespace App\Livewire\Admin;
+
+use App\Actions\KnowledgeBase\ActivateInstrumentVersion;
+use App\Enums\AnswerValue;
+use App\Models\AuditLog;
+use App\Models\InstrumentVersion;
+use Flux\Flux;
+use Illuminate\Contracts\View\View;
+use Illuminate\Validation\Rule;
+use Livewire\Attributes\Title;
+use Livewire\Component;
+
+#[Title('Instrument version')]
+class ShowInstrument extends Component
+{
+    public InstrumentVersion $instrumentVersion;
+
+    public ?int $editingItemId = null;
+
+    public string $questionText = '';
+
+    public string $exampleText = '';
+
+    public string $riskAnswer = '';
+
+    public string $instructions = '';
+
+    public string $permissionReference = '';
+
+    /**
+     * Load the instrument version.
+     */
+    public function mount(InstrumentVersion $instrumentVersion): void
+    {
+        $this->authorize('manage-knowledge-base');
+
+        $this->instrumentVersion = $instrumentVersion;
+        $this->instructions = $instrumentVersion->instructions ?? '';
+        $this->permissionReference = $instrumentVersion->permission_reference ?? '';
+    }
+
+    /**
+     * Open the item editor for a draft item.
+     */
+    public function editItem(int $itemId): void
+    {
+        $item = $this->instrumentVersion->items()->findOrFail($itemId);
+
+        $this->editingItemId = $item->id;
+        $this->questionText = $item->question_text;
+        $this->exampleText = $item->example_text ?? '';
+        $this->riskAnswer = $item->risk_answer->value;
+
+        Flux::modal('edit-item')->show();
+    }
+
+    /**
+     * Save the verbatim wording of a draft item.
+     */
+    public function saveItem(): void
+    {
+        $this->authorize('manage-knowledge-base');
+
+        abort_unless($this->instrumentVersion->isEditable(), 403, __('Published versions cannot be edited.'));
+
+        $this->validate([
+            'questionText' => ['required', 'string', 'max:1000'],
+            'exampleText' => ['nullable', 'string', 'max:1000'],
+            'riskAnswer' => ['required', Rule::enum(AnswerValue::class)],
+        ]);
+
+        $item = $this->instrumentVersion->items()->findOrFail($this->editingItemId);
+
+        $item->update([
+            'question_text' => $this->questionText,
+            'example_text' => $this->exampleText ?: null,
+            'risk_answer' => $this->riskAnswer,
+        ]);
+
+        AuditLog::record('instrument.item_updated', $item, metadata: ['item_number' => $item->item_number]);
+
+        Flux::modal('edit-item')->close();
+        Flux::toast(variant: 'success', text: __('Item :number saved.', ['number' => $item->item_number]));
+    }
+
+    /**
+     * Save the verbatim respondent instructions and the rights holder's permission reference.
+     */
+    public function saveDetails(): void
+    {
+        $this->authorize('manage-knowledge-base');
+
+        abort_unless($this->instrumentVersion->isEditable(), 403);
+
+        $this->validate([
+            'instructions' => ['nullable', 'string', 'max:3000'],
+            'permissionReference' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $this->instrumentVersion->update([
+            'instructions' => $this->instructions ?: null,
+            'permission_reference' => $this->permissionReference ?: null,
+        ]);
+
+        AuditLog::record('instrument.details_updated', $this->instrumentVersion);
+
+        Flux::toast(variant: 'success', text: __('Version details saved.'));
+    }
+
+    /**
+     * Publish this draft and retire the previously active version.
+     */
+    public function activate(ActivateInstrumentVersion $activateInstrumentVersion): void
+    {
+        $this->authorize('manage-knowledge-base');
+
+        $activateInstrumentVersion->handle($this->instrumentVersion, auth()->user());
+
+        $this->instrumentVersion->refresh();
+
+        Flux::modal('activate-version')->close();
+        Flux::toast(variant: 'success', text: __('Version activated.'));
+    }
+
+    /**
+     * Delete an unused draft.
+     */
+    public function deleteDraft(): void
+    {
+        $this->authorize('manage-knowledge-base');
+
+        abort_unless($this->instrumentVersion->isEditable(), 403);
+
+        AuditLog::record('instrument.draft_deleted', $this->instrumentVersion);
+
+        $this->instrumentVersion->delete();
+
+        $this->redirectRoute('admin.instruments.index', navigate: true);
+    }
+
+    /**
+     * Render the component.
+     */
+    public function render(): View
+    {
+        $this->authorize('manage-knowledge-base');
+
+        return view('livewire.admin.show-instrument', [
+            'version' => $this->instrumentVersion,
+            'items' => $this->instrumentVersion->items()->get(),
+            'answerOptions' => AnswerValue::cases(),
+        ]);
+    }
+}

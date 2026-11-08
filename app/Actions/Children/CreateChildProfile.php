@@ -1,0 +1,58 @@
+<?php
+
+namespace App\Actions\Children;
+
+use App\Enums\ChildMemberRole;
+use App\Enums\ConsentType;
+use App\Enums\MembershipStatus;
+use App\Models\AuditLog;
+use App\Models\ChildMember;
+use App\Models\ChildProfile;
+use App\Models\ConsentRecord;
+use App\Models\User;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+class CreateChildProfile
+{
+    /**
+     * Create the child profile and make the user its primary parent.
+     *
+     * @param  array{display_name: string, date_of_birth: string, sex?: string|null, care_setting?: string|null, developmental_notes?: string|null}  $attributes
+     *
+     * @throws ValidationException
+     */
+    public function handle(User $user, array $attributes): ChildProfile
+    {
+        if (! $user->canJoinChild()) {
+            throw ValidationException::withMessages([
+                'display_name' => __('Your account is already linked to a child. Each account can be linked to only one child.'),
+            ]);
+        }
+
+        try {
+            return DB::transaction(function () use ($user, $attributes): ChildProfile {
+                $child = ChildProfile::create($attributes);
+
+                ChildMember::create([
+                    'child_profile_id' => $child->id,
+                    'user_id' => $user->id,
+                    'role' => ChildMemberRole::Parent,
+                    'status' => MembershipStatus::Active,
+                    'joined_at' => now(),
+                ]);
+
+                ConsentRecord::record($user, ConsentType::ParentDataProcessing, $child);
+
+                AuditLog::record('child.created', $child, $child->id, actor: $user);
+
+                return $child;
+            });
+        } catch (UniqueConstraintViolationException) {
+            throw ValidationException::withMessages([
+                'display_name' => __('Your account is already linked to a child. Each account can be linked to only one child.'),
+            ]);
+        }
+    }
+}

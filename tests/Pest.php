@@ -1,5 +1,13 @@
 <?php
 
+use App\Enums\AnswerValue;
+use App\Enums\ChildMemberRole;
+use App\Models\ChecklistItem;
+use App\Models\ChildMember;
+use App\Models\ChildProfile;
+use App\Models\InstrumentVersion;
+use App\Models\RuleSet;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -47,4 +55,61 @@ expect()->extend('toBeOne', function () {
 function something()
 {
     // ..
+}
+
+/**
+ * Create a parent account linked to a new child of the given age.
+ *
+ * @return array{0: User, 1: ChildProfile}
+ */
+function parentWithChild(int $ageInMonths = 22): array
+{
+    $parent = User::factory()->create();
+
+    $child = ChildProfile::factory()->agedMonths($ageInMonths)->withParent($parent)->create();
+
+    return [$parent->refresh(), $child];
+}
+
+/**
+ * Create an active observer of the given child.
+ */
+function observerOf(ChildProfile $child, ChildMemberRole $role = ChildMemberRole::Educator): User
+{
+    $observer = User::factory()->create();
+
+    ChildMember::factory()->role($role)->create([
+        'child_profile_id' => $child->id,
+        'user_id' => $observer->id,
+    ]);
+
+    return $observer->refresh();
+}
+
+/**
+ * Create the active M-CHAT-R instrument (20 items) and the official rule set.
+ *
+ * @return array{0: InstrumentVersion, 1: RuleSet}
+ */
+function activeKnowledgeBase(): array
+{
+    return [
+        InstrumentVersion::factory()->active()->withItems()->create(),
+        RuleSet::factory()->active()->withOfficialRules()->create(),
+    ];
+}
+
+/**
+ * Build a complete answer set in which exactly the given item numbers indicate risk.
+ *
+ * @param  array<int, int>  $atRiskItemNumbers
+ * @return array<int, string>
+ */
+function answersWithRiskItems(InstrumentVersion $instrument, array $atRiskItemNumbers): array
+{
+    return $instrument->items()->get()->mapWithKeys(fn (ChecklistItem $item) => [
+        $item->id => (in_array($item->item_number, $atRiskItemNumbers, true)
+            ? $item->risk_answer
+            : ($item->risk_answer === AnswerValue::Yes ? AnswerValue::No : AnswerValue::Yes))->value,
+    ])->all();
 }
