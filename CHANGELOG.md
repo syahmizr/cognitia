@@ -1,0 +1,35 @@
+# Changelog
+
+All notable changes to Cognitia. Dates are in day month year.
+
+## 9 November 2026
+
+### Added
+- Official M-CHAT-R (Bahasa Melayu v2, rev. 10 Aug 2018) items, examples and instructions, verbatim, with the recorded electronic-use permission (Diana Robins, email, 3 July 2026).
+- Screening save and resume: draft assessments, one question at a time, progress bar, question navigator, review and confirmation; one draft per child; duplicate-submission protection.
+- Follow-Up stage: recording the professional's PASS/FAIL results and rules R5–R6 (rule set v1.1).
+- Structured, non-scored observation prompts managed by the administrator; observation search, filters and sorting.
+- Account suspension and the `cognitia:make-admin` command.
+- Administration: users, audit log, observation prompts, instrument retirement, permission record, screenings-per-month chart.
+- Role-aware dashboards with data-driven next steps and a score-history chart.
+- Redesigned interface: calm teal theme, light and dark modes, branded authentication pages, new landing page.
+- Documentation: `docs/` (architecture, database, user guide, testing, decisions), changelog, GitHub templates.
+
+### Changed
+- Rule engine and validator are stage-aware (screening and Follow-Up).
+- Assessment results record the scoring-algorithm version.
+
+## 8 November 2026
+
+### Added
+- Parent-owned child profile with consent; one child per account enforced in the database.
+- Parent-controlled observer invitations, acceptance, cancellation and revocation.
+- Independent, immutable observations with amendments.
+- M-CHAT-R screening with official scoring, the rule-based inference engine (R1–R4), explanations and assessment history.
+- Administrator management of versioned instruments and rule sets.
+- Policies, middleware, consent records and audit log.
+- Project README.
+
+### Fixed
+- A blank line before `<?php` in `CreateNewUser` that could break registration responses.
+- Two-factor authentication leftovers from the starter kit.
