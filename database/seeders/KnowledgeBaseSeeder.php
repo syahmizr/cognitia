@@ -35,31 +35,43 @@ class KnowledgeBaseSeeder extends Seeder
     }
 
     /**
-     * Create the M-CHAT-R instrument with placeholder wording.
+     * Create the official M-CHAT-R (Bahasa Melayu) version and make it the active one.
      *
-     * The official wording is copyrighted; the administrator enters the verbatim text in a
-     * new draft version once the rights holder has granted permission.
+     * Any earlier version (such as the placeholder draft) is retired, not edited, so past
+     * assessments keep pointing at the exact version they used.
      */
     private function seedInstrument(): void
     {
-        if (InstrumentVersion::query()->where('code', InstrumentVersion::MCHAT_R)->exists()) {
+        $exists = InstrumentVersion::query()
+            ->where('code', InstrumentVersion::MCHAT_R)
+            ->where('language', 'ms')
+            ->where('version_label', Mchat::OFFICIAL_VERSION_LABEL)
+            ->exists();
+
+        if ($exists) {
             return;
         }
+
+        InstrumentVersion::query()
+            ->where('code', InstrumentVersion::MCHAT_R)
+            ->where('language', 'ms')
+            ->where('status', VersionStatus::Active)
+            ->update(['status' => VersionStatus::Retired]);
 
         $instrument = InstrumentVersion::create([
             'code' => InstrumentVersion::MCHAT_R,
             'name' => 'Modified Checklist for Autism in Toddlers, Revised (M-CHAT-R)',
             'language' => 'ms',
-            'version_label' => 'Malay v2 (placeholder wording)',
+            'version_label' => Mchat::OFFICIAL_VERSION_LABEL,
             'copyright_notice' => Mchat::COPYRIGHT_NOTICE,
-            'instructions' => '[Enter the official M-CHAT-R respondent instructions (Bahasa Melayu) here once permission is confirmed.]',
+            'instructions' => Mchat::INSTRUCTIONS,
             'min_age_months' => 16,
             'max_age_months' => 30,
             'status' => VersionStatus::Active,
             'activated_at' => now(),
         ]);
 
-        Mchat::seedPlaceholderItems($instrument);
+        Mchat::seedOfficialItems($instrument);
     }
 
     /**

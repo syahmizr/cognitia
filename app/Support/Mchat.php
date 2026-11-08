@@ -49,19 +49,58 @@ final class Mchat
     }
 
     /**
-     * Create the twenty items with placeholder wording.
-     *
-     * The official wording is copyrighted and its electronic reproduction requires the
-     * rights holder's permission (document pages 2 and 6). An administrator enters the
-     * verbatim text in a draft version once permission has been obtained.
+     * The version label of the official Bahasa Melayu text below.
      */
-    public static function seedPlaceholderItems(InstrumentVersion $version): void
+    public const OFFICIAL_VERSION_LABEL = 'Malay v2 (rev. 10 Aug 2018)';
+
+    /**
+     * The respondent instructions, verbatim from document page 4.
+     */
+    public const INSTRUCTIONS = 'Sila jawab soalan-soalan berikut yang berkenaan dengan anak anda. Fikirkan dahulu tingkah-laku kebiasaan anak anda. Jika anda telah melihat anak anda melakukan tingkah laku itu beberapa kali, tetapi anak anda tidak melakukannya secara kebiasaan, sila jawab TIDAK. Sila bulatkan YA atau TIDAK pada setiap soalan. Terima kasih.';
+
+    /**
+     * The twenty M-CHAT-R items with their examples, verbatim and in the official order
+     * (document pages 4–5). The wording, including any spelling in the source, must not
+     * be altered: the instrument's terms prohibit modifying items (document page 2).
+     *
+     * @return array<int, array{0: string, 1: string|null}>
+     */
+    public static function officialItems(): array
     {
-        foreach (range(1, self::ITEM_COUNT) as $number) {
+        return [
+            1 => ['Sekiranya anda menunjuk kepada sesuatu didalam bilik, adakah anak anda akan melihat kepada benda tersebut?', '(Contohnya Jika anda menunjuk kepada mainan atau haiwan, adakah anak anda akan melihat mainan atau haiwan tersebut?)'],
+            2 => ['Pernahkah anda terfikir jika anak anda ada mungkin mengalami masalah pendengaran?', null],
+            3 => ['Adakah anak anda bermain berlakon atau olok-olok?', '(CONTOHNYA, berpura-pura untuk minum dari cawan yang kosong, berpura-pura untuk cakap di telefon atau berpura-pura memberi makan kepada anak patung?)'],
+            4 => ['Adakah anak anda suka memanjat pada barangan?', '(CONTOHNYA, memanjat perabot, alatan di taman permainan atau tangga?)'],
+            5 => ['Adakah anak anda membuat gerakan jari yang pelik di hadapan matanya?', '(CONTOHNYA, adakah anak anda menggerak-gerkkan jari-jari dihadapan matanya?)'],
+            6 => ['Adakah anak anda menunjuk dengan satu jari kearah sesuatu atau untuk meminta bantuan?', '(CONTOHNYA, tunjuk ke arak snek ata permainan yang diluar capaiannya.)'],
+            7 => ['Adakah anak anda menunjuk dengan satu jaru ke arah sesuatu yang menarik perhatiannya?', '(Contohnya menunjuk ke arah kapal terbang di udara atau ke arah lori di jalan raya)'],
+            8 => ['Adakah anak anda menunjuk minat kepada kanak-kanak lain?', '(Contohnya adakah anak anda memerhatikan kanak-kanak lain, senyum pada mereka atau menuju ke arah kanak-kanak lain?)'],
+            9 => ['Adakan anak anda menunjukkan barangan kepada anda dengan membawanya kepada anda atau memegang barangan itu untuk anda melihatnya - bukan untuk meminta bantuan, tetapi untuk berkongsi?', '(Contohnya menunjukkan anda bunga, anak patung atau mainan )'],
+            10 => ['Adakah anak anda memberi respons apabila anda memanggil nama dia?', '(CONTOHNYA, anak anda memandang, bercakap atau babbles, atau menghentikan aktiviti yang sedang dilakukannya apabila anda memanggil namanya?)'],
+            11 => ['Apabila anda tersenyum kepada anak anda, adakah anak anda akan senyum semula kepada anda?', null],
+            12 => ['Adakah anak anda sering meragam/terganggu disebabkan oleh bunyi-bunyi bising yang biasa?', '(Contohnya adakah anak anda menjerit atau menangis dengan bunyi biasa seperti pembersih vakum atau muzik yang kuat?)'],
+            13 => ['Adakah anak anda boleh berjalan?', null],
+            14 => ['Adakah anak anda melihat ke arah mata anda apabila anda bercakap kepadanya, bermain bersamanya, atau menyarungkan pakaian kepadanya?', null],
+            15 => ['Adakah anak anda cuba meniru tingkah-laku anda?', '(Contohnya melambai, menepuk tangan atau meniru bunyi yang anda lakukan?)'],
+            16 => ['Sekiranya anda menoleh untuk melihat sesuatu, adakah anak anda akan turut menoleh untuk melihat benda yang anda lihat?', null],
+            17 => ['Adakah anak anda cuba mendapatkan perhatian anda untuk melihatnya?', '(CONTOHNYA, adakah anak anda melihat kearah anda untuk dipuji, atau berkata ‘lihat’ atau ‘lihatlah saya’?)'],
+            18 => ['Adakah anak anda memahami anda apabila anda menyuruh dia untuk melakukan sesuatu?', '(CONTOHNYA, jika anda tidak memberikan petunjuk, bolehkan anak anda memahami “letak buku itu diatas kerusi” atau “bawakan selimut ke sini”?)'],
+            19 => ['Sekiranya sesuatu yang baru berlaku, adakah anak anda akan melihat ke wajah anda untuk melihat reaksi anda?', '(CONTOHNYA, jika anak anda terdengar bunyi pelik, atau kelakar, atau melihat mainan baru, adakah anda akan melihat ke wajah anda?'],
+            20 => ['Adakah anak anda suka kan aktiviti yang melibatkan pergerakkan?', '(CONTOHNYA, diayun atau di lantunkan pada lutut anda)'],
+        ];
+    }
+
+    /**
+     * Create the twenty official items, in order, with the official risk-answer mapping.
+     */
+    public static function seedOfficialItems(InstrumentVersion $version): void
+    {
+        foreach (self::officialItems() as $number => [$question, $example]) {
             $version->items()->create([
                 'item_number' => $number,
-                'question_text' => sprintf('[Item %d: enter the official M-CHAT-R (Bahasa Melayu) wording here once permission is confirmed]', $number),
-                'example_text' => null,
+                'question_text' => $question,
+                'example_text' => $example,
                 'risk_answer' => self::riskAnswerFor($number),
             ]);
         }
