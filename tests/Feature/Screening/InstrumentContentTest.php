@@ -15,6 +15,7 @@ test('the seeder publishes the official M-CHAT-R items in order with the officia
     $items = $instrument->items()->get();
 
     expect($instrument->version_label)->toBe(Mchat::OFFICIAL_VERSION_LABEL)
+        ->and($instrument->permission_reference)->toBe(Mchat::PERMISSION_REFERENCE)
         ->and($instrument->instructions)->toBe(Mchat::INSTRUCTIONS)
         ->and($items->pluck('item_number')->all())->toBe(range(1, 20))
         ->and($items->pluck('question_text')->all())->toBe(array_column(Mchat::officialItems(), 0))

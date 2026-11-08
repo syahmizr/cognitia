@@ -95,6 +95,22 @@ test('retiring the active instrument makes screening unavailable', function () {
         ->assertHasErrors('screening');
 });
 
+test('permission can be recorded on the active version while its content stays frozen', function () {
+    [$instrument] = activeKnowledgeBase();
+
+    Livewire::actingAs(User::factory()->admin()->create())->test(ShowInstrument::class, ['instrumentVersion' => $instrument])
+        ->set('permissionReference', 'Email from rights holder, 1 Nov 2026')
+        ->call('savePermission')
+        ->assertHasNoErrors()
+        ->set('instructions', 'Changed')
+        ->call('saveInstructions')
+        ->assertForbidden();
+
+    expect($instrument->refresh()->permission_reference)->toBe('Email from rights holder, 1 Nov 2026')
+        ->and($instrument->instructions)->not->toBe('Changed')
+        ->and(AuditLog::where('action', 'instrument.permission_recorded')->exists())->toBeTrue();
+});
+
 test('non-administrators cannot open the user list or audit log', function () {
     [$parent] = parentWithChild();
 

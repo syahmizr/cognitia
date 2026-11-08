@@ -86,7 +86,9 @@
             @if ($activeInstrument)
                 <flux:text>{{ $activeInstrument->name }}</flux:text>
                 <flux:text class="text-sm">{{ __('Version :version · :language · ages :min–:max months', ['version' => $activeInstrument->version_label, 'language' => strtoupper($activeInstrument->language), 'min' => $activeInstrument->min_age_months, 'max' => $activeInstrument->max_age_months]) }}</flux:text>
-                @if (! $activeInstrument->permission_reference)
+                @if ($activeInstrument->permission_reference)
+                    <flux:badge color="green" size="sm" icon="check">{{ __('Electronic-use permission recorded') }}</flux:badge>
+                @else
                     <flux:badge color="amber" size="sm">{{ __('Permission for electronic use not recorded') }}</flux:badge>
                 @endif
                 <div><flux:link :href="route('admin.instruments.show', $activeInstrument)" wire:navigate>{{ __('Manage') }}</flux:link></div>

@@ -193,17 +193,22 @@ The tests cover the security boundaries (cross-child access, URL tampering, revo
 
 Cognitia uses the **Modified Checklist for Autism in Toddlers, Revised, with Follow-Up (M-CHAT-R/F)™**, © 2009 Diana L. Robins, Deborah Fein & Marianne Barton.
 
-The M-CHAT-R/F is copyrighted. Reproducing it electronically for use by others requires permission from the authors ([mchatscreen.com](https://mchatscreen.com)). For this reason, **the repository does not contain the questionnaire wording**: the seeded items are placeholders. An administrator enters the official text in a new draft version after permission has been obtained and records the permission reference in the system.
+The M-CHAT-R/F is copyrighted, and reproducing it electronically requires permission from the authors ([mchatscreen.com](https://mchatscreen.com)). **Permission for electronic use in Cognitia has been obtained from the rights holder.** The permission record is stored with the instrument version (Admin → Instruments).
+
+The official Bahasa Melayu M-CHAT-R (Malay v2, rev. 10 Aug 2018) is used exactly as published: the 20 items, their examples, the respondent instructions and the item order are reproduced verbatim, and the copyright notice is shown on every screening page. The wording must not be modified; any future change is made as a new instrument version.
+
+> [!NOTE]
+> This permission covers this project. Anyone reusing this code must obtain their own permission from the M-CHAT-R/F authors before using the questionnaire.
 
 The scoring algorithm (which answer indicates risk for each item, and the score bands) is implemented as described in the instrument documentation.
 
-The second stage of the M-CHAT-R/F (the structured Follow-Up interview) is administered by a trained interviewer and is not performed by Cognitia. For a medium-risk result, Cognitia recommends arranging the Follow-Up with a qualified healthcare professional.
+The second stage of the M-CHAT-R/F (the structured Follow-Up interview) is administered by a trained interviewer and is not performed by Cognitia. After the interview, the parent records the professional's PASS/FAIL result for each item, and Cognitia applies the documented rule (two or more items failed = screen positive).
 
 ## Project status
 
 🚧 **Draft.** Core modules are implemented and tested. Outstanding items:
 
-- [ ] Obtain the rights holder's permission and enter the official M-CHAT-R (Bahasa Melayu) wording
+- [x] Obtain the rights holder's permission and enter the official M-CHAT-R (Bahasa Melayu) wording
 - [ ] Confirm scope decisions with the project panel (age range, Follow-Up handling, multi-child parents)
 - [ ] Configure a real mail service for invitations and verification
 - [ ] Usability evaluation with domain experts, after ethics approval

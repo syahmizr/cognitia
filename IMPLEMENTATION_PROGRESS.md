@@ -8,7 +8,7 @@ This file tracks what has been implemented and verified, so development can cont
 
 | Check | Result |
 |---|---|
-| Pest (`php artisan test`) | 142 tests, 420 assertions, all passing |
+| Pest (`php artisan test`) | 143 tests, 426 assertions, all passing |
 | PHPStan level 7 | 0 errors |
 | Laravel Pint | passing |
 | `composer ci:check` | passing |
@@ -31,7 +31,7 @@ This file tracks what has been implemented and verified, so development can cont
 | Parent revokes observer access | ✅ | Immediate; observations kept |
 | Multiple independent observer reports | ✅ | Structured prompts plus notes, immutable, amendments linked |
 | Parent reviews all observations; observers see only their own | ✅ | Policy plus query scoping; search, filter, sort, pagination |
-| M-CHAT integration | ✅ | Official Malay v2 items, examples and instructions, verbatim (pages 4–5); `InstrumentContentTest`. Electronic-use permission still to be obtained (see below) |
+| M-CHAT integration | ✅ | Official Malay v2 items, examples and instructions, verbatim (pages 4–5); `InstrumentContentTest`. Electronic-use permission obtained and recorded |
 | Age eligibility | ✅ | 16–30 months enforced at start and at submit |
 | Official scoring | ✅ | `MchatScorer` (items 2, 5, 12 reverse-mapped); tests |
 | Follow-Up workflow | ✅ (see decision 2) | PASS/FAIL results recorded; documented rule ≥ 2 fails = positive |
@@ -47,7 +47,7 @@ This file tracks what has been implemented and verified, so development can cont
 
 ## Blocked or awaiting decision
 
-1. **M-CHAT-R wording (in use, at the owner's direction).** Version *Malay v2 (rev. 10 Aug 2018)* is active, with the items copied verbatim, including the source's own spelling. The placeholder version is retired. The document still requires the rights holder's permission before the instrument is reproduced electronically for use by others (pages 2 and 6). Record it under Admin → Instruments → *Permission for electronic use* in a new draft version once received.
+1. **M-CHAT-R wording: resolved.** Version *Malay v2 (rev. 10 Aug 2018)* is active, with the items copied verbatim, including the source's own spelling. The placeholder version is retired. The owner confirmed on 9 Nov 2026 that electronic-use permission has been obtained, and it is recorded on the version. **To do:** add the date and reference of the rights holder's reply under Admin → Instruments → *Permission for electronic use*.
 2. **Follow-Up approach:** kept as implemented (owner chose to skip this decision).
 3. **Observation prompts:** kept as implemented (owner chose to skip this decision).
 4. **Panel decisions still open:** multi-child parents (separate accounts), co-parent role, observers seeing results (currently no).

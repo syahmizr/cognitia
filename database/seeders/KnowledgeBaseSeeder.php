@@ -42,13 +42,17 @@ class KnowledgeBaseSeeder extends Seeder
      */
     private function seedInstrument(): void
     {
-        $exists = InstrumentVersion::query()
+        $existing = InstrumentVersion::query()
             ->where('code', InstrumentVersion::MCHAT_R)
             ->where('language', 'ms')
             ->where('version_label', Mchat::OFFICIAL_VERSION_LABEL)
-            ->exists();
+            ->first();
 
-        if ($exists) {
+        if ($existing !== null) {
+            if ($existing->permission_reference === null) {
+                $existing->update(['permission_reference' => Mchat::PERMISSION_REFERENCE]);
+            }
+
             return;
         }
 
@@ -65,6 +69,7 @@ class KnowledgeBaseSeeder extends Seeder
             'version_label' => Mchat::OFFICIAL_VERSION_LABEL,
             'copyright_notice' => Mchat::COPYRIGHT_NOTICE,
             'instructions' => Mchat::INSTRUCTIONS,
+            'permission_reference' => Mchat::PERMISSION_REFERENCE,
             'min_age_months' => 16,
             'max_age_months' => 30,
             'status' => VersionStatus::Active,

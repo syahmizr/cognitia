@@ -87,27 +87,40 @@ class ShowInstrument extends Component
     }
 
     /**
-     * Save the verbatim respondent instructions and the rights holder's permission reference.
+     * Save the verbatim respondent instructions of a draft version.
      */
-    public function saveDetails(): void
+    public function saveInstructions(): void
     {
         $this->authorize('manage-knowledge-base');
 
         abort_unless($this->instrumentVersion->isEditable(), 403);
 
-        $this->validate([
-            'instructions' => ['nullable', 'string', 'max:3000'],
-            'permissionReference' => ['nullable', 'string', 'max:2000'],
-        ]);
+        $this->validate(['instructions' => ['nullable', 'string', 'max:3000']]);
 
-        $this->instrumentVersion->update([
-            'instructions' => $this->instructions ?: null,
-            'permission_reference' => $this->permissionReference ?: null,
-        ]);
+        $this->instrumentVersion->update(['instructions' => $this->instructions ?: null]);
 
-        AuditLog::record('instrument.details_updated', $this->instrumentVersion);
+        AuditLog::record('instrument.instructions_updated', $this->instrumentVersion);
 
-        Flux::toast(variant: 'success', text: __('Version details saved.'));
+        Flux::toast(variant: 'success', text: __('Instructions saved.'));
+    }
+
+    /**
+     * Record the rights holder's permission for electronic use.
+     *
+     * Permission is a record about the version, not part of its content, so it can be
+     * recorded on a published version too. Items and instructions stay frozen.
+     */
+    public function savePermission(): void
+    {
+        $this->authorize('manage-knowledge-base');
+
+        $this->validate(['permissionReference' => ['nullable', 'string', 'max:2000']]);
+
+        $this->instrumentVersion->update(['permission_reference' => $this->permissionReference ?: null]);
+
+        AuditLog::record('instrument.permission_recorded', $this->instrumentVersion);
+
+        Flux::toast(variant: 'success', text: __('Permission record saved.'));
     }
 
     /**

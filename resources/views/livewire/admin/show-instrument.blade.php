@@ -34,21 +34,32 @@
     <flux:error name="version" class="mb-4" />
 
     <flux:card class="mb-8 space-y-4">
-        <flux:heading>{{ __('Instructions and permission') }}</flux:heading>
+        <flux:heading>{{ __('Instructions') }}</flux:heading>
         @if ($version->isEditable())
-            <form wire:submit="saveDetails" class="space-y-4">
+            <form wire:submit="saveInstructions" class="space-y-4">
                 <flux:textarea wire:model="instructions" :label="__('Respondent instructions (verbatim)')" rows="4" />
-                <flux:textarea wire:model="permissionReference" :label="__('Permission for electronic use')" rows="3"
-                    :description="__('Record the rights holder\'s permission (date, sender, reference). Required by the instrument\'s terms of use (document pages 2 and 6).')" />
-                <flux:button type="submit" size="sm">{{ __('Save details') }}</flux:button>
+                <flux:button type="submit" size="sm">{{ __('Save instructions') }}</flux:button>
             </form>
         @else
             <flux:text class="whitespace-pre-line text-sm">{{ $version->instructions ?: __('No instructions recorded.') }}</flux:text>
-            <flux:text class="text-sm">
-                <strong>{{ __('Permission:') }}</strong>
-                {{ $version->permission_reference ?: __('Not recorded') }}
-            </flux:text>
         @endif
+
+        <flux:separator />
+
+        <div class="flex flex-wrap items-center gap-2">
+            <flux:heading>{{ __('Permission for electronic use') }}</flux:heading>
+            @if ($version->permission_reference)
+                <flux:badge size="sm" color="green" icon="check">{{ __('Recorded') }}</flux:badge>
+            @else
+                <flux:badge size="sm" color="amber">{{ __('Not recorded') }}</flux:badge>
+            @endif
+        </div>
+        <form wire:submit="savePermission" class="space-y-4">
+            <flux:textarea wire:model="permissionReference" rows="3"
+                :description="__('Record the rights holder\'s permission (date, sender, reference). Required by the instrument\'s terms of use (document pages 2 and 6). This is a record about the version and does not change its content.')" />
+            <flux:button type="submit" size="sm">{{ __('Save permission record') }}</flux:button>
+        </form>
+
         <flux:text class="text-xs">{{ $version->copyright_notice }}</flux:text>
     </flux:card>
 

@@ -54,6 +54,13 @@ final class Mchat
     public const OFFICIAL_VERSION_LABEL = 'Malay v2 (rev. 10 Aug 2018)';
 
     /**
+     * Permission record for the official version. The project owner has confirmed that
+     * electronic-use permission was obtained from the rights holder; the administrator
+     * should add the date and reference of the rights holder's reply in the admin panel.
+     */
+    public const PERMISSION_REFERENCE = 'Electronic-use permission obtained from the M-CHAT-R/F rights holder by the project owner (confirmed in Cognitia on 9 November 2026). Add the date and reference of the rights holder\'s reply.';
+
+    /**
      * The respondent instructions, verbatim from document page 4.
      */
     public const INSTRUCTIONS = 'Sila jawab soalan-soalan berikut yang berkenaan dengan anak anda. Fikirkan dahulu tingkah-laku kebiasaan anak anda. Jika anda telah melihat anak anda melakukan tingkah laku itu beberapa kali, tetapi anak anda tidak melakukannya secara kebiasaan, sila jawab TIDAK. Sila bulatkan YA atau TIDAK pada setiap soalan. Terima kasih.';
