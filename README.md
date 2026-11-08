@@ -193,7 +193,7 @@ The tests cover the security boundaries (cross-child access, URL tampering, revo
 
 Cognitia uses the **Modified Checklist for Autism in Toddlers, Revised, with Follow-Up (M-CHAT-R/F)™**, © 2009 Diana L. Robins, Deborah Fein & Marianne Barton.
 
-The M-CHAT-R/F is copyrighted, and reproducing it electronically requires permission from the authors ([mchatscreen.com](https://mchatscreen.com)). **Permission for electronic use in Cognitia has been obtained from the rights holder.** The permission record is stored with the instrument version (Admin → Instruments).
+The M-CHAT-R/F is copyrighted, and reproducing it electronically requires permission from the authors ([mchatscreen.com](https://mchatscreen.com)). **Permission for electronic use in Cognitia was granted by Diana Robins by email on 3 July 2026.** The permission record is stored with the instrument version (Admin → Instruments).
 
 The official Bahasa Melayu M-CHAT-R (Malay v2, rev. 10 Aug 2018) is used exactly as published: the 20 items, their examples, the respondent instructions and the item order are reproduced verbatim, and the copyright notice is shown on every screening page. The wording must not be modified; any future change is made as a new instrument version.
 

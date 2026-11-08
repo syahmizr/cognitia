@@ -47,7 +47,7 @@ This file tracks what has been implemented and verified, so development can cont
 
 ## Blocked or awaiting decision
 
-1. **M-CHAT-R wording: resolved.** Version *Malay v2 (rev. 10 Aug 2018)* is active, with the items copied verbatim, including the source's own spelling. The placeholder version is retired. The owner confirmed on 9 Nov 2026 that electronic-use permission has been obtained, and it is recorded on the version. **To do:** add the date and reference of the rights holder's reply under Admin → Instruments → *Permission for electronic use*.
+1. **M-CHAT-R wording: resolved.** Version *Malay v2 (rev. 10 Aug 2018)* is active, with the items copied verbatim, including the source's own spelling. The placeholder version is retired. Electronic-use permission was granted by email from Diana Robins on 3 July 2026, and this is recorded on the version (Admin → Instruments → *Permission for electronic use*).
 2. **Follow-Up approach:** kept as implemented (owner chose to skip this decision).
 3. **Observation prompts:** kept as implemented (owner chose to skip this decision).
 4. **Panel decisions still open:** multi-child parents (separate accounts), co-parent role, observers seeing results (currently no).
