@@ -24,7 +24,7 @@ use LogicException;
  * @property Carbon $observed_on
  * @property ObservationEnvironment $environment
  * @property string|null $environment_detail
- * @property string $content
+ * @property string|null $content
  * @property int|null $supersedes_id
  * @property Carbon $submitted_at
  * @property-read ChildProfile $child
@@ -102,6 +102,16 @@ class ObservationReport extends Model
     public function supersedes(): BelongsTo
     {
         return $this->belongsTo(ObservationReport::class, 'supersedes_id');
+    }
+
+    /**
+     * Get the answers to the structured observation prompts.
+     *
+     * @return HasMany<ObservationResponse, $this>
+     */
+    public function responses(): HasMany
+    {
+        return $this->hasMany(ObservationResponse::class)->orderBy('id');
     }
 
     /**

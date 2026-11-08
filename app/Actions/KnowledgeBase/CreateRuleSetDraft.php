@@ -33,7 +33,7 @@ class CreateRuleSetDraft
 
             $source->rules->each(function (Rule $rule) use ($draft, $recommendationIds): void {
                 $copy = $draft->rules()->create([
-                    ...$rule->only(['code', 'name', 'priority', 'concludes_risk_level', 'concludes_outcome', 'explanation', 'source_reference']),
+                    ...$rule->only(['code', 'name', 'stage', 'priority', 'concludes_risk_level', 'concludes_outcome', 'explanation', 'source_reference']),
                     'recommendation_id' => $recommendationIds[$rule->recommendation_id],
                 ]);
 

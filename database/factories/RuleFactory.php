@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Enums\RiskLevel;
+use App\Enums\RuleStage;
 use App\Enums\ScreeningOutcome;
 use App\Models\Recommendation;
 use App\Models\Rule;
@@ -25,6 +26,7 @@ class RuleFactory extends Factory
             'rule_set_id' => RuleSet::factory(),
             'code' => fake()->unique()->lexify('R-????'),
             'name' => fake()->sentence(3),
+            'stage' => RuleStage::Screening,
             'priority' => 100,
             'concludes_risk_level' => RiskLevel::Low,
             'concludes_outcome' => ScreeningOutcome::NoFurtherAction,

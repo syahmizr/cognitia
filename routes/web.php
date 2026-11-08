@@ -1,6 +1,7 @@
 <?php
 
 use App\Livewire\Assessments\AssessmentIndex;
+use App\Livewire\Assessments\RecordFollowup;
 use App\Livewire\Assessments\ShowAssessment;
 use App\Livewire\Child\CreateChild;
 use App\Livewire\Child\EditChild;
@@ -10,6 +11,7 @@ use App\Livewire\Invitations\ReviewInvitation;
 use App\Livewire\Observations\CreateObservation;
 use App\Livewire\Observations\ObservationIndex;
 use App\Livewire\Observations\ShowObservation;
+use App\Livewire\Screening\ScreeningOverview;
 use App\Livewire\Screening\ScreeningQuestionnaire;
 use Illuminate\Support\Facades\Route;
 
@@ -39,9 +41,11 @@ Route::middleware(['auth', 'verified', 'member'])->group(function () {
     Route::livewire('observations/create', CreateObservation::class)->name('observations.create');
     Route::livewire('observations/{observationReport}', ShowObservation::class)->name('observations.show');
 
-    Route::livewire('screening', ScreeningQuestionnaire::class)->name('screening.create');
+    Route::livewire('screening', ScreeningOverview::class)->name('screening.create');
+    Route::livewire('screening/{assessment}', ScreeningQuestionnaire::class)->name('screening.show');
     Route::livewire('assessments', AssessmentIndex::class)->name('assessments.index');
     Route::livewire('assessments/{assessment}', ShowAssessment::class)->name('assessments.show');
+    Route::livewire('assessments/{assessment}/follow-up', RecordFollowup::class)->name('assessments.followup');
 
     Route::livewire('invitations/{token}', ReviewInvitation::class)
         ->middleware('throttle:20,1')

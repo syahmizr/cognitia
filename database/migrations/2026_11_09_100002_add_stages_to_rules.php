@@ -1,0 +1,38 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+/**
+ * Splits rules into the two M-CHAT-R/F stages (screening and follow-up) and widens
+ * the outcome and fact columns so the follow-up outcomes and fact can be stored.
+ * Values are validated by PHP enums. Existing rules default to the screening stage.
+ */
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::table('rules', function (Blueprint $table) {
+            $table->string('stage', 20)->default('screening')->after('name');
+            $table->string('concludes_outcome', 40)->change();
+        });
+
+        Schema::table('rule_conditions', function (Blueprint $table) {
+            $table->string('fact_key', 50)->change();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::table('rules', function (Blueprint $table) {
+            $table->dropColumn('stage');
+        });
+    }
+};

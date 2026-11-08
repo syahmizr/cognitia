@@ -4,15 +4,18 @@ namespace App\Services\Inference;
 
 use App\Enums\FactKey;
 use App\Enums\RuleOperator;
+use App\Enums\RuleStage;
 use App\Models\Rule;
 use App\Models\RuleCondition;
 use App\Models\RuleSet;
+use Illuminate\Support\Collection;
 
 /**
  * Verifies that a rule set is complete and unambiguous before it may be activated.
  *
- * Because every fact has a small finite domain, the validator checks every possible
- * combination of fact values and requires that exactly one rule fires for each.
+ * Every fact has a small finite domain, so for each stage the validator checks every
+ * possible combination of that stage's fact values and requires that exactly one
+ * rule of the stage fires for each.
  */
 class RuleSetValidator
 {
@@ -27,11 +30,11 @@ class RuleSetValidator
     {
         $ruleSet->load('rules.conditions', 'rules.recommendation');
 
-        $errors = [];
-
         if ($ruleSet->rules->isEmpty()) {
-            return [__('The rule set has no rules.')];
+            return ['The rule set has no rules.'];
         }
+
+        $errors = [];
 
         foreach ($ruleSet->rules as $rule) {
             $errors = [...$errors, ...$this->validateRule($rule, $ruleSet)];
@@ -41,7 +44,19 @@ class RuleSetValidator
             return $errors;
         }
 
-        return $this->validateCoverage($ruleSet);
+        foreach (RuleStage::cases() as $stage) {
+            $rules = $ruleSet->rules->filter(fn (Rule $rule): bool => $rule->stage === $stage);
+
+            if ($rules->isEmpty()) {
+                $errors[] = sprintf('The rule set has no rules for %s.', $stage->label());
+
+                continue;
+            }
+
+            $errors = [...$errors, ...$this->validateCoverage($rules, $stage)];
+        }
+
+        return $errors;
     }
 
     /**
@@ -54,18 +69,22 @@ class RuleSetValidator
         $errors = [];
 
         if ($rule->conditions->isEmpty()) {
-            $errors[] = __('Rule :code has no conditions.', ['code' => $rule->code]);
+            $errors[] = sprintf('Rule %s has no conditions.', $rule->code);
         }
 
         if ($rule->recommendation->rule_set_id !== $ruleSet->id) {
-            $errors[] = __('Rule :code uses a recommendation from another rule set.', ['code' => $rule->code]);
+            $errors[] = sprintf('Rule %s uses a recommendation from another rule set.', $rule->code);
         }
 
         foreach ($rule->conditions as $condition) {
+            if (! in_array($condition->fact_key, $rule->stage->facts(), true)) {
+                $errors[] = sprintf('Rule %s uses the fact "%s", which is not available in %s.', $rule->code, $condition->fact_key->label(), $rule->stage->label());
+            }
+
             $problem = $this->validateCondition($condition);
 
             if ($problem !== null) {
-                $errors[] = __('Rule :code: :problem', ['code' => $rule->code, 'problem' => $problem]);
+                $errors[] = sprintf('Rule %s: %s', $rule->code, $problem);
             }
         }
 
@@ -89,44 +108,81 @@ class RuleSetValidator
     }
 
     /**
-     * Require that exactly one rule fires for every combination of fact values.
+     * Require that exactly one rule fires for every combination of the stage's fact values.
      *
+     * @param  Collection<int, Rule>  $rules
      * @return array<int, string>
      */
-    private function validateCoverage(RuleSet $ruleSet): array
+    private function validateCoverage(Collection $rules, RuleStage $stage): array
     {
-        [$minimumAge, $maximumAge] = FactKey::ChildAgeMonths->domain();
-        [$minimumScore, $maximumScore] = FactKey::TotalScore->domain();
-
         $gaps = [];
         $overlaps = [];
 
-        foreach (range($minimumScore, $maximumScore) as $score) {
-            foreach (range($minimumAge, $maximumAge) as $age) {
-                $facts = [FactKey::TotalScore->value => $score, FactKey::ChildAgeMonths->value => $age];
+        foreach ($this->combinations($stage->facts()) as $facts) {
+            $fired = $rules->filter(fn (Rule $rule): bool => $this->engine->fires($rule, $facts));
+            $case = $this->describeCase($facts);
 
-                $fired = $ruleSet->rules->filter(fn (Rule $rule): bool => $this->engine->fires($rule, $facts));
+            if ($fired->isEmpty()) {
+                $gaps[] = $case;
+            }
 
-                if ($fired->isEmpty()) {
-                    $gaps[] = sprintf('score %d, age %d', $score, $age);
-                }
-
-                if ($fired->count() > 1) {
-                    $overlaps[$fired->pluck('code')->implode(' & ')][] = sprintf('score %d, age %d', $score, $age);
-                }
+            if ($fired->count() > 1) {
+                $overlaps[$fired->pluck('code')->implode(' & ')][] = $case;
             }
         }
 
         $errors = [];
 
         if ($gaps !== []) {
-            $errors[] = __('No rule covers :count case(s), e.g. :example.', ['count' => count($gaps), 'example' => $gaps[0]]);
+            $errors[] = sprintf('No rule covers %d case(s) in %s, e.g. %s.', count($gaps), $stage->label(), $gaps[0]);
         }
 
         foreach ($overlaps as $codes => $cases) {
-            $errors[] = __('Rules :codes overlap for :count case(s), e.g. :example.', ['codes' => $codes, 'count' => count($cases), 'example' => $cases[0]]);
+            $errors[] = sprintf('Rules %s overlap for %d case(s), e.g. %s.', $codes, count($cases), $cases[0]);
         }
 
         return $errors;
+    }
+
+    /**
+     * Build every combination of values for the given facts.
+     *
+     * @param  array<int, FactKey>  $facts
+     * @return array<int, array<string, int>>
+     */
+    private function combinations(array $facts): array
+    {
+        $combinations = [[]];
+
+        foreach ($facts as $fact) {
+            [$minimum, $maximum] = $fact->domain();
+            $next = [];
+
+            foreach ($combinations as $combination) {
+                foreach (range($minimum, $maximum) as $value) {
+                    $next[] = [...$combination, $fact->value => $value];
+                }
+            }
+
+            $combinations = $next;
+        }
+
+        return $combinations;
+    }
+
+    /**
+     * Describe a fact combination for an error message.
+     *
+     * @param  array<string, int>  $facts
+     */
+    private function describeCase(array $facts): string
+    {
+        return collect($facts)
+            ->map(fn (int $value, string $fact): string => match ($fact) {
+                FactKey::TotalScore->value => "score {$value}",
+                FactKey::ChildAgeMonths->value => "age {$value}",
+                default => "{$value} items failed",
+            })
+            ->implode(', ');
     }
 }

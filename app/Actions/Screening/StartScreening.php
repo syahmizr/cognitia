@@ -1,0 +1,75 @@
+<?php
+
+namespace App\Actions\Screening;
+
+use App\Enums\AssessmentStatus;
+use App\Models\Assessment;
+use App\Models\AuditLog;
+use App\Models\ChildProfile;
+use App\Models\InstrumentVersion;
+use App\Models\RuleSet;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+class StartScreening
+{
+    /**
+     * Start a new draft screening for the child, or return the unfinished one.
+     *
+     * Only one draft may exist per child; the child row is locked so that two
+     * simultaneous requests cannot create duplicate drafts.
+     *
+     * @throws ValidationException
+     */
+    public function handle(User $parent, ChildProfile $child): Assessment
+    {
+        return DB::transaction(function () use ($parent, $child): Assessment {
+            ChildProfile::query()->whereKey($child->id)->lockForUpdate()->first();
+
+            $draft = $child->assessments()->inProgress()->latest('id')->first();
+
+            if ($draft !== null) {
+                return $draft;
+            }
+
+            $instrument = InstrumentVersion::active();
+
+            if ($instrument === null || RuleSet::active() === null) {
+                throw ValidationException::withMessages(['screening' => __('Screening is not available at the moment because no instrument or rule set has been published.')]);
+            }
+
+            $ageInMonths = $child->ageInMonths();
+
+            if (! $instrument->acceptsAge($ageInMonths)) {
+                throw ValidationException::withMessages(['screening' => $this->ineligibleMessage($instrument, $child, $ageInMonths)]);
+            }
+
+            $assessment = Assessment::create([
+                'child_profile_id' => $child->id,
+                'completed_by_user_id' => $parent->id,
+                'instrument_version_id' => $instrument->id,
+                'status' => AssessmentStatus::InProgress,
+                'child_age_months' => $ageInMonths,
+                'started_at' => now(),
+            ]);
+
+            AuditLog::record('assessment.started', $assessment, $child->id, actor: $parent);
+
+            return $assessment;
+        });
+    }
+
+    /**
+     * Explain why the instrument cannot be used for the child.
+     */
+    public static function ineligibleMessage(InstrumentVersion $instrument, ChildProfile $child, int $ageInMonths): string
+    {
+        return __('The M-CHAT-R is valid only for children aged :min to :max months. :name is :age months old, so it cannot be used now.', [
+            'min' => $instrument->min_age_months,
+            'max' => $instrument->max_age_months,
+            'name' => $child->display_name,
+            'age' => $ageInMonths,
+        ]);
+    }
+}

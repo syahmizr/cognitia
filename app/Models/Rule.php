@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\RiskLevel;
+use App\Enums\RuleStage;
 use App\Enums\ScreeningOutcome;
 use Database\Factories\RuleFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -17,6 +18,7 @@ use LogicException;
  * @property int $rule_set_id
  * @property string $code
  * @property string $name
+ * @property RuleStage $stage
  * @property int $priority
  * @property RiskLevel $concludes_risk_level
  * @property ScreeningOutcome $concludes_outcome
@@ -30,6 +32,7 @@ use LogicException;
     'rule_set_id',
     'code',
     'name',
+    'stage',
     'priority',
     'concludes_risk_level',
     'concludes_outcome',
@@ -62,6 +65,7 @@ class Rule extends Model
     protected function casts(): array
     {
         return [
+            'stage' => RuleStage::class,
             'concludes_risk_level' => RiskLevel::class,
             'concludes_outcome' => ScreeningOutcome::class,
         ];
@@ -104,6 +108,10 @@ class Rule extends Model
     {
         $conditions = $this->conditions->map(fn (RuleCondition $condition): string => $condition->describe())->implode(' AND ');
 
-        return sprintf('IF %s THEN %s, %s', $conditions, $this->concludes_risk_level->label(), $this->concludes_outcome->label());
+        $conclusion = $this->stage === RuleStage::Followup
+            ? $this->concludes_outcome->label()
+            : $this->concludes_risk_level->label().', '.$this->concludes_outcome->label();
+
+        return sprintf('IF %s THEN %s', $conditions, $conclusion);
     }
 }

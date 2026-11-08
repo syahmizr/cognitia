@@ -7,17 +7,19 @@ use App\Actions\Invitations\AcceptInvitation;
 use App\Actions\Invitations\InviteObserver;
 use App\Actions\Observations\SubmitObservation;
 use App\Actions\Screening\CompleteScreening;
+use App\Actions\Screening\SaveScreeningAnswer;
+use App\Actions\Screening\StartScreening;
 use App\Enums\AnswerValue;
 use App\Enums\ChildMemberRole;
 use App\Enums\ObservationEnvironment;
-use App\Models\InstrumentVersion;
-use App\Models\RuleSet;
+use App\Models\ObservationPrompt;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Local demonstration data. Every account uses the password "password".
+ * Local demonstration data only (never run in production). Every account uses the
+ * password "password". All names and observations are fictional.
  */
 class DemoSeeder extends Seeder
 {
@@ -61,44 +63,51 @@ class DemoSeeder extends Seeder
         $accept->handle($caregiver, $invite->handle($parent, $child, $caregiver->email, ChildMemberRole::Caregiver, 'Grandmother'));
         $invite->handle($parent, $child, 'observer@cognitia.test', ChildMemberRole::OtherObserver, 'Uncle');
 
+        $prompts = ObservationPrompt::query()->activeInOrder()->pluck('id', 'area');
+        $byArea = fn (array $answers): array => collect($answers)
+            ->filter(fn (string $text, string $area): bool => $prompts->has($area))
+            ->mapWithKeys(fn (string $text, string $area): array => [(int) $prompts[$area] => $text])
+            ->all();
         $submit = app(SubmitObservation::class);
 
         $submit->handle($parent->refresh(), [
             'observed_on' => now()->subDays(6)->toDateString(),
             'environment' => ObservationEnvironment::Home->value,
             'environment_detail' => 'Evening play time',
-            'content' => 'Adam rarely turned when his name was called while playing with his toy cars. He looked up after the third or fourth call.',
-        ]);
+            'content' => 'Demonstration observation.',
+        ], $byArea([
+            'Communication' => 'Adam rarely turned when his name was called while playing with his toy cars. He looked up after the third or fourth call.',
+        ]));
 
         $submit->handle($educator->refresh(), [
             'observed_on' => now()->subDays(4)->toDateString(),
             'environment' => ObservationEnvironment::ChildcareSchool->value,
             'environment_detail' => 'Group circle time',
-            'content' => 'During circle time Adam stayed at the edge of the group and did not join the clapping song. He lined up the blocks on his own for most of the session.',
-        ]);
+        ], $byArea([
+            'Social interaction' => 'During circle time Adam stayed at the edge of the group and did not join the clapping song.',
+            'Play' => 'He lined up the blocks on his own for most of the session.',
+        ]));
 
         $submit->handle($caregiver->refresh(), [
             'observed_on' => now()->subDays(2)->toDateString(),
             'environment' => ObservationEnvironment::Home->value,
             'environment_detail' => 'Lunch and nap routine',
-            'content' => 'Adam pulled my hand towards the fridge when he wanted milk instead of pointing. He covered his ears and cried when the blender was switched on.',
-        ]);
+        ], $byArea([
+            'Communication' => 'Adam pulled my hand towards the fridge when he wanted milk instead of pointing.',
+            'Sensory responses' => 'He covered his ears and cried when the blender was switched on.',
+        ]));
 
-        $instrument = InstrumentVersion::active();
-        $ruleSet = RuleSet::active();
-
-        if ($instrument === null || $ruleSet === null) {
-            return;
-        }
-
+        $assessment = app(StartScreening::class)->handle($parent, $child);
         $atRiskItemNumbers = [2, 6, 7, 9];
 
-        $answers = $instrument->items->mapWithKeys(fn ($item) => [
-            $item->id => (in_array($item->item_number, $atRiskItemNumbers, true)
+        foreach ($assessment->instrumentVersion->items as $item) {
+            $answer = in_array($item->item_number, $atRiskItemNumbers, true)
                 ? $item->risk_answer
-                : ($item->risk_answer === AnswerValue::Yes ? AnswerValue::No : AnswerValue::Yes))->value,
-        ])->all();
+                : ($item->risk_answer === AnswerValue::Yes ? AnswerValue::No : AnswerValue::Yes);
 
-        app(CompleteScreening::class)->handle($parent, $child, $instrument, $ruleSet, $answers);
+            app(SaveScreeningAnswer::class)->handle($assessment, $item->id, $answer);
+        }
+
+        app(CompleteScreening::class)->handle($parent, $assessment);
     }
 }

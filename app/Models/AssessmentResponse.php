@@ -6,18 +6,35 @@ use App\Enums\AnswerValue;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use LogicException;
 
 /**
  * @property int $id
  * @property int $assessment_id
  * @property int $checklist_item_id
  * @property AnswerValue $answer
- * @property bool $is_risk
+ * @property bool|null $is_risk
+ * @property-read Assessment $assessment
  * @property-read ChecklistItem $checklistItem
  */
 #[Fillable(['assessment_id', 'checklist_item_id', 'answer', 'is_risk'])]
 class AssessmentResponse extends Model
 {
+    /**
+     * Responses of a submitted assessment are frozen.
+     */
+    protected static function booted(): void
+    {
+        $guard = function (AssessmentResponse $response): void {
+            if ($response->assessment->isCompleted()) {
+                throw new LogicException('Responses of a completed assessment cannot be changed.');
+            }
+        };
+
+        static::updating($guard);
+        static::deleting($guard);
+    }
+
     /**
      * Get the attributes that should be cast.
      *

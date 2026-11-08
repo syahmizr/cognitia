@@ -2,12 +2,16 @@
 
 namespace App\Models;
 
+use App\Enums\AssessmentStatus;
 use App\Enums\RiskLevel;
 use App\Enums\ScreeningOutcome;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use LogicException;
 
@@ -16,40 +20,58 @@ use LogicException;
  * @property int $child_profile_id
  * @property int|null $completed_by_user_id
  * @property int $instrument_version_id
- * @property int $rule_set_id
+ * @property int|null $rule_set_id
+ * @property AssessmentStatus $status
+ * @property string|null $scoring_algorithm_version
  * @property int $child_age_months
- * @property int $total_score
- * @property RiskLevel $risk_level
- * @property ScreeningOutcome $outcome
- * @property int $recommendation_id
- * @property array{recommendation: array{title: string, explanation: string, recommendation_text: string}, fired_rules: array<int, array{code: string, name: string, statement: string, explanation: string, source_reference: string|null}>, failed_items: array<int, int>, instrument: array{name: string, version_label: string, copyright_notice: string}, rule_set: array{name: string, version_label: string}} $result_snapshot
- * @property Carbon $completed_at
+ * @property int|null $total_score
+ * @property RiskLevel|null $risk_level
+ * @property ScreeningOutcome|null $outcome
+ * @property int|null $recommendation_id
+ * @property array{recommendation: array{title: string, explanation: string, recommendation_text: string}, fired_rules: array<int, array{code: string, name: string, statement: string, explanation: string, source_reference: string|null}>, failed_items: array<int, int>, instrument: array{name: string, version_label: string, copyright_notice: string}, rule_set: array{name: string, version_label: string}}|null $result_snapshot
+ * @property Carbon|null $started_at
+ * @property Carbon|null $completed_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  * @property-read ChildProfile $child
  * @property-read InstrumentVersion $instrumentVersion
- * @property-read RuleSet $ruleSet
+ * @property-read RuleSet|null $ruleSet
+ * @property-read FollowupResult|null $followupResult
  */
 #[Fillable([
     'child_profile_id',
     'completed_by_user_id',
     'instrument_version_id',
     'rule_set_id',
+    'status',
+    'scoring_algorithm_version',
     'child_age_months',
     'total_score',
     'risk_level',
     'outcome',
     'recommendation_id',
     'result_snapshot',
+    'started_at',
     'completed_at',
 ])]
 class Assessment extends Model
 {
     /**
      * Completed assessments are historical records and may never be modified.
+     * In-progress (draft) assessments may be updated until they are submitted.
      */
     protected static function booted(): void
     {
-        static::updating(function (): never {
-            throw new LogicException('Completed assessments cannot be modified.');
+        static::updating(function (Assessment $assessment): void {
+            if ($assessment->getRawOriginal('status') === AssessmentStatus::Completed->value) {
+                throw new LogicException('Completed assessments cannot be modified.');
+            }
+        });
+
+        static::deleting(function (Assessment $assessment): void {
+            if ($assessment->status === AssessmentStatus::Completed && $assessment->child()->exists()) {
+                throw new LogicException('Completed assessments can only be removed together with the child profile.');
+            }
         });
     }
 
@@ -61,11 +83,61 @@ class Assessment extends Model
     protected function casts(): array
     {
         return [
+            'status' => AssessmentStatus::class,
             'risk_level' => RiskLevel::class,
             'outcome' => ScreeningOutcome::class,
             'result_snapshot' => 'array',
+            'started_at' => 'datetime',
             'completed_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Scope the query to completed assessments.
+     *
+     * @param  Builder<Assessment>  $query
+     */
+    #[Scope]
+    protected function completed(Builder $query): void
+    {
+        $query->where('status', AssessmentStatus::Completed);
+    }
+
+    /**
+     * Scope the query to in-progress (draft) assessments.
+     *
+     * @param  Builder<Assessment>  $query
+     */
+    #[Scope]
+    protected function inProgress(Builder $query): void
+    {
+        $query->where('status', AssessmentStatus::InProgress);
+    }
+
+    /**
+     * Determine whether the assessment has been submitted and scored.
+     */
+    public function isCompleted(): bool
+    {
+        return $this->status === AssessmentStatus::Completed;
+    }
+
+    /**
+     * Determine whether the Follow-Up results may be recorded for this assessment.
+     */
+    public function awaitsFollowup(): bool
+    {
+        return $this->isCompleted()
+            && $this->outcome === ScreeningOutcome::FollowupRequired
+            && ! $this->followupResult()->exists();
+    }
+
+    /**
+     * Get the outcome after taking the Follow-Up into account, if recorded.
+     */
+    public function finalOutcome(): ?ScreeningOutcome
+    {
+        return $this->followupResult->outcome ?? $this->outcome;
     }
 
     /**
@@ -136,5 +208,15 @@ class Assessment extends Model
     public function ruleMatches(): HasMany
     {
         return $this->hasMany(AssessmentRuleMatch::class)->orderBy('fired_order');
+    }
+
+    /**
+     * Get the recorded Follow-Up interview results.
+     *
+     * @return HasOne<FollowupResult, $this>
+     */
+    public function followupResult(): HasOne
+    {
+        return $this->hasOne(FollowupResult::class);
     }
 }

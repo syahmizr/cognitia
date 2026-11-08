@@ -23,6 +23,7 @@ use Illuminate\Support\Str;
  * @property Carbon|null $email_verified_at
  * @property string $password
  * @property bool $is_admin
+ * @property Carbon|null $suspended_at
  * @property string|null $remember_token
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -55,7 +56,28 @@ class User extends Authenticatable implements MustVerifyEmail
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_admin' => 'boolean',
+            'suspended_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Determine whether an administrator has suspended the account.
+     */
+    public function isSuspended(): bool
+    {
+        return $this->suspended_at !== null;
+    }
+
+    /**
+     * Get a human readable description of the account's role.
+     */
+    public function roleLabel(): string
+    {
+        if ($this->isAdmin()) {
+            return __('Administrator');
+        }
+
+        return $this->activeMembership?->role->label() ?? __('Not linked');
     }
 
     /**
