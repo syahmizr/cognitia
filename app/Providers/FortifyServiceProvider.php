@@ -47,7 +47,7 @@ class FortifyServiceProvider extends ServiceProvider
     /**
      * Configure Fortify actions.
      */
-   private function configureActions(): void
+    private function configureActions(): void
     {
         Fortify::createUsersUsing(CreateNewUser::class);
 
@@ -57,7 +57,7 @@ class FortifyServiceProvider extends ServiceProvider
     /**
      * Configure Fortify views.
      */
- private function configureViews(): void
+    private function configureViews(): void
     {
         Fortify::registerView(fn () => view('livewire.auth.register'));
 
@@ -75,15 +75,10 @@ class FortifyServiceProvider extends ServiceProvider
      */
     private function configureRateLimiting(): void
     {
-        RateLimiter::for('two-factor', function (Request $request) {
-            return Limit::perMinute(5)->by($request->session()->get('login.id'));
-        });
-
         RateLimiter::for('login', function (Request $request) {
             $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
 
             return Limit::perMinute(5)->by($throttleKey);
         });
-
     }
 }
