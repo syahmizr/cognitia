@@ -1,7 +1,11 @@
 <?php
 
+use App\Actions\Screening\CompleteScreening;
+use App\Actions\Screening\SaveScreeningAnswer;
+use App\Actions\Screening\StartScreening;
 use App\Enums\AnswerValue;
 use App\Enums\ChildMemberRole;
+use App\Models\Assessment;
 use App\Models\ChecklistItem;
 use App\Models\ChildMember;
 use App\Models\ChildProfile;
@@ -112,4 +116,31 @@ function answersWithRiskItems(InstrumentVersion $instrument, array $atRiskItemNu
             ? $item->risk_answer
             : ($item->risk_answer === AnswerValue::Yes ? AnswerValue::No : AnswerValue::Yes))->value,
     ])->all();
+}
+
+/**
+ * Start a draft screening and save answers in which exactly the given items indicate risk.
+ *
+ * @param  array<int, int>  $atRiskItemNumbers
+ */
+function draftScreening(User $parent, ChildProfile $child, array $atRiskItemNumbers, ?int $answerCount = null): Assessment
+{
+    $assessment = app(StartScreening::class)->handle($parent, $child);
+    $answers = answersWithRiskItems($assessment->instrumentVersion, $atRiskItemNumbers);
+
+    foreach (array_slice($answers, 0, $answerCount, true) as $itemId => $answer) {
+        app(SaveScreeningAnswer::class)->handle($assessment, $itemId, AnswerValue::from($answer));
+    }
+
+    return $assessment->refresh();
+}
+
+/**
+ * Complete a screening in which exactly the given items indicate risk.
+ *
+ * @param  array<int, int>  $atRiskItemNumbers
+ */
+function completedScreening(User $parent, ChildProfile $child, array $atRiskItemNumbers): Assessment
+{
+    return app(CompleteScreening::class)->handle($parent, draftScreening($parent, $child, $atRiskItemNumbers))->refresh();
 }

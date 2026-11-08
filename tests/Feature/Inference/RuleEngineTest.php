@@ -3,6 +3,8 @@
 use App\Enums\AnswerValue;
 use App\Enums\FactKey;
 use App\Enums\RiskLevel;
+use App\Enums\RuleOperator;
+use App\Enums\RuleStage;
 use App\Enums\ScreeningOutcome;
 use App\Models\InstrumentVersion;
 use App\Models\Rule;
@@ -60,6 +62,50 @@ test('the validator reports gaps and overlapping rules', function () {
 
     $errors = app(RuleSetValidator::class)->validate($ruleSet);
 
-    expect($errors[0])->toContain('No rule covers 15 case(s), e.g. score 7')
+    expect($errors[0])->toContain('No rule covers 15 case(s)')->toContain('score 7, age 16')
         ->and(collect($errors)->contains(fn (string $error) => str_contains($error, 'R3-MEDIUM') && str_contains($error, 'overlap')))->toBeTrue();
+});
+
+test('the follow-up rules classify the number of failed items', function (int $failed, ScreeningOutcome $outcome) {
+    $ruleSet = RuleSet::factory()->withOfficialRules()->create();
+
+    $result = app(RuleEngine::class)->infer($ruleSet, [FactKey::FollowupFailCount->value => $failed], RuleStage::Followup);
+
+    expect($result->conclusion->concludes_outcome)->toBe($outcome);
+})->with([
+    [0, ScreeningOutcome::ScreenNegative],
+    [1, ScreeningOutcome::ScreenNegative],
+    [2, ScreeningOutcome::ScreenPositive],
+    [7, ScreeningOutcome::ScreenPositive],
+]);
+
+test('screening facts are rejected in the follow-up stage', function () {
+    app(RuleEngine::class)->infer(RuleSet::factory()->withOfficialRules()->create(), [FactKey::TotalScore->value => 3], RuleStage::Followup);
+})->throws(InvalidArgumentException::class);
+
+test('screening rules never fire in the follow-up stage and vice versa', function () {
+    $ruleSet = RuleSet::factory()->withOfficialRules()->create();
+
+    $screening = app(RuleEngine::class)->infer($ruleSet, [FactKey::TotalScore->value => 3, FactKey::ChildAgeMonths->value => 20]);
+
+    expect($screening->firedRules->every(fn (Rule $rule) => $rule->stage === RuleStage::Screening))->toBeTrue();
+});
+
+test('when several rules fire, the highest-priority rule supplies the conclusion and all are reported', function () {
+    $ruleSet = RuleSet::factory()->withOfficialRules()->create();
+    $broad = Rule::factory()->create(['rule_set_id' => $ruleSet->id, 'code' => 'R0-BROAD', 'priority' => 1, 'concludes_risk_level' => RiskLevel::High]);
+    RuleCondition::factory()->create(['rule_id' => $broad->id, 'fact_key' => FactKey::TotalScore, 'operator' => RuleOperator::GreaterThanOrEqual, 'value_min' => 0]);
+
+    $result = app(RuleEngine::class)->infer($ruleSet->refresh(), [FactKey::TotalScore->value => 5, FactKey::ChildAgeMonths->value => 20]);
+
+    expect($result->conclusion->code)->toBe('R0-BROAD')
+        ->and($result->firedRules->pluck('code')->all())->toBe(['R0-BROAD', 'R3-MEDIUM'])
+        ->and(app(RuleSetValidator::class)->validate($ruleSet))->not->toBe([]);
+});
+
+test('a rule set without follow-up rules cannot be activated', function () {
+    $ruleSet = RuleSet::factory()->withOfficialRules()->create();
+    Rule::where('rule_set_id', $ruleSet->id)->where('stage', RuleStage::Followup)->get()->each->delete();
+
+    expect(app(RuleSetValidator::class)->validate($ruleSet))->toContain('The rule set has no rules for Stage 2: Follow-Up interview.');
 });

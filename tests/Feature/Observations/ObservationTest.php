@@ -4,6 +4,7 @@ use App\Enums\ChildMemberRole;
 use App\Enums\ObservationEnvironment;
 use App\Livewire\Observations\CreateObservation;
 use App\Livewire\Observations\ObservationIndex;
+use App\Models\ObservationPrompt;
 use App\Models\ObservationReport;
 use Livewire\Livewire;
 
@@ -23,6 +24,54 @@ test('an observer submits an independent observation recorded with their role', 
     expect($report->child_profile_id)->toBe($child->id)
         ->and($report->observer_user_id)->toBe($caregiver->id)
         ->and($report->observer_role)->toBe(ChildMemberRole::Caregiver);
+});
+
+test('structured responses are stored with a copy of each prompt', function () {
+    [, $child] = parentWithChild();
+    $educator = observerOf($child);
+    $play = ObservationPrompt::factory()->create(['area' => 'Play', 'prompt' => 'How did the child play?']);
+    $social = ObservationPrompt::factory()->create(['area' => 'Social interaction']);
+
+    Livewire::actingAs($educator)->test(CreateObservation::class)
+        ->assertSet('environment', ObservationEnvironment::ChildcareSchool->value)
+        ->set('responses', [$play->id => 'Lined up blocks for most of the session.', $social->id => '   '])
+        ->call('save')
+        ->assertHasNoErrors();
+
+    $response = ObservationReport::sole()->responses()->sole();
+
+    $play->update(['prompt' => 'Changed wording']);
+
+    expect($response->refresh())
+        ->area_snapshot->toBe('Play')
+        ->prompt_snapshot->toBe('How did the child play?')
+        ->response->toBe('Lined up blocks for most of the session.');
+});
+
+test('an observation needs at least one area or general notes', function () {
+    [, $child] = parentWithChild();
+
+    Livewire::actingAs(observerOf($child))->test(CreateObservation::class)
+        ->set('environment', ObservationEnvironment::Home->value)
+        ->call('save')
+        ->assertHasErrors('content');
+
+    expect(ObservationReport::count())->toBe(0);
+});
+
+test('the parent can search and filter observations', function () {
+    [$parent, $child] = parentWithChild();
+    ObservationReport::factory()->create(['child_profile_id' => $child->id, 'content' => 'Played with water outside', 'environment' => ObservationEnvironment::Community]);
+    ObservationReport::factory()->create(['child_profile_id' => $child->id, 'content' => 'Circle time at taska', 'environment' => ObservationEnvironment::ChildcareSchool]);
+
+    Livewire::actingAs($parent)->test(ObservationIndex::class)
+        ->set('search', 'water')
+        ->assertSee('Played with water outside')
+        ->assertDontSee('Circle time at taska')
+        ->call('clearFilters')
+        ->set('environment', ObservationEnvironment::ChildcareSchool->value)
+        ->assertSee('Circle time at taska')
+        ->assertDontSee('Played with water outside');
 });
 
 test('an observation cannot be dated in the future', function () {
