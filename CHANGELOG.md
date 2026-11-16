@@ -14,7 +14,7 @@ All notable changes to Cognitia. Dates are in day month year.
 - Tests for all of the above (175 tests in total).
 
 ### Changed
-- **Formal PDF report layout:** letterhead with a CONFIDENTIAL mark and reference number (`COG-<child>-<date-time>`) on every page; lettered sections A–G (particulars, report details, summary of findings, screening details, appointments, observations, declaration); bordered tables in navy and grey; a source line on every record; parent declaration and signature; a professional-use area with signature lines and an official-stamp box; "Page X of Y" footer; end-of-report marker.
+- **Formal PDF report layout:** letterhead with a CONFIDENTIAL mark and reference number (`COG-<child>-<date-time>`) on every page; lettered sections A–G (particulars, report details, summary of findings, screening details, appointments, observations, declaration); black-and-white serif styling with no colour or shading, so it prints and photocopies cleanly; a source line on every record; parent declaration and signature; a professional-use area with signature lines and an official-stamp box; "Page X of Y" footer; end-of-report marker.
 
 ### Fixed
 - "All time" in the observation comparison showed only 90 days (a `null` period was treated as missing).

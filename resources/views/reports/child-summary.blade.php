@@ -6,59 +6,61 @@
     <style>
         @page { margin: 32mm 18mm 24mm 18mm; }
 
-        body { font-family: 'DejaVu Sans', sans-serif; font-size: 9pt; color: #1f2937; line-height: 1.45; }
+        /* Black and white only, so the report prints and photocopies cleanly. */
+        body { font-family: 'DejaVu Serif', serif; font-size: 9pt; color: #000000; background: #ffffff; line-height: 1.45; }
 
         /* Running letterhead and footer */
         #letterhead { position: fixed; top: -24mm; left: 0; right: 0; height: 18mm; }
         #letterhead table { border: none; margin: 0; }
         #letterhead td { border: none; padding: 0; vertical-align: bottom; }
-        #letterhead .wordmark { font-family: 'DejaVu Serif', serif; font-size: 16pt; font-weight: bold; letter-spacing: 1.5pt; color: #0f2a44; }
-        #letterhead .tagline { font-size: 7pt; color: #4b5563; letter-spacing: 0.3pt; }
-        #letterhead .doc { text-align: right; font-size: 7.5pt; color: #374151; }
-        #letterhead .confidential { display: inline-block; border: 1px solid #7f1d1d; color: #7f1d1d; font-size: 7pt; font-weight: bold; letter-spacing: 1pt; padding: 0.6mm 2mm; margin-bottom: 1mm; }
-        #letterhead .rule { border-bottom: 2px solid #0f2a44; margin-top: 2mm; }
-        #letterhead .rule-thin { border-bottom: 0.5px solid #0f766e; margin-top: 0.6mm; }
+        #letterhead .wordmark { font-size: 16pt; font-weight: bold; letter-spacing: 2pt; }
+        #letterhead .tagline { font-size: 7pt; font-style: italic; }
+        #letterhead .doc { text-align: right; font-size: 7.5pt; }
+        #letterhead .confidential { display: inline-block; border: 1px solid #000000; font-size: 7pt; font-weight: bold; letter-spacing: 1.5pt; padding: 0.6mm 2mm; margin-bottom: 1mm; }
+        #letterhead .rule { border-bottom: 1.5pt solid #000000; margin-top: 2mm; }
+        #letterhead .rule-thin { border-bottom: 0.5pt solid #000000; margin-top: 0.6mm; }
 
-        #footer { position: fixed; bottom: -17mm; left: 0; right: 0; height: 12mm; border-top: 0.5px solid #9ca3af; padding-top: 1.5mm; font-size: 6.8pt; color: #4b5563; }
+        #footer { position: fixed; bottom: -17mm; left: 0; right: 0; height: 12mm; border-top: 0.5pt solid #000000; padding-top: 1.5mm; font-size: 6.8pt; }
         #footer table { border: none; margin: 0; }
         #footer td { border: none; padding: 0; vertical-align: top; }
 
         /* Title block */
-        .title { text-align: center; margin: 0 0 1mm; font-family: 'DejaVu Serif', serif; font-size: 14pt; font-weight: bold; letter-spacing: 1pt; color: #0f2a44; text-transform: uppercase; }
-        .subtitle { text-align: center; font-size: 8.5pt; color: #4b5563; margin-bottom: 5mm; }
+        .title { text-align: center; margin: 0 0 1mm; font-size: 14pt; font-weight: bold; letter-spacing: 1pt; text-transform: uppercase; }
+        .subtitle { text-align: center; font-size: 8.5pt; font-style: italic; margin-bottom: 5mm; }
 
         /* Sections */
-        h2 { font-family: 'DejaVu Serif', serif; font-size: 10.5pt; color: #ffffff; background: #0f2a44; padding: 1.4mm 2.5mm; margin: 6mm 0 2.5mm; text-transform: uppercase; letter-spacing: 0.6pt; page-break-after: avoid; }
-        h3 { font-size: 9.5pt; color: #0f2a44; margin: 4mm 0 1.5mm; padding-bottom: 0.8mm; border-bottom: 0.5px solid #9ca3af; }
+        h2 { font-size: 10.5pt; font-weight: bold; border-bottom: 1pt solid #000000; padding: 0 0 1mm; margin: 6mm 0 2.5mm; text-transform: uppercase; letter-spacing: 0.8pt; page-break-after: avoid; }
+        h3 { font-size: 9.5pt; margin: 4mm 0 1.5mm; padding-bottom: 0.8mm; border-bottom: 0.5pt solid #000000; }
         p { margin: 0 0 2mm; text-align: justify; }
 
         table { width: 100%; border-collapse: collapse; margin-bottom: 3mm; }
-        th, td { text-align: left; vertical-align: top; padding: 1.4mm 2mm; border: 0.5px solid #9ca3af; }
-        thead th { background: #e5e7eb; font-size: 7.8pt; text-transform: uppercase; letter-spacing: 0.3pt; color: #111827; }
-        .particulars th { width: 24%; background: #f3f4f6; font-weight: bold; font-size: 8pt; }
+        th, td { text-align: left; vertical-align: top; padding: 1.4mm 2mm; border: 0.5pt solid #000000; }
+        thead th { font-size: 7.8pt; text-transform: uppercase; letter-spacing: 0.3pt; border-bottom: 1pt solid #000000; }
+        .particulars th { width: 24%; font-weight: bold; font-size: 8pt; }
         .particulars td { width: 26%; }
-        .kv th { width: 30%; background: #f3f4f6; font-weight: bold; font-size: 8pt; }
+        .kv th { width: 30%; font-weight: bold; font-size: 8pt; }
         .compact td, .compact th { padding: 1mm 1.6mm; font-size: 7.8pt; }
 
-        .source { font-size: 7.6pt; color: #374151; margin: 0 0 1.5mm; }
-        .source strong { color: #0f2a44; text-transform: uppercase; letter-spacing: 0.3pt; }
-        .record { border: 0.5px solid #9ca3af; border-left: 2.5px solid #0f2a44; padding: 2.5mm 3mm; margin-bottom: 3mm; page-break-inside: avoid; }
+        .source { font-size: 7.6pt; margin: 0 0 1.5mm; font-style: italic; }
+        .source strong { font-style: normal; text-transform: uppercase; letter-spacing: 0.3pt; }
+        .record { border: 0.5pt solid #000000; padding: 2.5mm 3mm; margin-bottom: 3mm; page-break-inside: avoid; }
         .record.long { page-break-inside: auto; }
-        .record-title { font-weight: bold; color: #111827; margin-bottom: 1mm; }
-        .label { font-weight: bold; color: #111827; }
-        .muted { color: #6b7280; }
+        .record-title { font-weight: bold; margin-bottom: 1mm; }
+        .label { font-weight: bold; }
+        .muted { font-style: italic; }
         .center { text-align: center; }
+        .tick { font-family: 'DejaVu Sans', sans-serif; text-align: center; }
         .nowrap { white-space: nowrap; }
 
-        .notice { border: 0.5px solid #9ca3af; background: #f9fafb; padding: 2.5mm 3mm; margin: 3mm 0; font-size: 8pt; text-align: justify; }
+        .notice { border: 0.5pt solid #000000; padding: 2.5mm 3mm; margin: 3mm 0; font-size: 8pt; text-align: justify; }
 
         .sign td { border: none; padding: 0 3mm 0 0; vertical-align: bottom; }
-        .sign .line { border-bottom: 0.5px solid #111827; height: 10mm; }
-        .sign .caption { font-size: 7.5pt; color: #4b5563; padding-top: 1mm; }
-        .ruled div { border-bottom: 0.5px solid #9ca3af; height: 7mm; }
-        .sign td.stamp { border: 0.5px dashed #6b7280; height: 24mm; text-align: center; vertical-align: middle; color: #9ca3af; font-size: 7.5pt; }
+        .sign .line { border-bottom: 0.5pt solid #000000; height: 10mm; }
+        .sign .caption { font-size: 7.5pt; padding-top: 1mm; }
+        .ruled div { border-bottom: 0.5pt dotted #000000; height: 7mm; }
+        .sign td.stamp { border: 0.5pt dashed #000000; height: 24mm; text-align: center; vertical-align: middle; font-size: 7.5pt; font-style: italic; }
 
-        .end { text-align: center; font-size: 7.5pt; color: #6b7280; margin-top: 6mm; letter-spacing: 1pt; }
+        .end { text-align: center; font-size: 7.5pt; margin-top: 6mm; letter-spacing: 1pt; }
         .page-break { page-break-before: always; }
     </style>
 </head>
@@ -210,7 +212,7 @@
                 @if ($includeAnswers)
                     <table class="compact">
                         <thead>
-                            <tr><th style="width: 5%;">{{ __('No.') }}</th><th>{{ __('Item (as presented to the parent)') }}</th><th style="width: 10%;">{{ __('Answer') }}</th><th style="width: 10%;">{{ __('At risk') }}</th></tr>
+                            <tr><th style="width: 5%;">{{ __('No.') }}</th><th>{{ __('Item (as presented to the parent)') }}</th><th style="width: 11%;" class="center">{{ __('Answer') }}</th><th style="width: 12%;" class="center nowrap">{{ __('At risk') }}</th></tr>
                         </thead>
                         <tbody>
                             @foreach ($assessment->responses->sortBy('checklistItem.item_number') as $response)
@@ -218,7 +220,7 @@
                                     <td class="center">{{ $response->checklistItem->item_number }}</td>
                                     <td>{{ $response->checklistItem->question_text }}</td>
                                     <td class="center">{{ $response->answer->label() }}</td>
-                                    <td class="center">{{ $response->is_risk ? '✓' : '—' }}</td>
+                                    <td class="tick">{{ $response->is_risk ? '✓' : '—' }}</td>
                                 </tr>
                             @endforeach
                         </tbody>

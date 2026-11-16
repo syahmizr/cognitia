@@ -94,11 +94,11 @@ class ChildReportBuilder
 
         $pdf->getDomPDF()->getCanvas()->page_script(function (int $pageNumber, int $pageCount, Canvas $canvas, FontMetrics $fontMetrics): void {
             $text = __('Page :page of :pages', ['page' => $pageNumber, 'pages' => $pageCount]);
-            $font = $fontMetrics->getFont('DejaVu Sans');
+            $font = $fontMetrics->getFont('DejaVu Serif');
             $size = 6.8;
             $rightEdge = $canvas->get_width() - self::mm(18);
 
-            $canvas->text($rightEdge - $fontMetrics->getTextWidth($text, $font, $size), $canvas->get_height() - self::mm(17.5), $text, $font, $size, [0.29, 0.33, 0.39]);
+            $canvas->text($rightEdge - $fontMetrics->getTextWidth($text, $font, $size), $canvas->get_height() - self::mm(17.5), $text, $font, $size, [0, 0, 0]);
         });
 
         return $pdf;
