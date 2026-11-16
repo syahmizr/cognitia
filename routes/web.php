@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\ChildReportController;
+use App\Livewire\Appointments\AppointmentIndex;
 use App\Livewire\Assessments\AssessmentIndex;
 use App\Livewire\Assessments\RecordFollowup;
 use App\Livewire\Assessments\ShowAssessment;
@@ -7,10 +9,13 @@ use App\Livewire\Child\CreateChild;
 use App\Livewire\Child\EditChild;
 use App\Livewire\Child\ManageMembers;
 use App\Livewire\Dashboard;
+use App\Livewire\History\DevelopmentalHistory;
 use App\Livewire\Invitations\ReviewInvitation;
+use App\Livewire\Observations\CompareObservations;
 use App\Livewire\Observations\CreateObservation;
 use App\Livewire\Observations\ObservationIndex;
 use App\Livewire\Observations\ShowObservation;
+use App\Livewire\Reports\ChildReport;
 use App\Livewire\Screening\ScreeningOverview;
 use App\Livewire\Screening\ScreeningQuestionnaire;
 use Illuminate\Support\Facades\Route;
@@ -36,9 +41,16 @@ Route::middleware(['auth', 'verified', 'member'])->group(function () {
     Route::livewire('child/create', CreateChild::class)->name('child.create');
     Route::livewire('child/edit', EditChild::class)->name('child.edit');
     Route::livewire('child/access', ManageMembers::class)->name('child.members');
+    Route::livewire('child/history', DevelopmentalHistory::class)->name('child.history');
+    Route::livewire('child/report', ChildReport::class)->name('child.report');
+    Route::get('child/report/download', ChildReportController::class)
+        ->middleware('throttle:10,1')
+        ->name('child.report.download');
+    Route::livewire('appointments', AppointmentIndex::class)->name('appointments.index');
 
     Route::livewire('observations', ObservationIndex::class)->name('observations.index');
     Route::livewire('observations/create', CreateObservation::class)->name('observations.create');
+    Route::livewire('observations/compare', CompareObservations::class)->name('observations.compare');
     Route::livewire('observations/{observationReport}', ShowObservation::class)->name('observations.show');
 
     Route::livewire('screening', ScreeningOverview::class)->name('screening.create');

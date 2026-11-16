@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Actions\Appointments\SaveAppointment;
 use App\Actions\Children\CreateChildProfile;
 use App\Actions\Invitations\AcceptInvitation;
 use App\Actions\Invitations\InviteObserver;
@@ -10,6 +11,7 @@ use App\Actions\Screening\CompleteScreening;
 use App\Actions\Screening\SaveScreeningAnswer;
 use App\Actions\Screening\StartScreening;
 use App\Enums\AnswerValue;
+use App\Enums\AppointmentType;
 use App\Enums\ChildMemberRole;
 use App\Enums\ObservationEnvironment;
 use App\Models\ObservationPrompt;
@@ -108,6 +110,15 @@ class DemoSeeder extends Seeder
             app(SaveScreeningAnswer::class)->handle($assessment, $item->id, $answer);
         }
 
-        app(CompleteScreening::class)->handle($parent, $assessment);
+        $assessment = app(CompleteScreening::class)->handle($parent, $assessment);
+
+        app(SaveAppointment::class)->handle($parent, $child, [
+            'type' => AppointmentType::FollowupInterview->value,
+            'provider' => 'Dr. Aminah (medical officer)',
+            'location' => 'Klinik Kesihatan Bentong',
+            'scheduled_at' => now()->addDays(5)->setTime(9, 30)->toDateTimeString(),
+            'notes' => 'Bring the Cognitia report and the health record book.',
+            'assessment_id' => $assessment->id,
+        ]);
     }
 }

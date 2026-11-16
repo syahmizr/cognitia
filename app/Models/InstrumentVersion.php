@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\VersionStatus;
+use Carbon\CarbonInterface;
 use Database\Factories\InstrumentVersionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -98,6 +99,22 @@ class InstrumentVersion extends Model
     public function isEditable(): bool
     {
         return $this->status === VersionStatus::Draft;
+    }
+
+    /**
+     * Get the calendar dates during which the child is within the instrument's age range.
+     *
+     * The child is eligible from the day they complete the minimum number of months until
+     * the day before they complete one month more than the maximum.
+     *
+     * @return array{from: CarbonInterface, until: CarbonInterface}
+     */
+    public function eligibilityWindowFor(ChildProfile $child): array
+    {
+        return [
+            'from' => $child->date_of_birth->copy()->addMonthsNoOverflow($this->min_age_months),
+            'until' => $child->date_of_birth->copy()->addMonthsNoOverflow($this->max_age_months + 1)->subDay(),
+        ];
     }
 
     /**

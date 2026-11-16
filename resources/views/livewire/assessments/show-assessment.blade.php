@@ -49,6 +49,27 @@
         </flux:callout>
     @endif
 
+    {{-- Plain-language explanation and next steps --}}
+    <div class="mt-6 grid gap-4 lg:grid-cols-2">
+        <div class="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900">
+            <flux:heading>{{ __('What this result means') }}</flux:heading>
+            <flux:text class="mt-2 text-sm leading-relaxed">{{ $finalOutcome?->plainExplanation() }}</flux:text>
+
+            <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-zinc-200 pt-4 dark:border-zinc-700">
+                <flux:text class="text-xs uppercase tracking-wide">{{ __('Follow-up status') }}</flux:text>
+                <flux:badge size="sm" :color="$followupStatus['tone']">{{ $followupStatus['label'] }}</flux:badge>
+            </div>
+            <flux:text class="mt-1 text-sm">{{ $followupStatus['description'] }}</flux:text>
+            @if ($followupStatus['type'] && ! $followupStatus['appointment'])
+                <flux:button class="mt-3 print:hidden" size="sm" icon="plus" :href="route('appointments.index', ['type' => $followupStatus['type']->value, 'assessment' => $assessment->id])" wire:navigate>
+                    {{ __('Record the :type appointment', ['type' => mb_strtolower($followupStatus['type']->label())]) }}
+                </flux:button>
+            @endif
+        </div>
+
+        <x-referral-guidance :urgent="$finalOutcome !== null && ($finalOutcome->isReferral() || $finalOutcome === \App\Enums\ScreeningOutcome::FollowupRequired)" class="print:hidden" />
+    </div>
+
     <x-screening-disclaimer class="mt-4" />
 
     {{-- Summary --}}

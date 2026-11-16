@@ -68,7 +68,22 @@
                                 {{ __('M-CHAT-R screening') }}
                             </flux:sidebar.item>
                             <flux:sidebar.item icon="chart-bar" :href="route('assessments.index')" :current="request()->routeIs('assessments.*')" wire:navigate>
-                                {{ __('Results & history') }}
+                                {{ __('Results') }}
+                            </flux:sidebar.item>
+                            <flux:sidebar.item icon="calendar-days" :href="route('appointments.index')" :current="request()->routeIs('appointments.*')" wire:navigate>
+                                {{ __('Appointments & follow-up') }}
+                            </flux:sidebar.item>
+                        </flux:sidebar.group>
+
+                        <flux:sidebar.group :heading="__('Records')" class="grid">
+                            <flux:sidebar.item icon="clock" :href="route('child.history')" :current="request()->routeIs('child.history')" wire:navigate>
+                                {{ __('Developmental history') }}
+                            </flux:sidebar.item>
+                            <flux:sidebar.item icon="scale" :href="route('observations.compare')" :current="request()->routeIs('observations.compare')" wire:navigate>
+                                {{ __('Compare observations') }}
+                            </flux:sidebar.item>
+                            <flux:sidebar.item icon="document-arrow-down" :href="route('child.report')" :current="request()->routeIs('child.report')" wire:navigate>
+                                {{ __('Report (PDF)') }}
                             </flux:sidebar.item>
                         </flux:sidebar.group>
 

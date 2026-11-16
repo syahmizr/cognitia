@@ -3,6 +3,7 @@
 namespace App\Livewire\Assessments;
 
 use App\Models\Assessment;
+use App\Services\Screening\FollowupTracker;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -34,7 +35,7 @@ class ShowAssessment extends Component
     /**
      * Render the component.
      */
-    public function render(): View
+    public function render(FollowupTracker $tracker): View
     {
         $this->authorize('view', $this->assessment);
 
@@ -61,6 +62,7 @@ class ShowAssessment extends Component
                 ->get(),
             'observationWindowDays' => self::OBSERVATION_WINDOW_DAYS,
             'canRecordFollowup' => auth()->user()?->can('recordFollowup', $assessment) ?? false,
+            'followupStatus' => $tracker->statusFor($assessment),
         ]);
     }
 }

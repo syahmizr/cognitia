@@ -146,6 +146,28 @@ class Dashboard extends Component
     {
         $notifications = [];
 
+        foreach ($child->appointments()->scheduled()->whereBetween('scheduled_at', [now(), now()->addDays(7)])->oldest('scheduled_at')->get() as $appointment) {
+            $notifications[] = ['icon' => 'calendar', 'tone' => 'teal', 'text' => __(':type :when (:date). See how to prepare.', ['type' => $appointment->type->label(), 'when' => $appointment->scheduled_at->diffForHumans(), 'date' => $appointment->scheduled_at->format('j M, g:i a')]), 'action' => __('Prepare'), 'url' => route('appointments.index')];
+        }
+
+        $overdue = $child->appointments()->scheduled()->where('scheduled_at', '<', now())->count();
+
+        if ($overdue > 0) {
+            $notifications[] = ['icon' => 'exclamation-triangle', 'tone' => 'amber', 'text' => trans_choice(':count past appointment still needs its status updated.|:count past appointments still need their status updated.', $overdue), 'action' => __('Update'), 'url' => route('appointments.index')];
+        }
+
+        if ($latest !== null && $latest->finalOutcome()?->isReferral() && ! $child->appointments()->where('created_at', '>=', $latest->completed_at)->exists()) {
+            $notifications[] = ['icon' => 'calendar', 'tone' => 'rose', 'text' => __('No appointment has been recorded since the last screening recommended an evaluation.'), 'action' => __('Add appointment'), 'url' => route('appointments.index', ['type' => 'diagnostic_evaluation', 'assessment' => $latest->id])];
+        }
+
+        if ($instrument !== null && $draft === null && $instrument->acceptsAge($ageInMonths) && $ageInMonths >= $instrument->max_age_months - 2) {
+            $screenedInWindow = $child->assessments()->completed()->where('child_age_months', '>=', $instrument->min_age_months)->exists();
+
+            if (! $screenedInWindow) {
+                $notifications[] = ['icon' => 'clock', 'tone' => 'amber', 'text' => __('The M-CHAT-R can only be used until :date (:max months). :name has not been screened yet.', ['date' => $instrument->eligibilityWindowFor($child)['until']->format('j M Y'), 'max' => $instrument->max_age_months, 'name' => $child->display_name]), 'action' => __('Start screening'), 'url' => route('screening.create')];
+            }
+        }
+
         if ($draft !== null) {
             $notifications[] = ['icon' => 'pause-circle', 'tone' => 'amber', 'text' => __('You have an unfinished screening (:done answered). Your answers are saved.', ['done' => $draft->responses_count]), 'action' => __('Continue'), 'url' => route('screening.show', $draft)];
         }
@@ -155,7 +177,7 @@ class Dashboard extends Component
         }
 
         if ($latest !== null && $latest->finalOutcome()?->isReferral()) {
-            $notifications[] = ['icon' => 'user-circle', 'tone' => 'rose', 'text' => __('The last screening recommends a diagnostic evaluation with a qualified professional.'), 'action' => __('View result'), 'url' => route('assessments.show', $latest)];
+            $notifications[] = ['icon' => 'user-circle', 'tone' => 'rose', 'text' => __('The last screening recommends a diagnostic evaluation with a qualified professional. See where to go and prepare the report.'), 'action' => __('View result'), 'url' => route('assessments.show', $latest)];
         }
 
         if ($latest?->outcome === ScreeningOutcome::RescreenAfter24Months && $draft === null) {

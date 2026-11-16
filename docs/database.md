@@ -28,6 +28,8 @@ erDiagram
     rules ||--|{ rule_conditions : "IF"
     rule_sets ||--o{ recommendations : contains
     rules }o--|| recommendations : "THEN"
+    child_profiles ||--o{ appointments : "has"
+    assessments ||--o{ appointments : "followed up by"
     users ||--o{ consent_records : gives
     users ||--o{ audit_logs : acts
 ```
@@ -54,12 +56,13 @@ erDiagram
 | `assessment_rule_matches` | Rules fired and the facts used | UNIQUE (assessment, rule) |
 | `followup_results` | Recorded Follow-Up outcome | UNIQUE `assessment_id` (recorded once) |
 | `followup_item_results` | PASS/FAIL per followed-up item | UNIQUE (follow-up, item) |
+| `appointments` | Professional appointments recorded by the parent (type, date, provider, location, status, notes, outcome, `reminder_sent_at`) | index (child, date), (status, date); optional link to a screening |
 | `consent_records` | Parent consent and observer privacy acknowledgements, with document version | |
 | `audit_logs` | Append-only activity log | no foreign key to children, so it survives deletion |
 
 ## Deletion behaviour
 
-- **Child profile deleted by the parent:** memberships and invitations are deleted by the application (MySQL forbids cascades on base columns of stored generated columns); observations, assessments and consent records cascade.
+- **Child profile deleted by the parent:** memberships and invitations are deleted by the application (MySQL forbids cascades on base columns of stored generated columns); observations, assessments, appointments and consent records cascade.
 - **Parent deletes their account:** their child profile and all its records are deleted first.
 - **Observer deletes their account:** their observations are kept (attributed by the stored name snapshot).
 - **Knowledge base:** versions used by an assessment cannot be deleted (`RESTRICT`); only unused drafts can be deleted.
@@ -75,6 +78,7 @@ erDiagram
 | `2026_11_09_100002` | `rules.stage`; outcome and fact columns widened to strings |
 | `2026_11_09_100003` | `followup_results`, `followup_item_results` |
 | `2026_11_09_100004` | `observation_prompts`, `observation_responses`; observation notes optional |
+| `2026_11_16_100000` | `appointments` (follow-up management) |
 
 > [!CAUTION]
 > Never run `migrate:fresh`, `db:wipe` or rollbacks against a database with real data. Add new, additive migrations instead and review them with `php artisan migrate --pretend` first.

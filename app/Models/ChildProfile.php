@@ -104,6 +104,16 @@ class ChildProfile extends Model
     }
 
     /**
+     * Get the professional appointments recorded for the child.
+     *
+     * @return HasMany<Appointment, $this>
+     */
+    public function appointments(): HasMany
+    {
+        return $this->hasMany(Appointment::class);
+    }
+
+    /**
      * Get the child's age in completed months.
      */
     public function ageInMonths(?CarbonInterface $at = null): int

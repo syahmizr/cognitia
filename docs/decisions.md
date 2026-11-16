@@ -24,5 +24,10 @@ A record of significant decisions, why they were made, and their status. Add a n
 | 18 | Screening drafts are saved per answer; one draft per child; submission is locked against duplicates | Save-and-resume requirement | Final |
 | 19 | Administrators are created only by `php artisan cognitia:make-admin` | Controlled process; registration must never grant admin | Final |
 | 20 | Hard delete of the child profile (with typed confirmation); observer reports survive observer account deletion | Right to erasure for the parent; parent's record stays complete | Final |
-| 21 | PDF export not added; result and observation pages are printable | Avoids a new dependency | Revisit if required |
+| 21 | ~~PDF export not added~~ PDF report added with `barryvdh/laravel-dompdf` (pure PHP, no system binaries) | Owner requested a physical report for experts (16 Nov 2026) | Final |
 | 22 | Mail uses the `log` driver in development; invitations can also be accepted from the dashboard | No mail service configured yet | Configure SMTP before deployment |
+| 23 | MySejahtera's digital M-CHAT workflow used as a **local benchmark** for features (eligibility, guided flow, next steps, follow-up), not copied | Align with Malaysian practice while keeping Cognitia's own scope | Final |
+| 24 | Plain-language explanations only restate the instrument's interpretation (pages 2, 3, 6); referral guidance is general (clinic → specialist → early intervention) | Must not invent clinical criteria | Final |
+| 25 | Appointments are recorded by the parent; follow-up status is derived from them and never changes a screening result | Follow-up tracking without altering official results | Final |
+| 26 | Observation comparison only shows coverage (which environments described an area); no scoring, sentiment or interpretation | Observations are unvalidated supplementary data | Final |
+| 27 | Font subsetting is off in PDF generation (reports are about 0.9 MB) | Subsetting fails on the Windows/PHP 8.5 setup (font library temp path) | Revisit on Linux deployment |

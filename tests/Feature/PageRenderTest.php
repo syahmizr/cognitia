@@ -29,6 +29,10 @@ test('every parent page renders with real data', function () {
         route('assessments.index'),
         route('assessments.show', $medium),
         route('assessments.followup', $medium),
+        route('appointments.index'),
+        route('child.history'),
+        route('observations.compare'),
+        route('child.report'),
     ] as $url) {
         $this->get($url)->assertOk();
     }

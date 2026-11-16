@@ -11,9 +11,26 @@ npm run build                # production frontend build
 
 Tests run on an in-memory SQLite database (`phpunit.xml`), so they never touch the MySQL data. Shared helpers (`parentWithChild`, `observerOf`, `activeKnowledgeBase`, `draftScreening`, `completedScreening`) are in `tests/Pest.php`.
 
-**Current result:** 143 tests, 426 assertions, all passing; PHPStan 0 errors; Pint passing.
+**Current result:** 175 tests, 531 assertions, all passing; PHPStan 0 errors; Pint passing.
 
 ## Test inventory by requirement
+
+### MySejahtera benchmark enhancements (16 Nov 2026)
+
+| Test | Requirement |
+|---|---|
+| The eligibility window runs from 16 months to the day before 31 months, and agrees with the age check at all four boundaries (`Screening/EligibilityTest`) | Smart eligibility |
+| A too-young child sees the date they become eligible; a too-old child cannot start | Eligibility enforcement |
+| Previous screenings are listed and a recent screening is pointed out | Previous records |
+| The result page shows the plain-language explanation, referral guidance and follow-up status (`Appointments/AppointmentTest`) | Results and next steps |
+| The parent records, validates, edits and updates appointments; cannot link another child's screening or change another child's appointment; observers are refused | Follow-up management, IDOR |
+| Follow-up status: not booked → scheduled → attended; high risk tracks the diagnostic evaluation; low risk needs no follow-up | Follow-up status |
+| Preparation guidance is shown | Appointment preparation |
+| The reminder command emails the parent once, only for scheduled appointments in the next two days; it is scheduled daily | Reminders |
+| Dashboard reminders for upcoming and overdue appointments and a closing M-CHAT-R window | Developmental monitoring |
+| The timeline lists every record kind in date order with its source; filters by kind and observer; parent only (`History/DevelopmentalHistoryTest`) | Developmental history |
+| Areas noted in several environments vs one are marked; period filter; comparison never changes a screening; parent only (`Observations/CompareObservationsTest`) | Multi-observer comparison |
+| The PDF downloads with the correct type and file name and is audited; every record is labelled by source; options limit content; observers, other parents and administrators are refused; invalid options are rejected (`Reports/ChildReportTest`) | Consolidated report |
 
 Use this list for the testing chapter of the report: each line is an automated test case with a verifiable expected outcome.
 

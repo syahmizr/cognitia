@@ -2,6 +2,20 @@
 
 All notable changes to Cognitia. Dates are in day month year.
 
+## 16 November 2026: MySejahtera benchmark enhancements
+
+### Added
+- **Smart eligibility:** exact eligible-from and eligible-until dates from the instrument's age range, previous screenings on the screening page, a notice after a recent screening, and a dashboard warning when the M-CHAT-R window is closing.
+- **Results:** plain-language explanation of each outcome (restating the instrument's own interpretation) and referral guidance for Malaysia.
+- **Follow-up management:** `appointments` table; record, edit and update the status of Follow-Up interviews, diagnostic evaluations, early intervention and developmental checks; preparation guidance per type; follow-up status per screening (`FollowupTracker`); dashboard reminders; daily email reminder (`cognitia:send-appointment-reminders`, 08:00).
+- **Developmental history:** chronological timeline of screenings, Follow-Up results, observations and appointments, with filters and source labels.
+- **Multi-observer comparison:** observations side by side by area and environment, marked as noted in several environments or only one; never combined with M-CHAT-R scoring.
+- **PDF report:** downloadable A4 report for professionals (`barryvdh/laravel-dompdf`), with every record labelled by source; downloads are audited.
+- Tests for all of the above (175 tests in total).
+
+### Fixed
+- "All time" in the observation comparison showed only 90 days (a `null` period was treated as missing).
+
 ## 9 November 2026
 
 ### Added

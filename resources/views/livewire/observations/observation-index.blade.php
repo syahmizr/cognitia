@@ -4,6 +4,9 @@
             ? __('Independent observations about :name from you and the people you invited.', ['name' => $child->display_name])
             : __('Your own observations about :name. Other observers cannot see them, and you cannot see theirs.', ['name' => $child->display_name])">
         <x-slot:actions>
+            @if ($isParent)
+                <flux:button :href="route('observations.compare')" icon="scale" wire:navigate>{{ __('Compare') }}</flux:button>
+            @endif
             <flux:button :href="route('observations.create')" variant="primary" icon="plus" wire:navigate>{{ __('New observation') }}</flux:button>
         </x-slot:actions>
     </x-page-header>

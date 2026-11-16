@@ -75,8 +75,12 @@ class ScreeningOverview extends Component
         $instrument = InstrumentVersion::active();
         $ageInMonths = $child->ageInMonths();
         $draft = $child->assessments()->inProgress()->withCount('responses')->latest('id')->first();
+        $previous = $child->assessments()->completed()->with('followupResult')->latest('completed_at')->get();
 
         return view('livewire.screening.screening-overview', [
+            'window' => $instrument?->eligibilityWindowFor($child),
+            'previous' => $previous,
+            'daysSinceLast' => $previous->first()?->completed_at ? (int) $previous->first()->completed_at->diffInDays(now()) : null,
             'child' => $child,
             'instrument' => $instrument,
             'itemCount' => $instrument?->items()->count() ?? 0,

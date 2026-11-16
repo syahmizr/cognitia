@@ -58,7 +58,28 @@ The result page shows the score (0–20), the risk level, the recommended next s
 ### Review observations and history
 
 - **Observations**: every observation from you and your observers, with search and filters.
-- **Results & history**: every completed screening, a score chart over time, and links to each result.
+- **Results**: every completed screening, a score chart over time, and links to each result.
+
+### Manage appointments and follow-up
+
+1. Sidebar → **Appointments & follow-up**. The top cards show where each recent screening stands (for example "Follow-Up interview not yet booked").
+2. **Add appointment**: choose the type, date and time, and optionally who it is with, where, and the related screening. Preparation tips appear for the chosen type.
+3. After the appointment, mark it **Attended**, **Missed** or **Cancelled** and add what happened. Past appointments still marked as scheduled are highlighted.
+4. Reminders appear on your dashboard in the week before an appointment, and an email reminder is sent the day before (when a mail service is configured).
+
+### Review the developmental history
+
+Sidebar → **Developmental history** shows every screening, Follow-Up result, observation and appointment in date order, grouped by year. Each entry shows its source. Use the checkboxes and the observer filter to focus on one kind of record.
+
+### Compare observations
+
+Sidebar → **Compare observations** places what each person noticed side by side, by area (for example communication) and environment (home, childcare, community). Areas noted in several environments and areas noted in only one are marked. This view does not score anything and is never combined with the M-CHAT-R.
+
+### Download the report for a professional
+
+1. Sidebar → **Report (PDF)**.
+2. Choose the observation period and whether to include observations and the M-CHAT-R answers.
+3. Choose **Download PDF**, then print it or send it to the doctor, therapist or other professional. Every record in the report is labelled with its source.
 
 ---
 

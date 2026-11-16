@@ -1,6 +1,6 @@
 # Cognitia – Implementation progress
 
-Last updated: 9 November 2026 · Branch: `website-draft`
+Last updated: 16 November 2026 · Branch: `website-draft`
 
 This file tracks what has been implemented and verified, so development can continue across sessions.
 
@@ -8,7 +8,21 @@ This file tracks what has been implemented and verified, so development can cont
 
 | Check | Result |
 |---|---|
-| Pest (`php artisan test`) | 143 tests, 426 assertions, all passing |
+| Pest (`php artisan test`) | 175 tests, 531 assertions, all passing |
+
+## MySejahtera benchmark enhancements (16 Nov 2026)
+
+| Requirement | Status | Where |
+|---|---|---|
+| 1. Smart screening eligibility | ✅ | `InstrumentVersion::eligibilityWindowFor`, screening overview, dashboard window warning |
+| 2. Guided screening experience | ✅ (already built) | `ScreeningOverview`, `ScreeningQuestionnaire` |
+| 3. Results and next steps | ✅ | `ScreeningOutcome::plainExplanation`, `x-referral-guidance`, result page |
+| 4. Follow-up management | ✅ | `appointments` table, `AppointmentIndex`, `FollowupTracker`, `cognitia:send-appointment-reminders` |
+| 5. Developmental history | ✅ | `DevelopmentalTimeline`, `child/history` |
+| 6. Multi-observer comparison | ✅ | `ObservationComparison`, `observations/compare` |
+| 7. Consolidated PDF report | ✅ | `ChildReportBuilder`, `ChildReportController`, `reports/child-summary.blade.php` |
+
+To do for deployment: configure SMTP so reminder and invitation emails are delivered, and run the Laravel scheduler (`* * * * * php artisan schedule:run`).
 | PHPStan level 7 | 0 errors |
 | Laravel Pint | passing |
 | `composer ci:check` | passing |

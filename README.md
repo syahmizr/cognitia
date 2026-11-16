@@ -11,7 +11,7 @@ A rule-based expert system that supports preliminary ASD screening for toddlers 
 ![Livewire](https://img.shields.io/badge/Livewire-4-FB70A9?logo=livewire&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-8.4-4479A1?logo=mysql&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-143_passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-175_passing-brightgreen)
 ![PHPStan](https://img.shields.io/badge/PHPStan-level_7-blue)
 
 Final Year Project · Bachelor of Information Technology · Universiti Tun Hussein Onn Malaysia
@@ -55,9 +55,14 @@ Cognitia is a **rule-based expert system**. It uses no machine learning, deep le
 | **Child profile** | The parent creates and controls a single child profile, with recorded consent. Age is calculated from the date of birth. |
 | **Parent-controlled access** | The parent invites caregivers, educators and other observers by email using secure, expiring, single-use links, and can revoke access at any time. |
 | **Independent observations** | Observers answer structured, non-scored prompts (social interaction, communication, play, routines, sensory responses) plus free notes. Submitted observations are immutable; corrections are linked amendments. Search, filter and sort. |
-| **M-CHAT-R screening** | One question at a time, with a progress bar, question navigator and review step. Every answer is saved, so the parent can **save, exit and resume**. Age eligibility is enforced. |
+| **Smart eligibility** | Age is calculated from the date of birth and checked against the active instrument's validated range (16–30 months), with the exact dates the child becomes eligible and stops being eligible, and the child's previous screenings. |
+| **M-CHAT-R screening** | One question at a time, with a progress bar, question navigator and review step. Every answer is saved, so the parent can **save, exit and resume**. Screening outside the validated age range is blocked. |
 | **Follow-Up stage** | For a medium-risk result, the parent records the professional's PASS/FAIL result per item. The documented rule decides screen positive or negative. |
-| **Explainable results** | Every result shows the facts, the rules that fired, their source in the instrument, the recommendation, a comparison with the previous screening and related observations. Printable. |
+| **Explainable results** | Every result shows the official result, a plain-language explanation, referral guidance (where to go in Malaysia), the rules that fired and their source, a comparison with the previous screening and related observations. |
+| **Follow-up management** | Record appointments (Follow-Up interview, diagnostic evaluation, early intervention, developmental checks) with status and outcome notes, preparation guidance, a follow-up status for each screening, dashboard reminders and a daily email reminder. |
+| **Developmental history** | One chronological timeline of screenings, Follow-Up results, observations and appointments, filterable by type and observer, each record labelled with its source. |
+| **Multi-observer comparison** | Observations laid side by side by area and environment, showing which areas were noted in several settings or only one. Never combined with M-CHAT-R scoring. |
+| **PDF report for professionals** | A downloadable A4 report with screening results, answers, Follow-Up results, appointments and every observation, each clearly labelled with its source, to print and give to any professional. |
 | **Reproducible history** | Each result stores the exact instrument version, rule-set version and scoring-algorithm version used, plus a snapshot of what was shown. |
 | **Dashboards** | Role-specific dashboards with data-driven next steps (unfinished screening, pending Follow-Up, rescreen date, new observations) and a score-history chart. |
 | **Administration** | Versioned instruments and rule sets (draft → validate → activate → retire), observation prompts, user management with suspension, audit log and anonymous statistics. |
@@ -179,6 +184,7 @@ Open http://localhost:8000. With Laravel Herd, open http://cognitia.test instead
 | Command | Purpose |
 |---|---|
 | `php artisan cognitia:make-admin email@example.com` | Create or promote an administrator (controlled process) |
+| `php artisan cognitia:send-appointment-reminders` | Email parents about appointments in the next two days (scheduled daily at 08:00; run `php artisan schedule:work` locally) |
 | `php artisan db:seed --class=KnowledgeBaseSeeder` | Add any missing knowledge-base content (safe to re-run, never edits published versions) |
 | `composer ci:check` | Run Pint, PHPStan and the test suite |
 
@@ -202,7 +208,7 @@ Open http://localhost:8000. With Laravel Herd, open http://cognitia.test instead
 
 ```bash
 composer ci:check            # Pint + PHPStan + all tests
-php artisan test --compact   # 143 tests
+php artisan test --compact   # 175 tests
 ```
 
 The suite covers the security boundaries (cross-child access, URL tampering, revoked access, admin isolation, suspended accounts), the one-child-per-account constraint, invitations, observation immutability, the full screening workflow (draft, resume, duplicate prevention, age limits), official scoring, every rule boundary in both stages, rule-set validation, and the preservation of historical results. The full list, grouped by requirement, is in [docs/testing.md](docs/testing.md).
@@ -239,6 +245,7 @@ The second stage of the M-CHAT-R/F (the structured Follow-Up interview) is admin
 - [x] Official M-CHAT-R (Bahasa Melayu) wording with recorded permission
 - [x] Screening with save and resume, Follow-Up recording, explainable results
 - [x] Parent-controlled observers, structured observations, administration
+- [x] Follow-up management, developmental history, observer comparison and PDF report (benchmarked against MySejahtera's digital M-CHAT workflow)
 - [ ] Confirm scope decisions with the project panel (age range, multi-child parents, co-parent role)
 - [ ] Expert review of the observation prompts
 - [ ] Configure a real mail service for invitations and verification

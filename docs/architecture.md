@@ -38,8 +38,12 @@ flowchart TB
 | Observations *(added)* | `ObservationIndex`, `CreateObservation`, `ShowObservation`, `SubmitObservation`, `ObservationReportPolicy` |
 | Checklist assessment | `ScreeningOverview`, `ScreeningQuestionnaire`, `StartScreening`, `SaveScreeningAnswer`, `DiscardScreening` |
 | Rule-based analysis | `CompleteScreening`, `RecordFollowupResults`, `MchatScorer`, `RuleEngine`, `RuleSetValidator` |
-| Result and recommendation | `ShowAssessment`, `RecordFollowup` |
+| Result and recommendation | `ShowAssessment`, `RecordFollowup`, `ScreeningOutcome::plainExplanation`, `x-referral-guidance` |
 | Assessment record storage | `AssessmentIndex`, result snapshots, rule matches |
+| Follow-up management *(added)* | `AppointmentIndex`, `SaveAppointment`, `FollowupTracker`, `SendAppointmentReminders` (scheduled daily), `AppointmentReminderNotification` |
+| Developmental history *(added)* | `DevelopmentalHistory`, `DevelopmentalTimeline` |
+| Multi-observer comparison *(added)* | `CompareObservations`, `ObservationComparison` (coverage only; never scored or combined with the M-CHAT-R) |
+| Consolidated report *(added)* | `ChildReport`, `ChildReportController`, `ChildReportBuilder`, `reports/child-summary.blade.php` (dompdf) |
 | Administration | `AdminDashboard`, `UserIndex`, `AuditLogIndex`, `InstrumentIndex`, `ShowInstrument`, `RuleSetIndex`, `ShowRuleSet`, `ObservationPromptIndex` |
 
 ## Security model

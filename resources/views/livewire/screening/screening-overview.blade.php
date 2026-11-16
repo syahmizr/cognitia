@@ -18,6 +18,17 @@
                     {{ $isEligible ? __('Eligible') : __('Not eligible') }}
                 </div>
                 <flux:text class="text-sm">{{ __('Valid for :min–:max months', ['min' => $instrument->min_age_months, 'max' => $instrument->max_age_months]) }}</flux:text>
+                @if ($window)
+                    <flux:text class="mt-1 text-xs">
+                        @if ($ageInMonths < $instrument->min_age_months)
+                            {{ __('Eligible from :date', ['date' => $window['from']->format('j M Y')]) }}
+                        @elseif ($isEligible)
+                            {{ __('Eligible until :date', ['date' => $window['until']->format('j M Y')]) }}
+                        @else
+                            {{ __('Eligibility ended :date', ['date' => $window['until']->format('j M Y')]) }}
+                        @endif
+                    </flux:text>
+                @endif
             @else
                 <div class="mt-1 font-semibold">—</div>
             @endif
@@ -37,6 +48,16 @@
         <flux:callout variant="warning" icon="exclamation-triangle" class="mt-6">
             <flux:callout.heading>{{ __('Screening is not available') }}</flux:callout.heading>
             <flux:callout.text>{{ __('The administrator has not published an active screening instrument and rule set yet.') }}</flux:callout.text>
+        </flux:callout>
+    @elseif (! $isEligible && ! $draft && $ageInMonths < $instrument->min_age_months)
+        <flux:callout icon="calendar" class="mt-6">
+            <flux:callout.heading>{{ __(':name is not old enough for the M-CHAT-R yet', ['name' => $child->display_name]) }}</flux:callout.heading>
+            <flux:callout.text>
+                {{ __('The M-CHAT-R is validated from :min months. :name can be screened from :date. Until then you can record observations, and if you are concerned please speak to a qualified healthcare professional.', ['min' => $instrument->min_age_months, 'name' => $child->display_name, 'date' => $window['from']->format('j M Y')]) }}
+            </flux:callout.text>
+            <x-slot:actions>
+                <flux:button :href="route('observations.create')" size="sm" wire:navigate>{{ __('Record an observation') }}</flux:button>
+            </x-slot:actions>
         </flux:callout>
     @elseif (! $isEligible && ! $draft)
         <flux:callout variant="warning" icon="exclamation-triangle" class="mt-6">
@@ -100,12 +121,39 @@
                 @endforeach
             </ol>
 
+            @if ($daysSinceLast !== null && $daysSinceLast < 30)
+                <flux:callout icon="information-circle" variant="secondary">
+                    <flux:callout.text>{{ trans_choice(':name was last screened :count day ago. Check the previous result and its follow-up before screening again.|:name was last screened :count days ago. Check the previous result and its follow-up before screening again.', $daysSinceLast, ['name' => $child->display_name]) }}</flux:callout.text>
+                </flux:callout>
+            @endif
+
             <form wire:submit="start" class="space-y-4">
                 <flux:checkbox wire:model="confirmed" :label="__('I am :name\'s parent and I will answer about my child\'s usual behaviour.', ['name' => $child->display_name])" />
                 <flux:error name="confirmed" />
                 <flux:button type="submit" variant="primary" icon="play">{{ __('Start screening') }}</flux:button>
             </form>
         </flux:card>
+    @endif
+
+    @if ($previous->isNotEmpty())
+        <div class="mt-8">
+            <div class="mb-3 flex items-center justify-between">
+                <flux:heading size="lg">{{ __('Previous screenings') }}</flux:heading>
+                <flux:link :href="route('assessments.index')" wire:navigate class="text-sm">{{ __('All results') }}</flux:link>
+            </div>
+            <div class="divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-200 bg-white dark:divide-zinc-700 dark:border-zinc-700 dark:bg-zinc-900">
+                @foreach ($previous->take(5) as $assessment)
+                    <a href="{{ route('assessments.show', $assessment) }}" wire:navigate wire:key="previous-{{ $assessment->id }}"
+                        class="flex flex-wrap items-center gap-3 px-4 py-3 text-sm transition hover:bg-zinc-50 dark:hover:bg-zinc-800">
+                        <span class="w-24 text-zinc-500">{{ $assessment->completed_at?->format('j M Y') }}</span>
+                        <span class="text-zinc-500">{{ __(':age mo', ['age' => $assessment->child_age_months]) }}</span>
+                        <flux:badge size="sm" :color="$assessment->risk_level?->color()">{{ $assessment->risk_level?->label() }}</flux:badge>
+                        <span class="text-zinc-700 dark:text-zinc-300">{{ $assessment->total_score }}/20</span>
+                        <span class="ms-auto text-zinc-600 dark:text-zinc-300">{{ $assessment->finalOutcome()?->label() }}</span>
+                    </a>
+                @endforeach
+            </div>
+        </div>
     @endif
 
     <x-screening-disclaimer class="mt-6" />
