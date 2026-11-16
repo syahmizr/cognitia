@@ -2,170 +2,310 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <title>{{ __('Cognitia report: :name', ['name' => $child->display_name]) }}</title>
+    <title>{{ __('Developmental Screening Summary Report') }} · {{ $reference }}</title>
     <style>
-        @page { margin: 28mm 16mm 22mm 16mm; }
-        body { font-family: 'DejaVu Sans', sans-serif; font-size: 9.5pt; color: #1f2937; line-height: 1.45; }
-        header { position: fixed; top: -20mm; left: 0; right: 0; height: 14mm; border-bottom: 1px solid #0f766e; }
-        header .brand { font-size: 13pt; font-weight: bold; color: #0f766e; }
-        header .meta { font-size: 8pt; color: #6b7280; }
-        footer { position: fixed; bottom: -15mm; left: 0; right: 0; height: 10mm; font-size: 7.5pt; color: #6b7280; border-top: 1px solid #e5e7eb; padding-top: 2mm; }
-        footer .page:after { content: counter(page); }
-        h1 { font-size: 15pt; margin: 0 0 2mm; color: #111827; }
-        h2 { font-size: 11.5pt; margin: 7mm 0 2.5mm; padding-bottom: 1mm; border-bottom: 1px solid #d1d5db; color: #0f766e; }
-        h3 { font-size: 10pt; margin: 4mm 0 1.5mm; color: #111827; }
-        p { margin: 0 0 2mm; }
+        @page { margin: 32mm 18mm 24mm 18mm; }
+
+        body { font-family: 'DejaVu Sans', sans-serif; font-size: 9pt; color: #1f2937; line-height: 1.45; }
+
+        /* Running letterhead and footer */
+        #letterhead { position: fixed; top: -24mm; left: 0; right: 0; height: 18mm; }
+        #letterhead table { border: none; margin: 0; }
+        #letterhead td { border: none; padding: 0; vertical-align: bottom; }
+        #letterhead .wordmark { font-family: 'DejaVu Serif', serif; font-size: 16pt; font-weight: bold; letter-spacing: 1.5pt; color: #0f2a44; }
+        #letterhead .tagline { font-size: 7pt; color: #4b5563; letter-spacing: 0.3pt; }
+        #letterhead .doc { text-align: right; font-size: 7.5pt; color: #374151; }
+        #letterhead .confidential { display: inline-block; border: 1px solid #7f1d1d; color: #7f1d1d; font-size: 7pt; font-weight: bold; letter-spacing: 1pt; padding: 0.6mm 2mm; margin-bottom: 1mm; }
+        #letterhead .rule { border-bottom: 2px solid #0f2a44; margin-top: 2mm; }
+        #letterhead .rule-thin { border-bottom: 0.5px solid #0f766e; margin-top: 0.6mm; }
+
+        #footer { position: fixed; bottom: -17mm; left: 0; right: 0; height: 12mm; border-top: 0.5px solid #9ca3af; padding-top: 1.5mm; font-size: 6.8pt; color: #4b5563; }
+        #footer table { border: none; margin: 0; }
+        #footer td { border: none; padding: 0; vertical-align: top; }
+
+        /* Title block */
+        .title { text-align: center; margin: 0 0 1mm; font-family: 'DejaVu Serif', serif; font-size: 14pt; font-weight: bold; letter-spacing: 1pt; color: #0f2a44; text-transform: uppercase; }
+        .subtitle { text-align: center; font-size: 8.5pt; color: #4b5563; margin-bottom: 5mm; }
+
+        /* Sections */
+        h2 { font-family: 'DejaVu Serif', serif; font-size: 10.5pt; color: #ffffff; background: #0f2a44; padding: 1.4mm 2.5mm; margin: 6mm 0 2.5mm; text-transform: uppercase; letter-spacing: 0.6pt; page-break-after: avoid; }
+        h3 { font-size: 9.5pt; color: #0f2a44; margin: 4mm 0 1.5mm; padding-bottom: 0.8mm; border-bottom: 0.5px solid #9ca3af; }
+        p { margin: 0 0 2mm; text-align: justify; }
+
         table { width: 100%; border-collapse: collapse; margin-bottom: 3mm; }
-        th, td { text-align: left; vertical-align: top; padding: 1.6mm 2mm; border: 1px solid #e5e7eb; }
-        th { background: #f3f4f6; font-weight: bold; font-size: 8.5pt; }
-        .kv th { width: 34%; }
-        .notice { border: 1px solid #fcd34d; background: #fffbeb; padding: 3mm; margin: 3mm 0; font-size: 8.5pt; }
-        .source { display: inline-block; font-size: 7.5pt; font-weight: bold; padding: 0.5mm 2mm; border-radius: 2mm; background: #ccfbf1; color: #115e59; margin-bottom: 1.5mm; }
-        .source.official { background: #dbeafe; color: #1e40af; }
-        .source.professional { background: #ede9fe; color: #5b21b6; }
-        .source.parent { background: #fef3c7; color: #92400e; }
+        th, td { text-align: left; vertical-align: top; padding: 1.4mm 2mm; border: 0.5px solid #9ca3af; }
+        thead th { background: #e5e7eb; font-size: 7.8pt; text-transform: uppercase; letter-spacing: 0.3pt; color: #111827; }
+        .particulars th { width: 24%; background: #f3f4f6; font-weight: bold; font-size: 8pt; }
+        .particulars td { width: 26%; }
+        .kv th { width: 30%; background: #f3f4f6; font-weight: bold; font-size: 8pt; }
+        .compact td, .compact th { padding: 1mm 1.6mm; font-size: 7.8pt; }
+
+        .source { font-size: 7.6pt; color: #374151; margin: 0 0 1.5mm; }
+        .source strong { color: #0f2a44; text-transform: uppercase; letter-spacing: 0.3pt; }
+        .record { border: 0.5px solid #9ca3af; border-left: 2.5px solid #0f2a44; padding: 2.5mm 3mm; margin-bottom: 3mm; page-break-inside: avoid; }
+        .record.long { page-break-inside: auto; }
+        .record-title { font-weight: bold; color: #111827; margin-bottom: 1mm; }
+        .label { font-weight: bold; color: #111827; }
         .muted { color: #6b7280; }
-        .risk-low { color: #15803d; font-weight: bold; }
-        .risk-medium { color: #b45309; font-weight: bold; }
-        .risk-high { color: #b91c1c; font-weight: bold; }
-        .record { border: 1px solid #e5e7eb; padding: 3mm; margin-bottom: 3mm; page-break-inside: avoid; }
-        .small { font-size: 8pt; }
-        .keep { page-break-inside: avoid; }
+        .center { text-align: center; }
+        .nowrap { white-space: nowrap; }
+
+        .notice { border: 0.5px solid #9ca3af; background: #f9fafb; padding: 2.5mm 3mm; margin: 3mm 0; font-size: 8pt; text-align: justify; }
+
+        .sign td { border: none; padding: 0 3mm 0 0; vertical-align: bottom; }
+        .sign .line { border-bottom: 0.5px solid #111827; height: 10mm; }
+        .sign .caption { font-size: 7.5pt; color: #4b5563; padding-top: 1mm; }
+        .ruled div { border-bottom: 0.5px solid #9ca3af; height: 7mm; }
+        .sign td.stamp { border: 0.5px dashed #6b7280; height: 24mm; text-align: center; vertical-align: middle; color: #9ca3af; font-size: 7.5pt; }
+
+        .end { text-align: center; font-size: 7.5pt; color: #6b7280; margin-top: 6mm; letter-spacing: 1pt; }
+        .page-break { page-break-before: always; }
     </style>
 </head>
 <body>
-    <header>
-        <span class="brand">Cognitia</span>
-        <span class="meta">&nbsp;·&nbsp;{{ __('Consolidated developmental screening report') }}</span>
-        <div class="meta">{{ __('Generated :date by :name (parent)', ['date' => $generatedAt->format('j M Y, g:i a'), 'name' => $generatedBy->name]) }}</div>
-    </header>
+    {{-- Running letterhead --}}
+    <div id="letterhead">
+        <table>
+            <tr>
+                <td>
+                    <div class="wordmark">COGNITIA</div>
+                    <div class="tagline">{{ __('Web-Based Expert System for Autism Spectrum Disorder (Early Detection)') }}</div>
+                </td>
+                <td class="doc">
+                    <span class="confidential">{{ __('CONFIDENTIAL') }}</span><br>
+                    {{ __('Developmental Screening Summary Report') }}<br>
+                    {{ __('Ref.') }} {{ $reference }}
+                </td>
+            </tr>
+        </table>
+        <div class="rule"></div>
+        <div class="rule-thin"></div>
+    </div>
 
-    <footer>
-        {{ __('Preliminary screening support only, not a diagnosis.') }}
-        @if ($instrument) {{ __('M-CHAT-R/F') }} {{ $instrument->copyright_notice }}. @endif
-        <span style="float: right;">{{ __('Page') }} <span class="page"></span></span>
-    </footer>
+    {{-- Running footer --}}
+    <div id="footer">
+        <table>
+            <tr>
+                <td style="width: 70%;">
+                    {{ __('Preliminary screening support only. This report is not a diagnosis.') }}
+                    @if ($instrument) {{ __('M-CHAT-R/F') }} {{ $instrument->copyright_notice }}.@endif
+                    <br>{{ __('Generated :date · Ref. :ref', ['date' => $generatedAt->format('j F Y, g:i a'), 'ref' => $reference]) }}
+                </td>
+                {{-- "Page X of Y" is stamped here by ChildReportBuilder::pdf() --}}
+                <td style="width: 30%;"></td>
+            </tr>
+        </table>
+    </div>
 
-    <h1>{{ $child->display_name }}</h1>
+    {{-- Title --}}
+    <div class="title">{{ __('Developmental Screening Summary Report') }}</div>
+    <div class="subtitle">{{ __('Prepared for the attending healthcare professional') }}</div>
+
+    {{-- A. Particulars --}}
+    <h2>{{ __('A. Particulars of the child') }}</h2>
+    <table class="particulars">
+        <tr>
+            <th>{{ __('Name') }}</th><td>{{ $child->display_name }}</td>
+            <th>{{ __('Date of birth') }}</th><td>{{ $child->date_of_birth->format('j F Y') }}</td>
+        </tr>
+        <tr>
+            <th>{{ __('Age at report date') }}</th><td>{{ __(':age months', ['age' => $ageInMonths]) }}</td>
+            <th>{{ __('Sex') }}</th><td>{{ $child->sex?->label() ?? __('Not stated') }}</td>
+        </tr>
+        <tr>
+            <th>{{ __('Care setting') }}</th><td colspan="3">{{ $child->care_setting ?: __('Not stated') }}</td>
+        </tr>
+    </table>
+
+    {{-- B. Report details --}}
+    <h2>{{ __('B. Report details') }}</h2>
     <table class="kv">
-        <tr><th>{{ __('Date of birth') }}</th><td>{{ $child->date_of_birth->format('j M Y') }} ({{ __(':age months on the date of this report', ['age' => $ageInMonths]) }})</td></tr>
-        @if ($child->sex)<tr><th>{{ __('Sex') }}</th><td>{{ $child->sex->label() }}</td></tr>@endif
-        @if ($child->care_setting)<tr><th>{{ __('Care setting') }}</th><td>{{ $child->care_setting }}</td></tr>@endif
-        <tr><th>{{ __('Report prepared by') }}</th><td>{{ $generatedBy->name }} ({{ __('parent') }})</td></tr>
+        <tr><th>{{ __('Reference number') }}</th><td>{{ $reference }}</td></tr>
+        <tr><th>{{ __('Date generated') }}</th><td>{{ $generatedAt->format('j F Y, g:i a') }}</td></tr>
+        <tr><th>{{ __('Prepared by') }}</th><td>{{ $generatedBy->name }} ({{ $relationship }}, {{ __('primary carer and account holder') }})</td></tr>
+        <tr><th>{{ __('Screening instrument') }}</th><td>{{ $instrument ? $instrument->name.' · '.$instrument->version_label : __('Not available') }}</td></tr>
+        <tr><th>{{ __('Observation period') }}</th><td>{{ $includeObservations ? $periodLabel : __('Observations not included') }}</td></tr>
         <tr><th>{{ __('Contents') }}</th><td>
-            {{ trans_choice(':count M-CHAT-R screening|:count M-CHAT-R screenings', $assessments->count()) }} ·
-            {{ trans_choice(':count appointment|:count appointments', $appointments->count()) }}
-            @if ($includeObservations) · {{ trans_choice(':count observation|:count observations', $observations->count()) }}@if ($since) {{ __('since :date', ['date' => $since->format('j M Y')]) }}@endif @endif
+            {{ trans_choice(':count M-CHAT-R screening|:count M-CHAT-R screenings', $assessments->count()) }};
+            {{ trans_choice(':count appointment|:count appointments', $appointments->count()) }}@if ($includeObservations);
+            {{ trans_choice(':count observation|:count observations', $observations->count()) }}@endif.
         </td></tr>
     </table>
 
     <div class="notice">
-        <strong>{{ __('For the professional reading this report:') }}</strong>
-        {{ __('Cognitia is a rule-based screening support system. M-CHAT-R results below were produced from the parent\'s answers using the published M-CHAT-R/F scoring algorithm (Robins, Fein & Barton, 2009). Observations are supplementary records written independently by the people named; they are not part of the M-CHAT-R and were never added to its score. Nothing in this report is a diagnosis.') }}
+        <span class="label">{{ __('Note to the professional.') }}</span>
+        {{ __('Cognitia is a rule-based screening support system. M-CHAT-R results were produced from the parent\'s answers using the published M-CHAT-R/F scoring algorithm (Robins, Fein & Barton, 2009), reproduced with the authors\' permission. Observations are supplementary records written independently by the persons named; they are not part of the M-CHAT-R and were never added to its score. The source of every record is stated. Nothing in this report constitutes a diagnosis.') }}
     </div>
 
-    {{-- Screening results --}}
-    <h2>{{ __('1. M-CHAT-R screening results') }}</h2>
-
-    @forelse ($assessments as $assessment)
-        @php($snapshot = $assessment->result_snapshot)
-        <div class="record">
-            <span class="source official">{{ __('Official M-CHAT-R · parent report') }}</span>
-            <h3>
-                {{ $assessment->completed_at?->format('j M Y') }} · {{ __('age :age months', ['age' => $assessment->child_age_months]) }} ·
-                <span class="risk-{{ $assessment->risk_level?->value }}">{{ $assessment->risk_level?->label() }}</span>
-                · {{ __('total score :score / 20', ['score' => $assessment->total_score]) }}
-            </h3>
-            <table class="kv">
-                <tr><th>{{ __('Completed by') }}</th><td>{{ $assessment->completedBy?->name ?? __('Former account') }} ({{ __('parent') }})</td></tr>
-                <tr><th>{{ __('Items answered with the at-risk response') }}</th><td>{{ $snapshot['failed_items'] === [] ? __('none') : implode(', ', $snapshot['failed_items']) }}</td></tr>
-                <tr><th>{{ __('Interpretation') }}</th><td>{{ $snapshot['recommendation']['explanation'] }} {{ $assessment->outcome?->label() }}.</td></tr>
-                <tr><th>{{ __('Recommended next step') }}</th><td>{{ $snapshot['recommendation']['recommendation_text'] }}</td></tr>
-                <tr><th>{{ __('Follow-up status') }}</th><td>{{ $followupStatuses[$assessment->id]['label'] }}. {{ $followupStatuses[$assessment->id]['description'] }}</td></tr>
-                <tr><th>{{ __('Rules applied') }}</th><td class="small">
-                    @foreach ($snapshot['fired_rules'] as $rule)
-                        <div>{{ $rule['code'] }}: {{ $rule['statement'] }}</div>
-                    @endforeach
-                    <div class="muted">{{ __('Instrument :instrument (:version); rule set :ruleSet', ['instrument' => $snapshot['instrument']['name'], 'version' => $snapshot['instrument']['version_label'], 'ruleSet' => $snapshot['rule_set']['version_label']]) }}</div>
-                </td></tr>
-            </table>
-
-            @if ($assessment->followupResult)
-                @php($followup = $assessment->followupResult)
-                <span class="source professional">{{ __('M-CHAT-R/F Follow-Up interview · professional, recorded by the parent') }}</span>
-                <table class="kv">
-                    <tr><th>{{ __('Interview date') }}</th><td>{{ $followup->interviewed_on->format('j M Y') }}@if ($followup->interviewer_name) · {{ $followup->interviewer_name }}@endif</td></tr>
-                    <tr><th>{{ __('Item results') }}</th><td>
-                        @foreach ($followup->itemResults->sortBy('checklistItem.item_number') as $itemResult)
-                            {{ __('Item :n', ['n' => $itemResult->checklistItem->item_number]) }}: {{ $itemResult->result->label() }} ({{ $itemResult->result->description() }})@if (! $loop->last), @endif
-                        @endforeach
-                    </td></tr>
-                    <tr><th>{{ __('Follow-Up result') }}</th><td><strong>{{ $followup->outcome->label() }}</strong> · {{ __(':count item(s) failed', ['count' => $followup->fail_count]) }}</td></tr>
-                </table>
-            @endif
-
-            @if ($includeAnswers)
-                <table class="small keep">
-                    <tr><th style="width: 6%">#</th><th>{{ __('Question (as answered by the parent)') }}</th><th style="width: 11%">{{ __('Answer') }}</th><th style="width: 11%">{{ __('At risk') }}</th></tr>
-                    @foreach ($assessment->responses->sortBy('checklistItem.item_number') as $response)
-                        <tr>
-                            <td>{{ $response->checklistItem->item_number }}</td>
-                            <td>{{ $response->checklistItem->question_text }}</td>
-                            <td>{{ $response->answer->label() }}</td>
-                            <td>{{ $response->is_risk ? __('Yes') : '—' }}</td>
-                        </tr>
-                    @endforeach
-                </table>
-            @endif
-        </div>
-    @empty
+    {{-- C. Summary of findings --}}
+    <h2>{{ __('C. Summary of findings') }}</h2>
+    @if ($assessments->isEmpty())
         <p class="muted">{{ __('No M-CHAT-R screening has been completed.') }}</p>
-    @endforelse
-
-    {{-- Appointments --}}
-    <h2>{{ __('2. Appointments and follow-up') }}</h2>
-    @if ($appointments->isEmpty())
-        <p class="muted">{{ __('No appointments recorded.') }}</p>
     @else
-        <span class="source parent">{{ __('Recorded by the parent') }}</span>
-        <table class="small">
-            <tr><th>{{ __('Date') }}</th><th>{{ __('Type') }}</th><th>{{ __('With / where') }}</th><th>{{ __('Status') }}</th><th>{{ __('Outcome notes') }}</th></tr>
-            @foreach ($appointments as $appointment)
+        <table class="compact">
+            <thead>
                 <tr>
-                    <td>{{ $appointment->scheduled_at->format('j M Y, g:i a') }}</td>
-                    <td>{{ $appointment->type->label() }}</td>
-                    <td>{{ collect([$appointment->provider, $appointment->location])->filter()->implode(' · ') ?: '—' }}</td>
-                    <td>{{ $appointment->status->label() }}</td>
-                    <td>{{ $appointment->outcome_notes ?: '—' }}</td>
+                    <th class="nowrap">{{ __('Date') }}</th>
+                    <th>{{ __('Age') }}</th>
+                    <th>{{ __('Score') }}</th>
+                    <th>{{ __('Risk level') }}</th>
+                    <th>{{ __('Outcome') }}</th>
+                    <th>{{ __('Follow-up status') }}</th>
                 </tr>
-            @endforeach
+            </thead>
+            <tbody>
+                @foreach ($assessments as $assessment)
+                    <tr>
+                        <td class="nowrap">{{ $assessment->completed_at?->format('j M Y') }}</td>
+                        <td class="nowrap">{{ __(':age mo', ['age' => $assessment->child_age_months]) }}</td>
+                        <td class="nowrap">{{ $assessment->total_score }} / 20</td>
+                        <td><span class="label">{{ $assessment->risk_level?->label() }}</span></td>
+                        <td>{{ $assessment->finalOutcome()?->label() }}</td>
+                        <td>{{ $followupStatuses[$assessment->id]['label'] }}</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+        <p class="muted" style="font-size: 7.5pt;">{{ __('Score bands (M-CHAT-R/F algorithm): 0–2 low risk; 3–7 medium risk (Follow-Up interview required; 2 or more items failed at Follow-Up = screen positive); 8–20 high risk (refer for diagnostic evaluation).') }}</p>
+    @endif
+
+    {{-- D. Screening details --}}
+    @if ($assessments->isNotEmpty())
+        <h2>{{ __('D. M-CHAT-R screening details') }}</h2>
+
+        @foreach ($assessments as $assessment)
+            @php($snapshot = $assessment->result_snapshot)
+            <div class="record long">
+                <div class="source"><strong>{{ __('Source:') }}</strong> {{ __('Official M-CHAT-R · parent report, completed by :name (parent)', ['name' => $assessment->completedBy?->name ?? __('former account')]) }}</div>
+                <div class="record-title">D{{ $loop->iteration }}. {{ __('Screening of :date (age :age months)', ['date' => $assessment->completed_at?->format('j F Y'), 'age' => $assessment->child_age_months]) }}</div>
+
+                <table class="kv compact">
+                    <tr><th>{{ __('Total score') }}</th><td>{{ $assessment->total_score }} / 20 · <span class="label">{{ $assessment->risk_level?->label() }}</span></td></tr>
+                    <tr><th>{{ __('Items with at-risk response') }}</th><td>{{ $snapshot['failed_items'] === [] ? __('None') : implode(', ', $snapshot['failed_items']) }}</td></tr>
+                    <tr><th>{{ __('Interpretation') }}</th><td>{{ $snapshot['recommendation']['explanation'] }} {{ $assessment->outcome?->label() }}.</td></tr>
+                    <tr><th>{{ __('Recommended action') }}</th><td>{{ $snapshot['recommendation']['recommendation_text'] }}</td></tr>
+                    <tr><th>{{ __('Follow-up status') }}</th><td>{{ $followupStatuses[$assessment->id]['label'] }}. {{ $followupStatuses[$assessment->id]['description'] }}</td></tr>
+                    <tr><th>{{ __('Rules applied') }}</th><td>
+                        @foreach ($snapshot['fired_rules'] as $rule)
+                            {{ $rule['code'] }}: {{ $rule['statement'] }}@if (! $loop->last)<br>@endif
+                        @endforeach
+                        <br><span class="muted">{{ __('Rule set :ruleSet · :instrument (:version)', ['ruleSet' => $snapshot['rule_set']['version_label'], 'instrument' => $snapshot['instrument']['name'], 'version' => $snapshot['instrument']['version_label']]) }}</span>
+                    </td></tr>
+                </table>
+
+                @if ($assessment->followupResult)
+                    @php($followup = $assessment->followupResult)
+                    <div class="source"><strong>{{ __('Source:') }}</strong> {{ __('M-CHAT-R/F Follow-Up interview conducted by a professional; results recorded by the parent') }}</div>
+                    <table class="kv compact">
+                        <tr><th>{{ __('Interview date') }}</th><td>{{ $followup->interviewed_on->format('j F Y') }}@if ($followup->interviewer_name) · {{ __('Interviewer: :name', ['name' => $followup->interviewer_name]) }}@endif</td></tr>
+                        <tr><th>{{ __('Item results') }}</th><td>
+                            @foreach ($followup->itemResults->sortBy('checklistItem.item_number') as $itemResult)
+                                {{ __('Item :n', ['n' => $itemResult->checklistItem->item_number]) }}: {{ $itemResult->result->label() }} ({{ $itemResult->result->description() }})@if (! $loop->last); @endif
+                            @endforeach
+                        </td></tr>
+                        <tr><th>{{ __('Follow-Up result') }}</th><td><span class="label">{{ $followup->outcome->label() }}</span> · {{ __(':count item(s) failed', ['count' => $followup->fail_count]) }}</td></tr>
+                    </table>
+                @endif
+
+                @if ($includeAnswers)
+                    <table class="compact">
+                        <thead>
+                            <tr><th style="width: 5%;">{{ __('No.') }}</th><th>{{ __('Item (as presented to the parent)') }}</th><th style="width: 10%;">{{ __('Answer') }}</th><th style="width: 10%;">{{ __('At risk') }}</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($assessment->responses->sortBy('checklistItem.item_number') as $response)
+                                <tr>
+                                    <td class="center">{{ $response->checklistItem->item_number }}</td>
+                                    <td>{{ $response->checklistItem->question_text }}</td>
+                                    <td class="center">{{ $response->answer->label() }}</td>
+                                    <td class="center">{{ $response->is_risk ? '✓' : '—' }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                @endif
+            </div>
+        @endforeach
+    @endif
+
+    {{-- E. Appointments --}}
+    <h2>{{ __('E. Appointments and follow-up') }}</h2>
+    @if ($appointments->isEmpty())
+        <p class="muted">{{ __('No appointments have been recorded.') }}</p>
+    @else
+        <div class="source"><strong>{{ __('Source:') }}</strong> {{ __('Recorded by the parent') }}</div>
+        <table class="compact">
+            <thead>
+                <tr><th class="nowrap">{{ __('Date and time') }}</th><th>{{ __('Type') }}</th><th>{{ __('With / location') }}</th><th>{{ __('Status') }}</th><th>{{ __('Outcome notes') }}</th></tr>
+            </thead>
+            <tbody>
+                @foreach ($appointments as $appointment)
+                    <tr>
+                        <td class="nowrap">{{ $appointment->scheduled_at->format('j M Y, g:i a') }}</td>
+                        <td>{{ $appointment->type->label() }}</td>
+                        <td>{{ collect([$appointment->provider, $appointment->location])->filter()->implode(' · ') ?: '—' }}</td>
+                        <td>{{ $appointment->status->label() }}</td>
+                        <td>{{ $appointment->outcome_notes ?: '—' }}</td>
+                    </tr>
+                @endforeach
+            </tbody>
         </table>
     @endif
 
-    {{-- Observations --}}
+    {{-- F. Observations --}}
     @if ($includeObservations)
-        <h2>{{ __('3. Observations from people who know the child') }}</h2>
-        <p class="small muted">{{ __('Each observation was written independently by the person named and is reproduced as submitted. Observations are supplementary context, not part of the M-CHAT-R, and were not used in any score.') }}</p>
+        <h2>{{ __('F. Observations by persons who know the child') }}</h2>
+        <p style="font-size: 8pt;">{{ __('Each observation below was written independently by the person named and is reproduced as submitted. Observations are supplementary context only; they are not part of the M-CHAT-R and were not used in any score.') }}</p>
 
         @forelse ($observations as $report)
             <div class="record">
-                <span class="source">{{ $report->observer_role->label() }} · {{ $report->observer_name }}@if ($report->relationship_label) ({{ $report->relationship_label }})@endif</span>
-                <h3>{{ $report->observed_on->format('j M Y') }} · {{ $report->environment->label() }}@if ($report->environment_detail) · {{ $report->environment_detail }}@endif</h3>
-                @if ($report->supersedes_id)<p class="small muted">{{ __('Amendment of an earlier observation by the same observer.') }}</p>@endif
-                @foreach ($report->responses as $response)
-                    <p><strong>{{ $response->area_snapshot }}:</strong> {{ $response->response }}</p>
-                @endforeach
-                @if ($report->content)
-                    <p><strong>{{ __('General notes') }}:</strong> {{ $report->content }}</p>
-                @endif
-                <p class="small muted">{{ __('Submitted :date', ['date' => $report->submitted_at->format('j M Y, g:i a')]) }}</p>
+                <div class="source"><strong>{{ __('Source:') }}</strong> {{ $report->observer_role->label() }} · {{ $report->observer_name }}@if ($report->relationship_label) ({{ $report->relationship_label }})@endif</div>
+                <div class="record-title">F{{ $loop->iteration }}. {{ __('Observed :date · Setting: :setting', ['date' => $report->observed_on->format('j F Y'), 'setting' => $report->environment->label()]) }}@if ($report->environment_detail) ({{ $report->environment_detail }})@endif</div>
+                @if ($report->supersedes_id)<p class="muted" style="font-size: 7.5pt;">{{ __('This is an amendment of an earlier observation by the same observer.') }}</p>@endif
+                <table class="kv compact">
+                    @foreach ($report->responses as $response)
+                        <tr><th>{{ $response->area_snapshot }}</th><td>{{ $response->response }}</td></tr>
+                    @endforeach
+                    @if ($report->content)
+                        <tr><th>{{ __('General notes') }}</th><td>{{ $report->content }}</td></tr>
+                    @endif
+                </table>
+                <div class="muted" style="font-size: 7.2pt;">{{ __('Submitted :date', ['date' => $report->submitted_at->format('j F Y, g:i a')]) }}</div>
             </div>
         @empty
-            <p class="muted">{{ __('No observations in this period.') }}</p>
+            <p class="muted">{{ __('No observations were recorded in this period.') }}</p>
         @endforelse
     @endif
 
-    <h2>{{ __('Important') }}</h2>
-    <p class="small">{{ __('This report supports, and does not replace, assessment by a qualified healthcare professional. The M-CHAT-R is validated for children aged 16 to 30 months. If the parent or a professional is concerned about the child\'s development, an assessment should be sought regardless of the screening result.') }}</p>
+    {{-- G. Declaration and professional review --}}
+    <div style="page-break-inside: avoid;">
+        <h2>{{ __('G. Declaration and professional review') }}</h2>
+
+        <h3>{{ __('Declaration by parent') }}</h3>
+        <p style="font-size: 8pt;">{{ __('I confirm that the screening answers and the information I recorded in this report are true to the best of my knowledge.') }}</p>
+        <table class="sign">
+            <tr>
+                <td style="width: 60%;"><div class="line"></div><div class="caption">{{ __('Signature of parent / guardian') }} · {{ $generatedBy->name }}</div></td>
+                <td style="width: 40%;"><div class="line"></div><div class="caption">{{ __('Date') }}</div></td>
+            </tr>
+        </table>
+
+        <h3>{{ __('For professional use') }}</h3>
+        <div class="ruled"><div></div><div></div><div></div><div></div></div>
+        <table class="sign" style="margin-top: 4mm;">
+            <tr>
+                <td style="width: 40%;"><div class="line"></div><div class="caption">{{ __('Name and designation') }}</div></td>
+                <td style="width: 30%;"><div class="line"></div><div class="caption">{{ __('Signature and date') }}</div></td>
+                <td style="width: 30%;" class="stamp">{{ __('Official stamp') }}</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="notice" style="margin-top: 5mm;">
+        <span class="label">{{ __('Important.') }}</span>
+        {{ __('This report supports, and does not replace, assessment by a qualified healthcare professional. The M-CHAT-R is validated for children aged 16 to 30 months. If the parent or a professional is concerned about the child\'s development, an assessment should be sought regardless of the screening result.') }}
+    </div>
+
+    <div class="end">— {{ __('END OF REPORT') }} · {{ $reference }} —</div>
 </body>
 </html>

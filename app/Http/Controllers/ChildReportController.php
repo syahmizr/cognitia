@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\AuditLog;
 use App\Models\User;
 use App\Services\Reports\ChildReportBuilder;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -42,8 +41,6 @@ class ChildReportController extends Controller
 
         $filename = sprintf('cognitia-report-%s-%s.pdf', Str::slug($child->display_name) ?: 'child', now()->format('Y-m-d'));
 
-        return Pdf::loadView('reports.child-summary', $data)
-            ->setPaper('a4')
-            ->download($filename);
+        return $builder->pdf($data)->download($filename);
     }
 }

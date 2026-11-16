@@ -32,9 +32,13 @@ test('the report labels the source of every record', function () {
     ObservationReport::factory()->create(['child_profile_id' => $child->id, 'observer_user_id' => $educator->id, 'observer_name' => 'Cikgu Farah', 'environment' => ObservationEnvironment::ChildcareSchool, 'content' => 'Stays at the edge of the group']);
     Appointment::factory()->create(['child_profile_id' => $child->id, 'provider' => 'Dr. Aminah']);
 
-    $html = view('reports.child-summary', app(ChildReportBuilder::class)->build($child, $parent))->render();
+    $data = app(ChildReportBuilder::class)->build($child, $parent);
+    $html = view('reports.child-summary', $data)->render();
 
-    expect($html)
+    expect($data['reference'])->toStartWith(sprintf('COG-%05d-', $child->id))
+        ->and($html)
+        ->toContain($data['reference'])
+        ->toContain('Item (as presented to the parent)')
         ->toContain('Official M-CHAT-R · parent report')
         ->toContain('Cikgu Farah')
         ->toContain('Stays at the edge of the group')
@@ -57,7 +61,7 @@ test('the report options limit observations and answers', function () {
     expect($data['observations'])->toHaveCount(1)
         ->and($html)->toContain('Recent note')
         ->and($html)->not->toContain('Old note')
-        ->and($html)->not->toContain('Question (as answered by the parent)');
+        ->and($html)->not->toContain('Item (as presented to the parent)');
 });
 
 test('observers, other parents and administrators cannot download the report', function () {

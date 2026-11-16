@@ -9,7 +9,11 @@ use App\Models\InstrumentVersion;
 use App\Models\ObservationReport;
 use App\Models\User;
 use App\Services\Screening\FollowupTracker;
+use Barryvdh\DomPDF\Facade\Pdf as PdfFacade;
+use Barryvdh\DomPDF\PDF;
 use Carbon\CarbonInterface;
+use Dompdf\Canvas;
+use Dompdf\FontMetrics;
 use Illuminate\Support\Collection;
 
 /**
@@ -33,7 +37,7 @@ class ChildReportBuilder
     /**
      * Build the report data.
      *
-     * @return array{child: ChildProfile, ageInMonths: int, generatedAt: CarbonInterface, generatedBy: User, since: CarbonInterface|null, assessments: Collection<int, Assessment>, followupStatuses: array<int, array{label: string, tone: string, description: string}>, includeAnswers: bool, appointments: Collection<int, Appointment>, observations: Collection<int, ObservationReport>, includeObservations: bool, instrument: InstrumentVersion|null}
+     * @return array{reference: string, periodLabel: string, relationship: string, child: ChildProfile, ageInMonths: int, generatedAt: CarbonInterface, generatedBy: User, since: CarbonInterface|null, assessments: Collection<int, Assessment>, followupStatuses: array<int, array{label: string, tone: string, description: string}>, includeAnswers: bool, appointments: Collection<int, Appointment>, observations: Collection<int, ObservationReport>, includeObservations: bool, instrument: InstrumentVersion|null}
      */
     public function build(ChildProfile $child, User $parent, string $period = 'all', bool $includeAnswers = true, bool $includeObservations = true): array
     {
@@ -54,10 +58,15 @@ class ChildReportBuilder
                 ->get()
             : collect();
 
+        $generatedAt = now();
+
         return [
+            'reference' => sprintf('COG-%05d-%s', $child->id, $generatedAt->format('Ymd-Hi')),
+            'periodLabel' => $days === null ? __('All records') : __('Last :days days (from :date)', ['days' => $days, 'date' => $since?->format('j M Y')]),
+            'relationship' => $parent->activeMembership?->relationship_label ?: __('Parent'),
             'child' => $child,
             'ageInMonths' => $child->ageInMonths(),
-            'generatedAt' => now(),
+            'generatedAt' => $generatedAt,
             'generatedBy' => $parent,
             'since' => $since,
             'assessments' => $assessments,
@@ -70,5 +79,33 @@ class ChildReportBuilder
             'includeObservations' => $includeObservations,
             'instrument' => $assessments->first()->instrumentVersion ?? InstrumentVersion::active(),
         ];
+    }
+
+    /**
+     * Render the report data as an A4 PDF with "Page X of Y" in the footer of every page.
+     * The page total is stamped after layout because dompdf does not support counter(pages).
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function pdf(array $data): PDF
+    {
+        $pdf = PdfFacade::loadView('reports.child-summary', $data)->setPaper('a4');
+        $pdf->render();
+
+        $pdf->getDomPDF()->getCanvas()->page_script(function (int $pageNumber, int $pageCount, Canvas $canvas, FontMetrics $fontMetrics): void {
+            $text = __('Page :page of :pages', ['page' => $pageNumber, 'pages' => $pageCount]);
+            $font = $fontMetrics->getFont('DejaVu Sans');
+            $size = 6.8;
+            $rightEdge = $canvas->get_width() - self::mm(18);
+
+            $canvas->text($rightEdge - $fontMetrics->getTextWidth($text, $font, $size), $canvas->get_height() - self::mm(17.5), $text, $font, $size, [0.29, 0.33, 0.39]);
+        });
+
+        return $pdf;
+    }
+
+    private static function mm(float $millimetres): float
+    {
+        return $millimetres * 72 / 25.4;
     }
 }
