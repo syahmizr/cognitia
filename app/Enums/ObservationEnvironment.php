@@ -21,4 +21,17 @@ enum ObservationEnvironment: string
             self::Other => __('Other'),
         };
     }
+
+    /**
+     * Get the Heroicon that represents the environment.
+     */
+    public function icon(): string
+    {
+        return match ($this) {
+            self::Home => 'home-modern',
+            self::ChildcareSchool => 'building-library',
+            self::Community => 'map-pin',
+            self::Other => 'squares-2x2',
+        };
+    }
 }

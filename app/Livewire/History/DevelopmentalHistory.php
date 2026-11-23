@@ -3,6 +3,8 @@
 namespace App\Livewire\History;
 
 use App\Enums\ChildMemberRole;
+use App\Enums\ObservationEnvironment;
+use App\Livewire\Concerns\ParsesDateFilters;
 use App\Livewire\Concerns\ResolvesLinkedChild;
 use App\Services\History\DevelopmentalTimeline;
 use Illuminate\Contracts\View\View;
@@ -13,6 +15,7 @@ use Livewire\Component;
 #[Title('Developmental history')]
 class DevelopmentalHistory extends Component
 {
+    use ParsesDateFilters;
     use ResolvesLinkedChild;
 
     /**
@@ -26,12 +29,30 @@ class DevelopmentalHistory extends Component
     #[Url]
     public string $observer = '';
 
+    #[Url]
+    public string $environment = '';
+
+    #[Url]
+    public string $from = '';
+
+    #[Url]
+    public string $to = '';
+
     /**
      * Only the parent may review the child's full history.
      */
     public function mount(): void
     {
         $this->authorize('viewFull', $this->linkedChild());
+    }
+
+    /**
+     * Show every kind of record again and clear the other filters.
+     */
+    public function resetFilters(): void
+    {
+        $this->kinds = DevelopmentalTimeline::KINDS;
+        $this->reset('observer', 'environment', 'from', 'to');
     }
 
     /**
@@ -43,13 +64,22 @@ class DevelopmentalHistory extends Component
 
         $kinds = array_values(array_intersect($this->kinds, DevelopmentalTimeline::KINDS));
         $role = ChildMemberRole::tryFrom($this->observer)?->value;
+        $environment = ObservationEnvironment::tryFrom($this->environment)?->value;
+        $from = $this->parseDateFilter($this->from);
+        $to = $this->parseDateFilter($this->to)?->endOfDay();
 
-        $entries = $timeline->for($child, $kinds, $role);
+        $entries = $timeline->for($child, $kinds, $role)
+            ->filter(fn (array $entry): bool => ($environment === null || $entry['environment'] === $environment)
+                && ($from === null || $entry['date']->greaterThanOrEqualTo($from))
+                && ($to === null || $entry['date']->lessThanOrEqualTo($to)))
+            ->values();
 
         return view('livewire.history.developmental-history', [
             'child' => $child,
             'entriesByYear' => $entries->groupBy(fn (array $entry) => $entry['date']->format('Y')),
             'count' => $entries->count(),
+            'roleCounts' => $entries->where('kind', 'observation')->countBy('role')->all(),
+            'isFiltered' => count($kinds) !== count(DevelopmentalTimeline::KINDS) || $role !== null || $environment !== null || $from !== null || $to !== null,
             'kindLabels' => [
                 'screening' => __('Screenings'),
                 'followup' => __('Follow-Up results'),
@@ -58,6 +88,7 @@ class DevelopmentalHistory extends Component
                 'profile' => __('Profile'),
             ],
             'roles' => ChildMemberRole::cases(),
+            'environments' => ObservationEnvironment::cases(),
         ]);
     }
 }

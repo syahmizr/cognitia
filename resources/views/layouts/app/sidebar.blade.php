@@ -3,14 +3,23 @@
     <head>
         @include('partials.head')
     </head>
-    <body class="min-h-screen bg-zinc-50 dark:bg-zinc-900">
-        <flux:sidebar sticky collapsible="mobile" class="border-e border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-950">
+    <body class="min-h-screen bg-canvas text-ink">
+        @php
+            $user = auth()->user();
+            $navMembership = $user->isAdmin() ? null : $user->activeMembership?->loadMissing('child');
+        @endphp
+
+        <flux:sidebar sticky collapsible class="border-e border-line bg-surface">
             <flux:sidebar.header>
-                <x-app-logo :sidebar="true" href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('dashboard') }}" wire:navigate />
-                <flux:sidebar.collapse class="lg:hidden" />
+                <x-app-logo :sidebar="true" href="{{ $user->isAdmin() ? route('admin.dashboard') : route('dashboard') }}" wire:navigate />
+                <flux:sidebar.collapse class="in-data-flux-sidebar-on-desktop:not-in-data-flux-sidebar-collapsed-desktop:-me-2" :tooltip="__('Collapse sidebar')" />
             </flux:sidebar.header>
 
-            @if (auth()->user()->isAdmin())
+            @if ($user->isAdmin())
+                <div class="mx-1 flex items-center gap-2 rounded-lg bg-pending-soft px-3 py-2 text-xs font-medium text-pending-ink in-data-flux-sidebar-collapsed-desktop:hidden">
+                    <flux:icon.shield-check variant="micro" />{{ __('Administrator workspace') }}
+                </div>
+
                 <flux:sidebar.nav>
                     <flux:sidebar.group :heading="__('Administration')" class="grid">
                         <flux:sidebar.item icon="chart-bar-square" :href="route('admin.dashboard')" :current="request()->routeIs('admin.dashboard')" wire:navigate>
@@ -37,16 +46,17 @@
                     </flux:sidebar.group>
                 </flux:sidebar.nav>
             @else
-                @php($navMembership = auth()->user()->activeMembership?->loadMissing('child'))
-
                 @if ($navMembership)
-                    <div class="mx-1 mb-2 flex items-center gap-3 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2.5 dark:border-zinc-700 dark:bg-zinc-900">
-                        <flux:avatar size="sm" :name="$navMembership->child->display_name" color="teal" />
-                        <div class="min-w-0 leading-tight">
-                            <div class="truncate text-sm font-medium text-zinc-900 dark:text-white">{{ $navMembership->child->display_name }}</div>
-                            <div class="truncate text-xs text-zinc-500">{{ __('You are the :role', ['role' => mb_strtolower($navMembership->role->label())]) }}</div>
+                    @php($navChildUrl = $navMembership->isParent() ? route('child.show') : route('dashboard'))
+                    <a href="{{ $navChildUrl }}" wire:navigate
+                        class="group mx-1 flex items-center gap-3 rounded-xl border border-line bg-surface-muted px-3 py-2.5 transition hover:border-line-strong in-data-flux-sidebar-collapsed-desktop:hidden">
+                        <flux:avatar size="sm" circle :name="$navMembership->child->display_name" color="teal" />
+                        <div class="min-w-0 flex-1 leading-tight">
+                            <div class="truncate text-sm font-semibold text-ink">{{ $navMembership->child->display_name }}</div>
+                            <div class="truncate text-xs text-ink-muted">{{ __(':age months · :role', ['age' => $navMembership->child->ageInMonths(), 'role' => $navMembership->role->label()]) }}</div>
                         </div>
-                    </div>
+                        <flux:icon.chevron-right variant="micro" class="text-ink-muted transition group-hover:translate-x-0.5" />
+                    </a>
                 @endif
 
                 <flux:sidebar.nav>
@@ -56,7 +66,7 @@
                         </flux:sidebar.item>
 
                         @if ($navMembership)
-                            <flux:sidebar.item icon="document-text" :href="route('observations.index')" :current="request()->routeIs('observations.*')" wire:navigate>
+                            <flux:sidebar.item icon="document-text" :href="route('observations.index')" :current="request()->routeIs('observations.index', 'observations.create', 'observations.show')" wire:navigate>
                                 {{ $navMembership->isParent() ? __('Observations') : __('My observations') }}
                             </flux:sidebar.item>
                         @endif
@@ -71,16 +81,16 @@
                                 {{ __('Results') }}
                             </flux:sidebar.item>
                             <flux:sidebar.item icon="calendar-days" :href="route('appointments.index')" :current="request()->routeIs('appointments.*')" wire:navigate>
-                                {{ __('Appointments & follow-up') }}
+                                {{ __('Appointments') }}
                             </flux:sidebar.item>
                         </flux:sidebar.group>
 
-                        <flux:sidebar.group :heading="__('Records')" class="grid">
+                        <flux:sidebar.group :heading="__('Insights')" class="grid">
                             <flux:sidebar.item icon="clock" :href="route('child.history')" :current="request()->routeIs('child.history')" wire:navigate>
-                                {{ __('Developmental history') }}
+                                {{ __('Timeline') }}
                             </flux:sidebar.item>
-                            <flux:sidebar.item icon="scale" :href="route('observations.compare')" :current="request()->routeIs('observations.compare')" wire:navigate>
-                                {{ __('Compare observations') }}
+                            <flux:sidebar.item icon="arrows-right-left" :href="route('observations.compare')" :current="request()->routeIs('observations.compare')" wire:navigate>
+                                {{ __('Compare observers') }}
                             </flux:sidebar.item>
                             <flux:sidebar.item icon="document-arrow-down" :href="route('child.report')" :current="request()->routeIs('child.report')" wire:navigate>
                                 {{ __('Report (PDF)') }}
@@ -88,11 +98,11 @@
                         </flux:sidebar.group>
 
                         <flux:sidebar.group :heading="__('My child')" class="grid">
-                            <flux:sidebar.item icon="user" :href="route('child.edit')" :current="request()->routeIs('child.edit')" wire:navigate>
+                            <flux:sidebar.item icon="user" :href="route('child.show')" :current="request()->routeIs('child.show', 'child.edit')" wire:navigate>
                                 {{ __('Child profile') }}
                             </flux:sidebar.item>
                             <flux:sidebar.item icon="user-group" :href="route('child.members')" :current="request()->routeIs('child.members')" wire:navigate>
-                                {{ __('Observers & invitations') }}
+                                {{ __('Observers & access') }}
                             </flux:sidebar.item>
                         </flux:sidebar.group>
                     @endif
@@ -102,7 +112,7 @@
             <flux:spacer />
 
             <flux:sidebar.nav>
-                <flux:sidebar.item icon="information-circle" :href="route('about-screening')">
+                <flux:sidebar.item icon="book-open" :href="route('about-screening')">
                     {{ __('About the screening') }}
                 </flux:sidebar.item>
                 <flux:sidebar.item icon="cog-6-tooth" :href="route('profile.edit')" :current="request()->routeIs('profile.edit', 'security.edit', 'appearance.edit')" wire:navigate>
@@ -110,62 +120,25 @@
                 </flux:sidebar.item>
             </flux:sidebar.nav>
 
-            <x-desktop-user-menu class="hidden lg:block" :name="auth()->user()->name" />
+            <div class="mx-1 rounded-xl bg-sage-100/70 p-3 text-xs leading-relaxed text-sage-800 in-data-flux-sidebar-collapsed-desktop:hidden dark:bg-sage-950/60 dark:text-sage-200">
+                <div class="flex items-center gap-1.5 font-semibold"><flux:icon.shield-check variant="micro" />{{ __('Screening support only') }}</div>
+                <p class="mt-1 text-sage-700 dark:text-sage-300">{{ __('Cognitia does not diagnose. Talk to a professional about any concern.') }}</p>
+            </div>
         </flux:sidebar>
 
-        <!-- Mobile User Menu -->
-        <flux:header class="lg:hidden">
-            <flux:sidebar.toggle class="lg:hidden" icon="bars-2" inset="left" />
+        <flux:header sticky class="gap-2 border-b border-line bg-canvas/85 !px-4 backdrop-blur-md sm:!px-6 lg:!px-8">
+            <flux:sidebar.toggle class="lg:hidden" icon="bars-2" inset="left" :aria-label="__('Open navigation')" />
 
-            <flux:spacer />
+            <x-app-breadcrumbs :title="$title ?? null" class="flex-1" />
 
-            <flux:dropdown position="top" align="end">
-                <flux:profile
-                    :initials="auth()->user()->initials()"
-                    icon-trailing="chevron-down"
-                />
-
-                <flux:menu>
-                    <flux:menu.radio.group>
-                        <div class="p-0 text-sm font-normal">
-                            <div class="flex items-center gap-2 px-1 py-1.5 text-start text-sm">
-                                <flux:avatar
-                                    :name="auth()->user()->name"
-                                    :initials="auth()->user()->initials()"
-                                />
-
-                                <div class="grid flex-1 text-start text-sm leading-tight">
-                                    <flux:heading class="truncate">{{ auth()->user()->name }}</flux:heading>
-                                    <flux:text class="truncate">{{ auth()->user()->email }}</flux:text>
-                                </div>
-                            </div>
-                        </div>
-                    </flux:menu.radio.group>
-
-                    <flux:menu.separator />
-
-                    <flux:menu.radio.group>
-                        <flux:menu.item :href="route('profile.edit')" icon="cog" wire:navigate>
-                            {{ __('Settings') }}
-                        </flux:menu.item>
-                    </flux:menu.radio.group>
-
-                    <flux:menu.separator />
-
-                    <form method="POST" action="{{ route('logout') }}" class="w-full">
-                        @csrf
-                        <flux:menu.item
-                            as="button"
-                            type="submit"
-                            icon="arrow-right-start-on-rectangle"
-                            class="w-full cursor-pointer"
-                            data-test="logout-button"
-                        >
-                            {{ __('Log out') }}
-                        </flux:menu.item>
-                    </form>
-                </flux:menu>
-            </flux:dropdown>
+            <div class="flex shrink-0 items-center gap-1">
+                @unless ($user->isAdmin())
+                    <livewire:notification-centre />
+                @endunless
+                <x-theme-switcher />
+                <div class="ms-1 h-6 w-px bg-line" aria-hidden="true"></div>
+                <x-user-menu />
+            </div>
         </flux:header>
 
         {{ $slot }}

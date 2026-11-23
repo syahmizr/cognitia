@@ -1,5 +1,5 @@
 <div class="mx-auto w-full max-w-5xl">
-    <x-page-header :heading="__('Screening instruments')"
+    <x-page-header :eyebrow="__('Knowledge base')" :heading="__('Screening instruments')"
         :subheading="__('Versioned checklist items. Published versions are frozen so past results stay reproducible; changes are made in a new draft.')" />
 
     <flux:table>
@@ -15,7 +15,7 @@
                 <flux:table.row :key="'version-'.$version->id">
                     <flux:table.cell variant="strong">
                         {{ $version->version_label }}
-                        <div class="text-xs font-normal text-zinc-500">{{ $version->code }}</div>
+                        <div class="text-xs font-normal text-ink-muted">{{ $version->code }}</div>
                     </flux:table.cell>
                     <flux:table.cell>{{ strtoupper($version->language) }}</flux:table.cell>
                     <flux:table.cell><flux:badge size="sm" :color="$version->status->color()">{{ $version->status->label() }}</flux:badge></flux:table.cell>

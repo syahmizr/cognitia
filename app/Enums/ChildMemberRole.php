@@ -23,6 +23,19 @@ enum ChildMemberRole: string
     }
 
     /**
+     * Get the Heroicon used as the role's source indicator.
+     */
+    public function icon(): string
+    {
+        return match ($this) {
+            self::Parent => 'home',
+            self::Caregiver => 'heart',
+            self::Educator => 'academic-cap',
+            self::OtherObserver => 'eye',
+        };
+    }
+
+    /**
      * Get the roles that may be assigned through an invitation.
      *
      * @return array<int, self>

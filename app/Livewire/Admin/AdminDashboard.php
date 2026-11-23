@@ -78,6 +78,14 @@ class AdminDashboard extends Component
             'invitationsByStatus' => collect(InvitationStatus::cases())->mapWithKeys(fn (InvitationStatus $status) => [$status->label() => (int) ($invitationsByStatus[$status->value] ?? 0)]),
             'activeInstrument' => InstrumentVersion::active(),
             'activeRuleSet' => RuleSet::active(),
+            'suspendedCount' => User::query()->whereNotNull('suspended_at')->count(),
+            'configuration' => [
+                __('Environment') => app()->environment(),
+                __('Time zone') => config('app.timezone'),
+                __('Mail delivery') => config('mail.default'),
+                __('Queue') => config('queue.default'),
+                __('Appointment reminders') => __('Daily at 08:00'),
+            ],
         ]);
     }
 }

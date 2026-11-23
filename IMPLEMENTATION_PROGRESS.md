@@ -1,6 +1,6 @@
 # Cognitia – Implementation progress
 
-Last updated: 16 November 2026 · Branch: `website-draft`
+Last updated: 23 November 2026 · Branch: `website-draft`
 
 This file tracks what has been implemented and verified, so development can continue across sessions.
 
@@ -8,7 +8,24 @@ This file tracks what has been implemented and verified, so development can cont
 
 | Check | Result |
 |---|---|
-| Pest (`php artisan test`) | 175 tests, 531 assertions, all passing |
+| Pest (`php artisan test`) | 187 tests, 560 assertions, all passing |
+| Rendered pages (headless Edge) | 91 page renders across parent, caregiver, educator, administrator and public pages; light, dark and 390 px phone width; no console errors, no horizontal overflow |
+
+## UI/UX redesign (23 Nov 2026)
+
+| Phase | Status | Where |
+|---|---|---|
+| 1. Design system and theme | ✅ | `resources/css/app.css` tokens, `x-theme-switcher`, Appearance settings |
+| 2. Layout and navigation | ✅ | `layouts/app/sidebar.blade.php`, `x-app-breadcrumbs`, `NotificationCentre`, `x-user-menu` |
+| 3. Landing and authentication | ✅ | `layouts/public.blade.php`, `welcome`, `about-screening`, `layouts/auth/split.blade.php` |
+| 4. Parent dashboard and child profile | ✅ | `Dashboard`, `ShowChild` (`child.show`) |
+| 5. Observers and invitations | ✅ | `ManageMembers` |
+| 6. Screening interfaces | ✅ (M-CHAT-R) | `ScreeningOverview`, `ScreeningQuestionnaire` |
+| 7. Results and history | ✅ | `ShowAssessment`, `AssessmentIndex` filters, `DevelopmentalHistory` filters |
+| 8. Administration | ✅ | `AdminDashboard`, `UserIndex`, knowledge-base pages |
+| 9–10. Responsive, motion, testing | ✅ | Reduced-motion support, focus rings, rendered-page checks |
+
+**Not implemented: AQ-Child.** The redesign brief mentions an AQ-Child interface. Adding a second instrument is a scope, licensing and clinical-scoring decision (different age range, Likert responses and scoring), so it awaits the owner's decision. The questionnaire interface is driven by the instrument data, but AQ-Child's response format would need a separate scorer and rule set.
 
 ## MySejahtera benchmark enhancements (16 Nov 2026)
 

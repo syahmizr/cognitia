@@ -5,6 +5,7 @@ use App\Enums\ChildMemberRole;
 use App\Enums\ConsentType;
 use App\Livewire\Child\CreateChild;
 use App\Livewire\Child\EditChild;
+use App\Models\AuditLog;
 use App\Models\ChildMember;
 use App\Models\ChildProfile;
 use App\Models\ConsentRecord;
@@ -13,6 +14,27 @@ use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
+
+test('the parent sees the child profile overview with observers and grouped recent activity', function () {
+    [$parent, $child] = parentWithChild(22);
+    $educator = observerOf($child);
+    ObservationReport::factory()->create(['child_profile_id' => $child->id, 'observer_user_id' => $educator->id]);
+    AuditLog::record('report.downloaded', $child, $child->id, [], $parent);
+    AuditLog::record('report.downloaded', $child, $child->id, [], $parent);
+
+    $this->actingAs($parent)->get(route('child.show'))
+        ->assertOk()
+        ->assertSee($child->display_name)
+        ->assertSee($educator->name)
+        ->assertSeeText('1 observation')
+        ->assertSeeText('PDF report downloaded × 2');
+});
+
+test('observers cannot open the child profile overview', function () {
+    [, $child] = parentWithChild(22);
+
+    $this->actingAs(observerOf($child))->get(route('child.show'))->assertForbidden();
+});
 
 test('a user without a child can create a child profile and becomes its parent', function () {
     $user = User::factory()->create();

@@ -1,5 +1,5 @@
 <div class="mx-auto w-full max-w-5xl animate-enter">
-    <x-page-header :heading="__('Appointments & follow-up')"
+    <x-page-header :eyebrow="__('Follow-up management')" :heading="__('Appointments & follow-up')"
         :subheading="__('Keep track of professional appointments for :name and what each screening still needs.', ['name' => $child->display_name])">
         <x-slot:actions>
             <flux:button wire:click="create" variant="primary" icon="plus">{{ __('Add appointment') }}</flux:button>
@@ -13,10 +13,10 @@
         <div class="mb-8 grid gap-3 md:grid-cols-3">
             @foreach ($pathways as $pathway)
                 @php($status = $pathway['status'])
-                <div wire:key="pathway-{{ $pathway['assessment']->id }}" class="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-900">
-                    <flux:text class="text-xs">{{ __('Screening :date · :risk', ['date' => $pathway['assessment']->completed_at?->format('j M Y'), 'risk' => $pathway['assessment']->risk_level?->label()]) }}</flux:text>
+                <div wire:key="pathway-{{ $pathway['assessment']->id }}" class="c-card p-4">
+                    <div class="c-eyebrow">{{ __('Screening :date · :risk', ['date' => $pathway['assessment']->completed_at?->format('j M Y'), 'risk' => $pathway['assessment']->risk_level?->label()]) }}</div>
                     <div class="mt-2"><flux:badge size="sm" :color="$status['tone']">{{ $status['label'] }}</flux:badge></div>
-                    <flux:text class="mt-2 text-sm">{{ $status['description'] }}</flux:text>
+                    <p class="mt-2 text-sm text-ink-muted">{{ $status['description'] }}</p>
                     @if ($status['type'] && ! $status['appointment'])
                         <flux:button size="sm" class="mt-3" icon="plus" wire:click="create('{{ $status['type']->value }}', {{ $pathway['assessment']->id }})">{{ __('Book :type', ['type' => mb_strtolower($status['type']->label())]) }}</flux:button>
                     @endif
@@ -37,10 +37,10 @@
         </div>
     @endif
 
-    <div class="mb-4 inline-flex rounded-lg bg-zinc-100 p-1 dark:bg-zinc-800" role="tablist">
+    <div class="mb-4 inline-flex rounded-xl border border-line bg-surface p-1" role="tablist" aria-label="{{ __('Appointments') }}">
         @foreach (['upcoming' => __('Upcoming (:n)', ['n' => $upcoming->count()]), 'past' => __('Past (:n)', ['n' => $past->count()])] as $key => $label)
             <button type="button" role="tab" wire:click="$set('tab', '{{ $key }}')" aria-selected="{{ $tab === $key ? 'true' : 'false' }}"
-                @class(['rounded-md px-4 py-1.5 text-sm font-medium transition', 'bg-white text-zinc-900 shadow-sm dark:bg-zinc-950 dark:text-white' => $tab === $key, 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-300' => $tab !== $key])>{{ $label }}</button>
+                @class(['rounded-lg px-4 py-1.5 text-sm font-medium transition', 'bg-accent text-accent-foreground shadow-sm' => $tab === $key, 'text-ink-muted hover:text-ink' => $tab !== $key])>{{ $label }}</button>
         @endforeach
     </div>
 
@@ -93,8 +93,8 @@
             <flux:error name="assessment_id" />
 
             @if ($formType)
-                <div class="rounded-lg bg-teal-50 p-3 text-sm text-teal-900 dark:bg-teal-950 dark:text-teal-100">
-                    <p class="font-semibold">{{ __('How to prepare') }}</p>
+                <div class="rounded-xl bg-accent-soft p-3 text-sm text-ink-soft">
+                    <p class="font-semibold text-ink">{{ __('How to prepare') }}</p>
                     <ul class="mt-1 list-disc space-y-0.5 ps-5">
                         @foreach ($formType->preparation() as $tip)
                             <li>{{ $tip }}</li>

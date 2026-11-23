@@ -1,6 +1,7 @@
 <div class="mx-auto w-full max-w-5xl animate-enter">
-    <x-page-header :heading="__('Results & history')" :subheading="__('Every M-CHAT-R screening completed for :name.', ['name' => $child->display_name])">
+    <x-page-header :eyebrow="__('Assessment history')" :heading="__('Results & history')" :subheading="__('Every M-CHAT-R screening completed for :name.', ['name' => $child->display_name])">
         <x-slot:actions>
+            <flux:button :href="route('child.report')" icon="document-arrow-down" wire:navigate>{{ __('PDF report') }}</flux:button>
             <flux:button :href="route('screening.create')" variant="primary" icon="clipboard-document-check" wire:navigate>
                 {{ $draft ? __('Continue screening') : __('New screening') }}
             </flux:button>
@@ -8,64 +9,82 @@
     </x-page-header>
 
     @if ($draft)
-        <flux:callout icon="pause-circle" variant="warning" class="mb-6">
-            <flux:callout.text>{{ __('An unfinished screening is saved (:done answered).', ['done' => $draft->responses_count]) }}</flux:callout.text>
-            <x-slot:actions>
-                <flux:button :href="route('screening.show', $draft)" size="sm" wire:navigate>{{ __('Resume') }}</flux:button>
-            </x-slot:actions>
-        </flux:callout>
+        <div class="c-card mb-6 flex flex-wrap items-center gap-4 p-4">
+            <x-notice-icon tone="amber" icon="pause-circle" />
+            <p class="min-w-48 flex-1 text-sm text-ink-soft">{{ __('An unfinished screening is saved (:done answered).', ['done' => $draft->responses_count]) }}</p>
+            <flux:button :href="route('screening.show', $draft)" size="sm" icon="play" wire:navigate>{{ __('Resume') }}</flux:button>
+        </div>
     @endif
 
-    @if ($assessments->isEmpty())
+    @if ($totalCount === 0)
         <x-empty-state icon="clipboard-document-check" :heading="__('No screenings yet')"
             :description="__('Completed M-CHAT-R screenings will appear here, so you can review results and changes over time.')">
             <flux:button :href="route('screening.create')" variant="primary" wire:navigate>{{ __('Start the first screening') }}</flux:button>
         </x-empty-state>
     @else
-        <flux:card class="mb-6">
-            <div class="mb-4 flex flex-wrap items-end justify-between gap-2">
-                <div>
-                    <flux:heading>{{ __('M-CHAT-R total score over time') }}</flux:heading>
-                    <flux:text class="text-sm">{{ __('Dashed lines mark the published score bands (0–2 low, 3–7 medium, 8–20 high).') }}</flux:text>
-                </div>
+        <div class="c-card mb-6 p-6">
+            <div class="mb-5">
+                <h2 class="font-display text-base font-semibold text-ink">{{ __('M-CHAT-R total score over time') }}</h2>
+                <p class="text-sm text-ink-muted">{{ __('Dashed lines mark the published score bands (0–2 low, 3–7 medium, 8–20 high).') }}</p>
             </div>
             <x-bar-chart :items="$chartItems" :max="20" unit="/20" :label="__('M-CHAT-R total score per screening')"
                 :bands="[['value' => 2.5, 'label' => __('Low ≤ 2')], ['value' => 7.5, 'label' => __('Medium ≤ 7')]]" />
-        </flux:card>
-
-        <div class="mb-3 flex items-center justify-between gap-2">
-            <flux:heading size="lg">{{ trans_choice(':count screening|:count screenings', $assessments->count()) }}</flux:heading>
-            <flux:select wire:model.live="sort" size="sm" class="w-40">
-                <flux:select.option value="newest">{{ __('Newest first') }}</flux:select.option>
-                <flux:select.option value="oldest">{{ __('Oldest first') }}</flux:select.option>
-            </flux:select>
         </div>
 
-        <div class="overflow-x-auto rounded-xl border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-900">
-            <flux:table>
-                <flux:table.columns>
-                    <flux:table.column class="ps-4">{{ __('Date') }}</flux:table.column>
-                    <flux:table.column>{{ __('Age') }}</flux:table.column>
-                    <flux:table.column>{{ __('Score') }}</flux:table.column>
-                    <flux:table.column>{{ __('Risk level') }}</flux:table.column>
-                    <flux:table.column>{{ __('Outcome') }}</flux:table.column>
-                    <flux:table.column></flux:table.column>
-                </flux:table.columns>
-                <flux:table.rows>
-                    @foreach ($assessments as $assessment)
-                        <flux:table.row :key="'assessment-'.$assessment->id">
-                            <flux:table.cell class="ps-4">{{ $assessment->completed_at?->format('j M Y') }}</flux:table.cell>
-                            <flux:table.cell>{{ __(':age months', ['age' => $assessment->child_age_months]) }}</flux:table.cell>
-                            <flux:table.cell>{{ $assessment->total_score }}/20</flux:table.cell>
-                            <flux:table.cell><flux:badge size="sm" :color="$assessment->risk_level?->color()">{{ $assessment->risk_level?->label() }}</flux:badge></flux:table.cell>
-                            <flux:table.cell class="whitespace-normal">{{ $assessment->finalOutcome()?->label() }}</flux:table.cell>
-                            <flux:table.cell align="end">
-                                <flux:button size="sm" variant="ghost" icon-trailing="chevron-right" :href="route('assessments.show', $assessment)" wire:navigate>{{ __('View') }}</flux:button>
-                            </flux:table.cell>
-                        </flux:table.row>
+        {{-- Filters --}}
+        <div class="c-card mb-4 p-4">
+            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_auto] lg:items-end">
+                <flux:select wire:model.live="risk" :label="__('Risk level')" size="sm">
+                    <flux:select.option value="">{{ __('All levels') }}</flux:select.option>
+                    @foreach ($riskLevels as $level)
+                        <flux:select.option :value="$level->value">{{ $level->label() }}</flux:select.option>
                     @endforeach
-                </flux:table.rows>
-            </flux:table>
+                </flux:select>
+                <flux:select wire:model.live="instrument" :label="__('Instrument version')" size="sm">
+                    <flux:select.option value="">{{ __('All versions') }}</flux:select.option>
+                    @foreach ($instruments as $version)
+                        <flux:select.option :value="$version->id">{{ $version->version_label }}</flux:select.option>
+                    @endforeach
+                </flux:select>
+                <flux:input wire:model.live="from" type="date" :label="__('From')" size="sm" />
+                <flux:input wire:model.live="to" type="date" :label="__('To')" size="sm" />
+                <flux:select wire:model.live="sort" :label="__('Order')" size="sm" class="lg:w-36">
+                    <flux:select.option value="newest">{{ __('Newest first') }}</flux:select.option>
+                    <flux:select.option value="oldest">{{ __('Oldest first') }}</flux:select.option>
+                </flux:select>
+            </div>
+            @if ($isFiltered)
+                <div class="mt-3 flex items-center justify-between gap-2 border-t border-line pt-3 text-sm">
+                    <span class="text-ink-muted">{{ __('Showing :shown of :total screenings', ['shown' => $assessments->count(), 'total' => $totalCount]) }}</span>
+                    <flux:button size="sm" variant="ghost" icon="x-mark" wire:click="resetFilters">{{ __('Clear filters') }}</flux:button>
+                </div>
+            @endif
+        </div>
+
+        <div wire:loading.class="opacity-60" class="space-y-3 transition-opacity">
+            @forelse ($assessments as $assessment)
+                <a href="{{ route('assessments.show', $assessment) }}" wire:navigate wire:key="assessment-{{ $assessment->id }}" class="c-card-link flex flex-wrap items-center gap-x-5 gap-y-3 p-4 sm:p-5">
+                    <div class="w-20 shrink-0">
+                        <div class="font-display text-2xl font-semibold leading-none text-ink">{{ $assessment->total_score }}<span class="text-sm font-normal text-ink-muted">/20</span></div>
+                        <div class="mt-1 text-[11px] text-ink-muted">{{ __('score') }}</div>
+                    </div>
+                    <div class="min-w-48 flex-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="font-medium text-ink">{{ $assessment->completed_at?->format('j F Y') }}</span>
+                            @if ($assessment->risk_level)
+                                <flux:badge size="sm" :color="$assessment->risk_level->color()" :icon="$assessment->risk_level->icon()">{{ $assessment->risk_level->label() }}</flux:badge>
+                            @endif
+                        </div>
+                        <div class="mt-1 text-sm text-ink-muted">{{ $assessment->finalOutcome()?->label() }}</div>
+                        <div class="mt-1 text-xs text-ink-muted">{{ __(':age months', ['age' => $assessment->child_age_months]) }} · {{ $assessment->instrumentVersion?->version_label }}</div>
+                    </div>
+                    <span class="flex items-center gap-1 text-sm font-medium text-accent-content">{{ __('View') }}<flux:icon.chevron-right variant="mini" /></span>
+                </a>
+            @empty
+                <x-empty-state icon="funnel" :heading="__('No screenings match these filters')" :description="__('Try a different risk level or date range.')">
+                    <flux:button size="sm" wire:click="resetFilters">{{ __('Clear filters') }}</flux:button>
+                </x-empty-state>
+            @endforelse
         </div>
     @endif
 </div>

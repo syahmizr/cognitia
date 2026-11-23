@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\ChildMemberRole;
+use App\Enums\ObservationEnvironment;
 use App\Livewire\History\DevelopmentalHistory;
 use App\Models\Appointment;
 use App\Models\ObservationReport;
@@ -39,6 +40,31 @@ test('the timeline can be filtered by kind and by observer role', function () {
         ->assertSee('Educator Person')
         ->assertDontSee('Caregiver Person')
         ->assertDontSee('Child profile created');
+});
+
+test('the timeline can be filtered by environment and date', function () {
+    [$parent, $child] = parentWithChild(22);
+    ObservationReport::factory()->create(['child_profile_id' => $child->id, 'environment' => ObservationEnvironment::Home, 'observer_name' => 'Recent Home Observer', 'observed_on' => now()->subDays(5)]);
+    ObservationReport::factory()->create(['child_profile_id' => $child->id, 'environment' => ObservationEnvironment::ChildcareSchool, 'observer_name' => 'School Observer', 'observed_on' => now()->subDays(5)]);
+    ObservationReport::factory()->create(['child_profile_id' => $child->id, 'environment' => ObservationEnvironment::Home, 'observer_name' => 'Earlier Home Observer', 'observed_on' => now()->subDays(60)]);
+
+    Livewire::actingAs($parent)->test(DevelopmentalHistory::class)
+        ->set('environment', ObservationEnvironment::Home->value)
+        ->set('from', now()->subDays(30)->toDateString())
+        ->assertSee('Recent Home Observer')
+        ->assertDontSee('School Observer')
+        ->assertDontSee('Earlier Home Observer')
+        ->assertDontSee('Child profile created');
+});
+
+test('an invalid timeline date is ignored', function () {
+    [$parent, $child] = parentWithChild(22);
+    ObservationReport::factory()->create(['child_profile_id' => $child->id, 'observer_name' => 'Earlier Observer', 'observed_on' => now()->subDays(60)]);
+
+    Livewire::actingAs($parent)->test(DevelopmentalHistory::class)
+        ->set('from', '2026-13-45')
+        ->assertOk()
+        ->assertSee('Earlier Observer');
 });
 
 test('only the parent can open the developmental history', function () {

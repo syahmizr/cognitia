@@ -22,7 +22,7 @@ class ObservationComparison
     /**
      * Build the comparison for observations made on or after the given date.
      *
-     * @return array{areas: array<int, array{area: string, cells: array<string, Collection<int, array{report: ObservationReport, text: string}>>, environments: array<int, string>, pattern: string}>, environments: array<int, ObservationEnvironment>, reportCounts: array<string, int>, observers: Collection<int, array{name: string, role: string, count: int}>, total: int}
+     * @return array{areas: array<int, array{area: string, cells: array<string, Collection<int, array{report: ObservationReport, text: string}>>, environments: array<int, string>, pattern: string}>, environments: array<int, ObservationEnvironment>, reportCounts: array<string, int>, observers: Collection<int, array{name: string, role: string, role_value: string, count: int}>, total: int}
      */
     public function for(ChildProfile $child, ?string $since = null): array
     {
@@ -78,6 +78,7 @@ class ObservationComparison
             'observers' => $reports->groupBy('observer_name')->map(fn (Collection $group, string $name) => [
                 'name' => $name,
                 'role' => $group->first()->observer_role->label(),
+                'role_value' => $group->first()->observer_role->value,
                 'count' => $group->count(),
             ])->values(),
             'total' => $reports->count(),

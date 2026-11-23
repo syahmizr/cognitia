@@ -1,7 +1,12 @@
-<div class="mx-auto w-full max-w-2xl">
-    <x-page-header :heading="__('Child profile')" :subheading="__('Only you, the parent, can see and edit this information.')" />
+<div class="mx-auto w-full max-w-2xl animate-enter">
+    <x-page-header :eyebrow="__('Child profile')" :heading="__('Edit :name\'s profile', ['name' => $childName])"
+        :subheading="__('Only you, the parent, can see and edit this information.')">
+        <x-slot:actions>
+            <flux:button :href="route('child.show')" variant="ghost" icon="arrow-left" wire:navigate>{{ __('Back to profile') }}</flux:button>
+        </x-slot:actions>
+    </x-page-header>
 
-    <form wire:submit="save" class="space-y-6">
+    <form wire:submit="save" class="c-card space-y-6 p-6">
         <flux:input wire:model="display_name" :label="__('Child\'s name or nickname')" required />
 
         <div class="grid gap-6 sm:grid-cols-2">
@@ -18,21 +23,24 @@
 
         <flux:textarea wire:model="developmental_notes" :label="__('Developmental notes (optional)')" rows="4" />
 
-        <div class="flex justify-end">
-            <flux:button type="submit" variant="primary">{{ __('Save changes') }}</flux:button>
+        <div class="flex items-center justify-end gap-3 border-t border-line pt-5">
+            <flux:button :href="route('child.show')" variant="ghost" wire:navigate>{{ __('Cancel') }}</flux:button>
+            <flux:button type="submit" variant="primary" icon="check" wire:loading.attr="disabled">{{ __('Save changes') }}</flux:button>
         </div>
     </form>
 
-    <flux:separator class="my-10" />
-
-    <div class="space-y-4">
-        <flux:heading>{{ __('Delete child profile') }}</flux:heading>
-        <flux:text>{{ __('Permanently delete this profile together with every observation, screening result and access record. This cannot be undone.') }}</flux:text>
-
-        <flux:modal.trigger name="delete-child">
-            <flux:button variant="danger">{{ __('Delete profile') }}</flux:button>
-        </flux:modal.trigger>
-    </div>
+    <section class="mt-8 rounded-xl border border-danger-line bg-danger-soft/40 p-6">
+        <div class="flex gap-4">
+            <x-notice-icon tone="rose" icon="trash" />
+            <div class="flex-1">
+                <h2 class="font-display text-base font-semibold text-ink">{{ __('Delete child profile') }}</h2>
+                <p class="mt-1 text-sm text-ink-soft">{{ __('Permanently delete this profile together with every observation, screening result and access record. This cannot be undone.') }}</p>
+                <flux:modal.trigger name="delete-child">
+                    <flux:button variant="danger" size="sm" class="mt-4">{{ __('Delete profile') }}</flux:button>
+                </flux:modal.trigger>
+            </div>
+        </div>
+    </section>
 
     <flux:modal name="delete-child" class="md:w-[28rem]">
         <form wire:submit="deleteChild" class="space-y-6">

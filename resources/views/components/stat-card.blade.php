@@ -1,19 +1,23 @@
-@props(['label', 'value', 'icon' => null, 'href' => null])
+@props(['label', 'value', 'icon' => null, 'href' => null, 'tone' => 'teal'])
 
 @php($tag = $href ? 'a' : 'div')
 
-<{{ $tag }} @if ($href) href="{{ $href }}" wire:navigate @endif {{ $attributes->class('block rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900'.($href ? ' transition hover:border-zinc-300 hover:bg-zinc-50 dark:hover:border-zinc-600 dark:hover:bg-zinc-800' : '')) }}>
-    <div class="flex items-center justify-between gap-3">
-        <flux:text class="text-sm">{{ $label }}</flux:text>
+<{{ $tag }} @if ($href) href="{{ $href }}" wire:navigate @endif {{ $attributes->class(['group relative block p-5', $href ? 'c-card-link' : 'c-card']) }}>
+    <div class="flex items-start justify-between gap-3">
+        <span class="text-sm font-medium text-ink-muted">{{ $label }}</span>
 
         @if ($icon)
-            <flux:icon :name="$icon" variant="outline" class="size-5 text-zinc-400" />
+            <x-notice-icon :tone="$tone" :icon="$icon" size="sm" />
         @endif
     </div>
 
-    <div class="mt-2 text-2xl font-semibold text-zinc-900 dark:text-white">{{ $value }}</div>
+    <div class="mt-3 font-display text-[1.625rem] font-semibold leading-tight tracking-tight text-ink">{{ $value }}</div>
 
     @if ($slot->isNotEmpty())
-        <div class="mt-1">{{ $slot }}</div>
+        <div class="mt-1.5 text-xs text-ink-muted">{{ $slot }}</div>
+    @endif
+
+    @if ($href)
+        <flux:icon.arrow-up-right variant="micro" class="absolute bottom-5 end-5 text-ink-muted opacity-0 transition group-hover:opacity-100" />
     @endif
 </{{ $tag }}>

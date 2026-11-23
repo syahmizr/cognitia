@@ -1,82 +1,119 @@
 <div class="mx-auto w-full max-w-2xl">
-    @php($total = $items->count())
-    @php($percent = $total ? round($answeredCount / $total * 100) : 0)
+    @php
+        $total = $items->count();
+        $percent = $total ? (int) round($answeredCount / $total * 100) : 0;
+        $encouragement = match (true) {
+            $answeredCount === $total => __('All questions answered. Review your answers before you submit.'),
+            $percent >= 75 => __('Almost done. Thank you for your care.'),
+            $percent >= 50 => __('Halfway there. Take your time.'),
+            $percent >= 20 => __('Good progress. Your answers are saved as you go.'),
+            default => __('There are no right or wrong answers. Think about how your child usually behaves.'),
+        };
+    @endphp
 
-    <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div>
-            <flux:heading size="lg">{{ __('M-CHAT-R screening for :name', ['name' => $child->display_name]) }}</flux:heading>
-            <flux:text class="text-sm">{{ __('Answers are saved automatically. You can leave and resume at any time.') }}</flux:text>
+    {{-- Header --}}
+    <div class="mb-6 flex flex-wrap items-start justify-between gap-3">
+        <div class="min-w-0">
+            <div class="c-eyebrow">{{ $instrument->name }}</div>
+            <h1 class="mt-1 font-display text-xl font-semibold tracking-tight text-ink sm:text-2xl">{{ __('M-CHAT-R screening for :name', ['name' => $child->display_name]) }}</h1>
+            <p class="mt-1 text-sm text-ink-muted">{{ __('Answers are saved automatically. You can leave and resume at any time.') }}</p>
         </div>
-        <flux:button :href="route('screening.create')" variant="ghost" size="sm" icon="pause" wire:navigate>{{ __('Save & exit') }}</flux:button>
+        <flux:button :href="route('screening.create')" size="sm" icon="pause" wire:navigate>{{ __('Save & exit') }}</flux:button>
     </div>
 
-    <div class="mb-6" aria-live="polite">
-        <div class="mb-1.5 flex justify-between text-xs text-zinc-500">
-            <span>{{ __(':done of :total answered', ['done' => $answeredCount, 'total' => $total]) }}</span>
-            <span>{{ $percent }}%</span>
+    {{-- Progress --}}
+    <div class="c-card mb-5 p-4">
+        <div class="flex items-center justify-between gap-3 text-sm">
+            <span class="font-medium text-ink">{{ __(':done of :total answered', ['done' => $answeredCount, 'total' => $total]) }}</span>
+            <span class="font-display font-semibold text-accent-content">{{ $percent }}%</span>
         </div>
-        <div class="h-2 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800" role="progressbar" aria-valuemin="0" aria-valuemax="{{ $total }}" aria-valuenow="{{ $answeredCount }}">
-            <div class="h-2 rounded-full bg-accent transition-all duration-300" style="width: {{ $percent }}%"></div>
+        <div class="mt-2.5 h-2.5 overflow-hidden rounded-full bg-surface-sunken" role="progressbar" aria-label="{{ __('Screening progress') }}" aria-valuemin="0" aria-valuemax="{{ $total }}" aria-valuenow="{{ $answeredCount }}">
+            <div class="h-full rounded-full bg-linear-to-r from-teal-500 to-teal-700 transition-[width] duration-500 ease-out dark:from-teal-500 dark:to-teal-300" style="width: {{ $percent }}%"></div>
         </div>
+        <p class="mt-2.5 flex items-center gap-1.5 text-xs text-ink-muted" aria-live="polite">
+            <flux:icon :name="$answeredCount === $total ? 'check-circle' : 'sparkles'" variant="micro" class="text-accent-content" />{{ $encouragement }}
+        </p>
     </div>
 
     <flux:error name="answers" class="mb-4" />
 
     @if (! $reviewing && $current)
-        <div wire:key="question-{{ $current->id }}" class="animate-enter rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8 dark:border-zinc-700 dark:bg-zinc-900">
-            <flux:text class="text-sm font-medium text-teal-700 dark:text-teal-300">{{ __('Question :number of :total', ['number' => $current->item_number, 'total' => $total]) }}</flux:text>
+        @php($optionKeys = collect($answerOptions)->values())
+        <section wire:key="question-{{ $current->id }}" class="animate-enter c-card p-6 shadow-sm sm:p-8"
+            aria-labelledby="question-text"
+            x-on:keydown.window="
+                if ($event.target.closest('input, textarea, select, [contenteditable], dialog') || $event.metaKey || $event.ctrlKey || $event.altKey) return;
+                @foreach ($optionKeys as $option)
+                    if ($event.key === '{{ $loop->iteration }}') { $event.preventDefault(); $wire.answer('{{ $option->value }}'); }
+                @endforeach
+                if ($event.key === 'ArrowLeft') $wire.previous();
+                if ($event.key === 'ArrowRight') $wire.next();
+            ">
+            <div class="flex items-center justify-between gap-3">
+                <span class="inline-flex items-center gap-2 rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-accent-content">
+                    {{ __('Question :number of :total', ['number' => $current->item_number, 'total' => $total]) }}
+                </span>
+                <span class="text-xs text-ink-muted" wire:loading.delay>{{ __('Saving…') }}</span>
+                <span class="flex items-center gap-1 text-xs text-ink-muted" wire:loading.remove>
+                    @if (isset($answers[$current->id]))<flux:icon.cloud-arrow-up variant="micro" />{{ __('Saved') }}@endif
+                </span>
+            </div>
 
-            <p class="mt-3 text-lg font-medium leading-relaxed text-zinc-900 sm:text-xl dark:text-white">{{ $current->question_text }}</p>
+            <p id="question-text" class="mt-5 text-xl font-medium leading-relaxed text-ink sm:text-[1.375rem] sm:leading-relaxed">{{ $current->question_text }}</p>
 
             @if ($current->example_text)
-                <p class="mt-2 text-sm leading-relaxed text-zinc-500">{{ $current->example_text }}</p>
+                <p class="mt-3 rounded-xl bg-surface-muted p-4 text-sm leading-relaxed text-ink-muted">{{ $current->example_text }}</p>
             @endif
 
-            <div class="mt-8 grid grid-cols-2 gap-3" role="radiogroup" aria-label="{{ __('Answer') }}">
+            <div class="mt-8 grid grid-cols-2 gap-3" role="radiogroup" aria-labelledby="question-text">
                 @foreach ($answerOptions as $option)
                     @php($selected = ($answers[$current->id] ?? null) === $option)
                     <button type="button" role="radio" aria-checked="{{ $selected ? 'true' : 'false' }}"
                         wire:click="answer('{{ $option->value }}')" wire:loading.attr="disabled"
                         @class([
-                            'flex min-h-16 items-center justify-center gap-2 rounded-xl border-2 text-lg font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:opacity-60',
-                            'border-accent bg-teal-50 text-teal-800 dark:bg-teal-950 dark:text-teal-200' => $selected,
-                            'border-zinc-200 bg-white text-zinc-800 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800' => ! $selected,
+                            'group relative flex min-h-20 flex-col items-center justify-center gap-1 rounded-2xl border-2 px-4 py-4 text-lg font-semibold transition duration-150 disabled:opacity-60',
+                            'border-accent bg-accent-soft text-accent-content shadow-sm animate-pop' => $selected,
+                            'border-line bg-surface text-ink hover:-translate-y-px hover:border-line-strong hover:shadow-md' => ! $selected,
                         ])>
-                        @if ($selected)
-                            <flux:icon.check-circle variant="mini" />
-                        @endif
-                        {{ $option->label() }}
+                        <span class="flex items-center gap-2">
+                            @if ($selected)<flux:icon.check-circle variant="mini" />@endif
+                            {{ $option->label() }}
+                        </span>
+                        <kbd class="hidden rounded border border-line bg-surface-muted px-1.5 text-[10px] font-medium text-ink-muted sm:inline">{{ $loop->iteration }}</kbd>
                     </button>
                 @endforeach
             </div>
 
-            <div class="mt-8 flex items-center justify-between gap-2">
+            <div class="mt-8 flex items-center justify-between gap-2 border-t border-line pt-5">
                 <flux:button wire:click="previous" variant="ghost" icon="chevron-left" :disabled="$position === 0">{{ __('Previous') }}</flux:button>
-                <flux:text class="hidden text-xs sm:block" wire:loading>{{ __('Saving…') }}</flux:text>
+                <span class="hidden text-xs text-ink-muted sm:block">{{ __('Keys: 1 or 2 to answer, ← → to move') }}</span>
                 @if ($answeredCount === $total)
                     <flux:button wire:click="review" variant="primary" icon-trailing="check">{{ __('Review answers') }}</flux:button>
                 @else
                     <flux:button wire:click="next" variant="ghost" icon-trailing="chevron-right">{{ __('Next') }}</flux:button>
                 @endif
             </div>
-        </div>
+        </section>
     @else
-        <div class="animate-enter space-y-4">
-            <flux:card class="space-y-1">
-                <flux:heading size="lg">{{ __('Review your answers') }}</flux:heading>
-                <flux:text>{{ __('Select any question to change its answer. When you are ready, submit the screening. Submitted answers cannot be changed.') }}</flux:text>
-            </flux:card>
+        <section class="animate-enter space-y-4">
+            <div class="c-card flex gap-4 p-5">
+                <x-notice-icon :tone="$answeredCount === $total ? 'green' : 'amber'" :icon="$answeredCount === $total ? 'check-circle' : 'exclamation-circle'" size="lg" />
+                <div>
+                    <h2 class="font-display text-lg font-semibold text-ink">{{ __('Review your answers') }}</h2>
+                    <p class="mt-1 text-sm text-ink-muted">{{ __('Select any question to change its answer. When you are ready, submit the screening. Submitted answers cannot be changed.') }}</p>
+                </div>
+            </div>
 
-            <div class="divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-200 bg-white dark:divide-zinc-700 dark:border-zinc-700 dark:bg-zinc-900">
+            <div class="c-card divide-y divide-line overflow-hidden">
                 @foreach ($items as $index => $item)
                     <button type="button" wire:click="goTo({{ $index }})" wire:key="review-{{ $item->id }}"
-                        class="flex w-full items-start gap-3 px-4 py-3 text-left transition hover:bg-zinc-50 focus:outline-none focus-visible:bg-zinc-50 dark:hover:bg-zinc-800 dark:focus-visible:bg-zinc-800">
-                        <span class="w-6 shrink-0 text-sm font-semibold text-zinc-400">{{ $item->item_number }}.</span>
-                        <span class="flex-1 text-sm text-zinc-800 dark:text-zinc-200">{{ $item->question_text }}</span>
+                        class="flex w-full items-start gap-3 px-4 py-3.5 text-left transition hover:bg-surface-muted focus-visible:bg-surface-muted">
+                        <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-surface-sunken text-xs font-semibold text-ink-muted">{{ $item->item_number }}</span>
+                        <span class="flex-1 pt-0.5 text-sm leading-relaxed text-ink-soft">{{ $item->question_text }}</span>
                         @if (isset($answers[$item->id]))
                             <flux:badge size="sm" color="teal">{{ $answers[$item->id]->label() }}</flux:badge>
                         @else
-                            <flux:badge size="sm" color="amber">{{ __('Unanswered') }}</flux:badge>
+                            <flux:badge size="sm" color="amber" icon="exclamation-circle">{{ __('Unanswered') }}</flux:badge>
                         @endif
                     </button>
                 @endforeach
@@ -88,13 +125,16 @@
                     <flux:button variant="primary" icon-trailing="paper-airplane" :disabled="$answeredCount < $total" data-test="submit-screening-button">{{ __('Submit screening') }}</flux:button>
                 </flux:modal.trigger>
             </div>
-        </div>
+        </section>
 
-        <flux:modal name="confirm-submit" class="md:w-96">
+        <flux:modal name="confirm-submit" class="md:w-[26rem]">
             <div class="space-y-6">
-                <div>
-                    <flux:heading size="lg">{{ __('Submit the screening?') }}</flux:heading>
-                    <flux:text class="mt-2">{{ __('Your answers will be scored and you will see an explained preliminary result. Submitted answers cannot be changed.') }}</flux:text>
+                <div class="flex gap-4">
+                    <x-notice-icon tone="teal" icon="paper-airplane" size="lg" />
+                    <div>
+                        <flux:heading size="lg">{{ __('Submit the screening?') }}</flux:heading>
+                        <flux:text class="mt-2">{{ __('Your answers will be scored and you will see an explained preliminary result. Submitted answers cannot be changed.') }}</flux:text>
+                    </div>
                 </div>
                 <div class="flex justify-end gap-2">
                     <flux:modal.close><flux:button variant="ghost">{{ __('Cancel') }}</flux:button></flux:modal.close>
@@ -107,21 +147,29 @@
         </flux:modal>
     @endif
 
-    <nav class="mt-8" aria-label="{{ __('Question navigator') }}">
-        <flux:text class="mb-2 text-xs">{{ __('Jump to a question') }}</flux:text>
+    {{-- Question navigator --}}
+    <nav class="c-card mt-5 p-4" aria-label="{{ __('Question navigator') }}">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-medium text-ink-muted">{{ __('Jump to a question') }}</span>
+            <span class="flex items-center gap-3 text-[11px] text-ink-muted">
+                <span class="flex items-center gap-1"><span class="size-2.5 rounded-sm bg-accent"></span>{{ __('Answered') }}</span>
+                <span class="flex items-center gap-1"><span class="size-2.5 rounded-sm bg-surface-sunken ring-1 ring-line"></span>{{ __('Not yet') }}</span>
+            </span>
+        </div>
         <div class="grid grid-cols-10 gap-1.5">
             @foreach ($items as $index => $item)
                 <button type="button" wire:click="goTo({{ $index }})" wire:key="nav-{{ $item->id }}"
                     aria-label="{{ __('Question :number', ['number' => $item->item_number]) }}{{ isset($answers[$item->id]) ? ', '.__('answered') : '' }}"
+                    @if (! $reviewing && $index === $position) aria-current="step" @endif
                     @class([
-                        'aspect-square rounded-md text-xs font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent',
-                        'ring-2 ring-accent' => ! $reviewing && $index === $position,
-                        'bg-accent text-accent-foreground' => isset($answers[$item->id]),
-                        'bg-zinc-200 text-zinc-600 hover:bg-zinc-300 dark:bg-zinc-800 dark:text-zinc-300' => ! isset($answers[$item->id]),
+                        'h-9 rounded-lg text-xs font-semibold transition',
+                        'ring-2 ring-accent ring-offset-2 ring-offset-surface' => ! $reviewing && $index === $position,
+                        'bg-accent text-accent-foreground hover:opacity-90' => isset($answers[$item->id]),
+                        'bg-surface-sunken text-ink-muted hover:bg-line' => ! isset($answers[$item->id]),
                     ])>{{ $item->item_number }}</button>
             @endforeach
         </div>
     </nav>
 
-    <flux:text class="mt-8 text-center text-xs">{{ $instrument->copyright_notice }}</flux:text>
+    <p class="mt-6 text-center text-xs text-ink-muted">{{ $instrument->copyright_notice }}</p>
 </div>

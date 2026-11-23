@@ -100,9 +100,16 @@ class ManageMembers extends Component
     public function render(): View
     {
         $child = $this->linkedChild();
+        $invitations = $child->invitations()->latest()->limit(20)->get();
 
         return view('livewire.child.manage-members', [
             'child' => $child,
+            'activity' => $child->observationReports()
+                ->selectRaw('observer_user_id, max(submitted_at) as last_submitted_at, count(*) as reports')
+                ->groupBy('observer_user_id')
+                ->get()
+                ->keyBy('observer_user_id'),
+            'statusCounts' => $invitations->countBy(fn ($invitation) => $invitation->effectiveStatus()->value)->all(),
             'activeObservers' => $child->activeMembers()
                 ->with('user')
                 ->where('role', '!=', ChildMemberRole::Parent)
@@ -113,7 +120,7 @@ class ManageMembers extends Component
                 ->where('status', MembershipStatus::Revoked)
                 ->latest('revoked_at')
                 ->get(),
-            'invitations' => $child->invitations()->latest()->limit(20)->get(),
+            'invitations' => $invitations,
             'roles' => ChildMemberRole::invitable(),
         ]);
     }

@@ -2,6 +2,26 @@
 
 All notable changes to Cognitia. Dates are in day month year.
 
+## 23 November 2026: UI/UX redesign
+
+### Added
+- **Design system:** centralised tokens in `resources/css/app.css` (warm ivory, deep teal #285F55, sage, lavender and peach; surfaces, lines, ink, status colours, radius, shadows, motion). Dark mode has its own charcoal-teal surfaces and soft-green accent. DM Sans for headings and Inter for body text, self-hosted by Vite.
+- **Theme switcher** (light, dark, system) in the header and on the Appearance settings page with live previews; the choice is remembered and applied before the page paints.
+- **Application shell:** collapsible sidebar, sticky top bar with breadcrumbs, notification centre (`NotificationCentre`, built on the new `NextStepNotices` service shared with the dashboard), theme switcher and account menu.
+- **Child profile overview** (`child.show`, `ShowChild`): profile summary, screening history, observers with last activity, who has observed, timeline preview and recent activity from the audit trail.
+- **Filters:** results history by risk level, instrument version and date range; timeline by environment and date range. Invalid filter values are ignored.
+- Branded 403, 404, 419 and 500 pages.
+- Tests for the notification centre, the child profile overview and the new filters (187 tests in total).
+
+### Changed
+- Every page redesigned: landing page (hero, how it works, screening process, collaboration, features, privacy, FAQ, call to action, footer), authentication pages, parent, caregiver, educator and onboarding dashboards, observers and invitations (status filter, confirmation dialogs), screening overview and questionnaire (progress feedback, keyboard shortcuts, calm focus layout), results (official M-CHAT-R result shown separately from Cognitia guidance, score gauge), timeline, comparison, observations, appointments, report, administration and settings.
+- Observer roles use consistent source badges (colour, icon and label); risk levels and statuses always carry an icon and text.
+- Browser `confirm()` prompts replaced with accessible confirmation dialogs.
+- `composer types:check` runs PHPStan with a 1 GB memory limit (the default 128 MB is no longer enough).
+
+### Fixed
+- Date filters rejected impossible dates such as `2026-13-45` instead of letting Carbon roll them over.
+
 ## 16 November 2026: MySejahtera benchmark enhancements
 
 ### Added

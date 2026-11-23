@@ -8,6 +8,7 @@ use App\Livewire\Assessments\ShowAssessment;
 use App\Livewire\Child\CreateChild;
 use App\Livewire\Child\EditChild;
 use App\Livewire\Child\ManageMembers;
+use App\Livewire\Child\ShowChild;
 use App\Livewire\Dashboard;
 use App\Livewire\History\DevelopmentalHistory;
 use App\Livewire\Invitations\ReviewInvitation;
@@ -38,6 +39,7 @@ Route::view('about-screening', 'about-screening')->name('about-screening');
 Route::middleware(['auth', 'verified', 'member'])->group(function () {
     Route::livewire('dashboard', Dashboard::class)->name('dashboard');
 
+    Route::livewire('child', ShowChild::class)->name('child.show');
     Route::livewire('child/create', CreateChild::class)->name('child.create');
     Route::livewire('child/edit', EditChild::class)->name('child.edit');
     Route::livewire('child/access', ManageMembers::class)->name('child.members');

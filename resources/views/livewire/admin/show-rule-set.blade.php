@@ -4,7 +4,7 @@
         <flux:breadcrumbs.item>{{ $ruleSet->version_label }}</flux:breadcrumbs.item>
     </flux:breadcrumbs>
 
-    <x-page-header :heading="$ruleSet->name"
+    <x-page-header :eyebrow="__('Knowledge base')" :heading="$ruleSet->name"
         :subheading="__('Version :version · instrument :code', ['version' => $ruleSet->version_label, 'code' => $ruleSet->instrument_code])">
         <x-slot:actions>
             <flux:badge :color="$ruleSet->status->color()">{{ $ruleSet->status->label() }}</flux:badge>
@@ -63,7 +63,7 @@
                     <flux:text class="ms-auto text-xs">{{ __('Priority :priority', ['priority' => $rule->priority]) }}</flux:text>
                 </div>
 
-                <div class="rounded-lg bg-zinc-50 p-3 font-mono text-sm dark:bg-zinc-800">
+                <div class="rounded-lg bg-surface-muted p-3 font-mono text-sm">
                     <div><span class="font-semibold text-teal-700 dark:text-teal-300">IF</span></div>
                     @foreach ($rule->conditions as $condition)
                         <div class="flex items-center gap-2 ps-4" wire:key="condition-{{ $condition->id }}">

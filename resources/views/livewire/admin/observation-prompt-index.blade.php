@@ -1,5 +1,5 @@
 <div class="mx-auto w-full max-w-5xl animate-enter">
-    <x-page-header :heading="__('Observation prompts')"
+    <x-page-header :eyebrow="__('Knowledge base')" :heading="__('Observation prompts')"
         :subheading="__('The structured areas shown on the observation form. They organise supplementary observations and are never scored.')">
         <x-slot:actions>
             <flux:button wire:click="create" variant="primary" icon="plus">{{ __('New prompt') }}</flux:button>
@@ -13,11 +13,11 @@
     <div class="space-y-3">
         @forelse ($prompts as $item)
             <div wire:key="prompt-{{ $item->id }}" @class([
-                'flex flex-wrap items-start gap-4 rounded-xl border bg-white p-4 dark:bg-zinc-900',
-                'border-zinc-200 dark:border-zinc-700' => $item->is_active,
-                'border-dashed border-zinc-300 opacity-70 dark:border-zinc-700' => ! $item->is_active,
+                'flex flex-wrap items-start gap-4 rounded-xl border bg-surface p-4 shadow-xs',
+                'border-line' => $item->is_active,
+                'border-dashed border-line-strong opacity-70' => ! $item->is_active,
             ])>
-                <span class="mt-0.5 w-10 text-xs text-zinc-400">#{{ $item->sort_order }}</span>
+                <span class="mt-0.5 w-10 text-xs text-ink-muted">#{{ $item->sort_order }}</span>
                 <div class="min-w-0 flex-1">
                     <div class="flex flex-wrap items-center gap-2">
                         <flux:heading>{{ $item->area }}</flux:heading>

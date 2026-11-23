@@ -31,4 +31,16 @@ enum RiskLevel: string
             self::High => 'red',
         };
     }
+
+    /**
+     * Get the Heroicon shown beside the risk level, so the level is never conveyed by colour alone.
+     */
+    public function icon(): string
+    {
+        return match ($this) {
+            self::Low => 'check-circle',
+            self::Medium => 'exclamation-circle',
+            self::High => 'exclamation-triangle',
+        };
+    }
 }

@@ -1,20 +1,29 @@
-<div class="flex items-start max-md:flex-col">
-    <div class="me-10 w-full pb-4 md:w-[220px]">
-        <flux:navlist aria-label="{{ __('Settings') }}">
-            <flux:navlist.item :href="route('profile.edit')" wire:navigate>{{ __('Profile') }}</flux:navlist.item>
-            <flux:navlist.item :href="route('security.edit')" wire:navigate>{{ __('Security') }}</flux:navlist.item>
-            <flux:navlist.item :href="route('appearance.edit')" wire:navigate>{{ __('Appearance') }}</flux:navlist.item>
-        </flux:navlist>
-    </div>
+<div class="mx-auto flex w-full max-w-5xl items-start gap-8 max-md:flex-col">
+    <nav class="w-full md:sticky md:top-20 md:w-56" aria-label="{{ __('Settings') }}">
+        <div class="c-card p-2">
+            @foreach ([
+                ['profile.edit', 'user-circle', __('Profile')],
+                ['security.edit', 'lock-closed', __('Security')],
+                ['appearance.edit', 'swatch', __('Appearance')],
+            ] as [$route, $icon, $label])
+                <a href="{{ route($route) }}" wire:navigate @if (request()->routeIs($route)) aria-current="page" @endif
+                    @class([
+                        'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition',
+                        'bg-accent-soft text-accent-content' => request()->routeIs($route),
+                        'text-ink-soft hover:bg-surface-sunken hover:text-ink' => ! request()->routeIs($route),
+                    ])>
+                    <flux:icon :name="$icon" variant="mini" class="size-4" />{{ $label }}
+                </a>
+            @endforeach
+        </div>
+    </nav>
 
-    <flux:separator class="md:hidden" />
+    <section class="c-card w-full flex-1 p-6 sm:p-8">
+        <h2 class="font-display text-lg font-semibold text-ink">{{ $heading ?? '' }}</h2>
+        <p class="mt-1 text-sm text-ink-muted">{{ $subheading ?? '' }}</p>
 
-    <div class="flex-1 self-stretch max-md:pt-6">
-        <flux:heading>{{ $heading ?? '' }}</flux:heading>
-        <flux:subheading>{{ $subheading ?? '' }}</flux:subheading>
-
-        <div class="mt-5 w-full max-w-lg">
+        <div class="mt-6 w-full max-w-lg">
             {{ $slot }}
         </div>
-    </div>
+    </section>
 </div>

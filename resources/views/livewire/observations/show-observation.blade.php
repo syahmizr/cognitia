@@ -1,10 +1,5 @@
 <div class="mx-auto w-full max-w-3xl animate-enter">
-    <flux:breadcrumbs class="mb-4 print:hidden">
-        <flux:breadcrumbs.item :href="route('observations.index')" wire:navigate>{{ __('Observations') }}</flux:breadcrumbs.item>
-        <flux:breadcrumbs.item>{{ $report->observed_on->format('j M Y') }}</flux:breadcrumbs.item>
-    </flux:breadcrumbs>
-
-    <x-page-header :heading="__('Observation of :name', ['name' => $report->child->display_name])">
+    <x-page-header :eyebrow="__('Observation')" :heading="__('Observation of :name', ['name' => $report->child->display_name])">
         <x-slot:actions>
             <flux:button icon="printer" onclick="window.print()" class="print:hidden">{{ __('Print') }}</flux:button>
             @if ($canAmend)
@@ -13,43 +8,46 @@
         </x-slot:actions>
     </x-page-header>
 
-    <flux:card class="space-y-6">
-        <dl class="grid gap-4 text-sm sm:grid-cols-2">
-            <div>
-                <dt class="text-zinc-500">{{ __('Observer') }}</dt>
-                <dd class="font-medium">{{ $report->observer_name }} · {{ $report->observer_role->label() }}@if ($report->relationship_label) ({{ $report->relationship_label }})@endif</dd>
+    <article class="c-card overflow-hidden">
+        <header class="flex flex-wrap items-center gap-3 border-b border-line bg-surface-muted px-6 py-4">
+            <flux:avatar size="sm" circle :name="$report->observer_name" />
+            <div class="min-w-0 flex-1">
+                <div class="font-medium text-ink">{{ $report->observer_name }}@if ($report->relationship_label) <span class="font-normal text-ink-muted">({{ $report->relationship_label }})</span>@endif</div>
+                <div class="text-xs text-ink-muted">{{ __('Submitted :date', ['date' => $report->submitted_at->format('j M Y, g:i a')]) }}</div>
             </div>
-            <div>
-                <dt class="text-zinc-500">{{ __('Environment') }}</dt>
-                <dd class="font-medium">{{ $report->environment->label() }}@if ($report->environment_detail) · {{ $report->environment_detail }}@endif</dd>
+            <x-source-badge :role="$report->observer_role" />
+        </header>
+
+        <dl class="grid gap-px bg-line sm:grid-cols-2">
+            <div class="bg-surface px-6 py-4">
+                <dt class="c-eyebrow">{{ __('Environment') }}</dt>
+                <dd class="mt-1 flex items-center gap-2 font-medium text-ink"><flux:icon :name="$report->environment->icon()" variant="mini" class="text-accent-content" />{{ $report->environment->label() }}@if ($report->environment_detail) · {{ $report->environment_detail }}@endif</dd>
             </div>
-            <div>
-                <dt class="text-zinc-500">{{ __('Date observed') }}</dt>
-                <dd class="font-medium">{{ $report->observed_on->format('j M Y') }}</dd>
-            </div>
-            <div>
-                <dt class="text-zinc-500">{{ __('Submitted') }}</dt>
-                <dd class="font-medium">{{ $report->submitted_at->format('j M Y, g:i a') }}</dd>
+            <div class="bg-surface px-6 py-4">
+                <dt class="c-eyebrow">{{ __('Date observed') }}</dt>
+                <dd class="mt-1 flex items-center gap-2 font-medium text-ink"><flux:icon.calendar variant="mini" class="text-accent-content" />{{ $report->observed_on->format('j M Y') }}</dd>
             </div>
         </dl>
 
-        @foreach ($report->responses as $response)
-            <div class="border-t border-zinc-200 pt-5 dark:border-zinc-700">
-                <p class="text-sm font-semibold text-zinc-900 dark:text-white">{{ $response->area_snapshot }}</p>
-                <p class="text-xs text-zinc-500">{{ $response->prompt_snapshot }}</p>
-                <p class="mt-2 whitespace-pre-line text-zinc-800 dark:text-zinc-100">{{ $response->response }}</p>
-            </div>
-        @endforeach
+        <div class="divide-y divide-line border-t border-line">
+            @foreach ($report->responses as $response)
+                <section class="px-6 py-5">
+                    <h2 class="font-display text-base font-semibold text-ink">{{ $response->area_snapshot }}</h2>
+                    <p class="mt-0.5 text-xs text-ink-muted">{{ $response->prompt_snapshot }}</p>
+                    <p class="mt-3 whitespace-pre-line leading-relaxed text-ink-soft">{{ $response->response }}</p>
+                </section>
+            @endforeach
 
-        @if ($report->content)
-            <div class="border-t border-zinc-200 pt-5 dark:border-zinc-700">
-                <p class="text-sm font-semibold text-zinc-900 dark:text-white">{{ __('General notes') }}</p>
-                <p class="mt-2 whitespace-pre-line text-zinc-800 dark:text-zinc-100">{{ $report->content }}</p>
-            </div>
-        @endif
-    </flux:card>
+            @if ($report->content)
+                <section class="px-6 py-5">
+                    <h2 class="font-display text-base font-semibold text-ink">{{ __('General notes') }}</h2>
+                    <p class="mt-3 whitespace-pre-line leading-relaxed text-ink-soft">{{ $report->content }}</p>
+                </section>
+            @endif
+        </div>
+    </article>
 
-    <flux:text class="mt-3 text-xs">{{ __('Supplementary observation. Not part of the M-CHAT-R and not used in screening scores.') }}</flux:text>
+    <p class="mt-3 flex items-center gap-1.5 text-xs text-ink-muted"><flux:icon.information-circle variant="micro" />{{ __('Supplementary observation. Not part of the M-CHAT-R and not used in screening scores.') }}</p>
 
     @if ($report->supersedes)
         <flux:callout icon="arrow-uturn-left" class="mt-6">

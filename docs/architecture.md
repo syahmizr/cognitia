@@ -33,7 +33,8 @@ flowchart TB
 | Module (report Table 4.1) | Main components |
 |---|---|
 | Registration and login | Fortify, `CreateNewUser`, email verification, `EnsureAccountIsActive`, `cognitia:make-admin` |
-| Child profile management | `CreateChild`, `EditChild`, `CreateChildProfile`, `DeleteChildProfile`, `ChildProfilePolicy` |
+| Child profile management | `ShowChild`, `CreateChild`, `EditChild`, `CreateChildProfile`, `DeleteChildProfile`, `ChildProfilePolicy` |
+| Notifications *(added)* | `NextStepNotices` (shared by the dashboard and the header `NotificationCentre`); derived from current records, nothing stored |
 | Observer access *(added)* | `ManageMembers`, `ReviewInvitation`, `InviteObserver`, `AcceptInvitation`, `CancelInvitation`, `RevokeMembership` |
 | Observations *(added)* | `ObservationIndex`, `CreateObservation`, `ShowObservation`, `SubmitObservation`, `ObservationReportPolicy` |
 | Checklist assessment | `ScreeningOverview`, `ScreeningQuestionnaire`, `StartScreening`, `SaveScreeningAnswer`, `DiscardScreening` |

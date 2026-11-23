@@ -26,7 +26,7 @@ class DevelopmentalTimeline
      * Build the timeline, newest first.
      *
      * @param  array<int, string>  $kinds
-     * @return Collection<int, array{kind: string, date: CarbonInterface, title: string, source: string, detail: string, tone: string, icon: string, url: string|null, role: string|null}>
+     * @return Collection<int, array{kind: string, date: CarbonInterface, title: string, source: string, detail: string, tone: string, icon: string, url: string|null, role: string|null, environment: string|null}>
      */
     public function for(ChildProfile $child, array $kinds = self::KINDS, ?string $observerRole = null): Collection
     {
@@ -43,6 +43,7 @@ class DevelopmentalTimeline
                 'icon' => 'user-plus',
                 'url' => null,
                 'role' => 'parent',
+                'environment' => null,
             ]);
         }
 
@@ -59,6 +60,7 @@ class DevelopmentalTimeline
                 'icon' => 'clipboard-document-check',
                 'url' => route('assessments.show', $assessment),
                 'role' => 'parent',
+                'environment' => null,
             ]));
         }
 
@@ -74,6 +76,7 @@ class DevelopmentalTimeline
                     'icon' => 'clipboard-document-list',
                     'url' => route('assessments.show', $assessment),
                     'role' => 'parent',
+                    'environment' => null,
                 ]));
         }
 
@@ -94,6 +97,7 @@ class DevelopmentalTimeline
                 'icon' => 'document-text',
                 'url' => route('observations.show', $report),
                 'role' => $report->observer_role->value,
+                'environment' => $report->environment->value,
             ]));
         }
 
@@ -108,6 +112,7 @@ class DevelopmentalTimeline
                 'icon' => $appointment->type->icon(),
                 'url' => route('appointments.index'),
                 'role' => 'parent',
+                'environment' => null,
             ]));
         }
 

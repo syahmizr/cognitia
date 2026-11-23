@@ -4,7 +4,7 @@
         <flux:breadcrumbs.item>{{ $version->version_label }}</flux:breadcrumbs.item>
     </flux:breadcrumbs>
 
-    <x-page-header :heading="$version->name"
+    <x-page-header :eyebrow="__('Knowledge base')" :heading="$version->name"
         :subheading="__('Version :version · :language · ages :min–:max months', ['version' => $version->version_label, 'language' => strtoupper($version->language), 'min' => $version->min_age_months, 'max' => $version->max_age_months])">
         <x-slot:actions>
             <flux:badge :color="$version->status->color()">{{ $version->status->label() }}</flux:badge>
@@ -77,9 +77,9 @@
                 <flux:table.row :key="'item-'.$item->id">
                     <flux:table.cell>{{ $item->item_number }}</flux:table.cell>
                     <flux:table.cell class="max-w-xl whitespace-normal">
-                        <div class="text-zinc-900 dark:text-white">{{ $item->question_text }}</div>
+                        <div class="text-ink">{{ $item->question_text }}</div>
                         @if ($item->example_text)
-                            <div class="mt-1 text-xs text-zinc-500">{{ $item->example_text }}</div>
+                            <div class="mt-1 text-xs text-ink-muted">{{ $item->example_text }}</div>
                         @endif
                     </flux:table.cell>
                     <flux:table.cell><flux:badge size="sm" :color="$item->risk_answer === \App\Enums\AnswerValue::Yes ? 'amber' : 'zinc'">{{ $item->risk_answer->label() }}</flux:badge></flux:table.cell>

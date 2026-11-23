@@ -12,8 +12,15 @@ export default defineConfig({
             ],
             refresh: true,
             fonts: [
-                bunny('Instrument Sans', {
+                bunny('Inter', {
                     weights: [400, 500, 600],
+                    preload: [{ weight: 400 }, { weight: 500 }],
+                    optimizedFallbacks: false,
+                }),
+                bunny('DM Sans', {
+                    weights: [500, 600, 700],
+                    preload: [{ weight: 600 }],
+                    optimizedFallbacks: false,
                 }),
             ],
         }),

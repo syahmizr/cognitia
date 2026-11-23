@@ -5,9 +5,15 @@
             :description="__('Enter your details below to get started')"
         />
 
-        <div class="rounded-lg border border-teal-200 bg-teal-50 p-3 text-sm text-teal-900 dark:border-teal-800 dark:bg-teal-950 dark:text-teal-100">
-            <p><strong>{{ __('Parents:') }}</strong> {{ __('after registering you can create your child\'s profile.') }}</p>
-            <p class="mt-1"><strong>{{ __('Caregivers and educators:') }}</strong> {{ __('register with the email address your invitation was sent to.') }}</p>
+        <div class="grid gap-2 text-sm">
+            <div class="flex gap-3 rounded-xl border border-line bg-surface p-3">
+                <x-notice-icon tone="teal" icon="home" size="sm" />
+                <p class="text-ink-soft"><strong class="text-ink">{{ __('Parents:') }}</strong> {{ __('after registering you can create your child\'s profile.') }}</p>
+            </div>
+            <div class="flex gap-3 rounded-xl border border-line bg-surface p-3">
+                <x-notice-icon tone="lavender" icon="envelope" size="sm" />
+                <p class="text-ink-soft"><strong class="text-ink">{{ __('Caregivers and educators:') }}</strong> {{ __('register with the email address your invitation was sent to.') }}</p>
+            </div>
         </div>
 
         <form method="POST" action="{{ route('register.store') }}" class="flex flex-col gap-6">
@@ -61,7 +67,7 @@
             </flux:button>
         </form>
 
-        <div class="text-center text-sm text-zinc-600 dark:text-zinc-400">
+        <div class="text-center text-sm text-ink-muted">
             {{ __('Already have an account?') }}
 
             <flux:link :href="route('login')" wire:navigate>

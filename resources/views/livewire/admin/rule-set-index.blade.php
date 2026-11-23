@@ -1,5 +1,5 @@
 <div class="mx-auto w-full max-w-5xl">
-    <x-page-header :heading="__('Rule sets')"
+    <x-page-header :eyebrow="__('Knowledge base')" :heading="__('Rule sets')"
         :subheading="__('The knowledge base of IF–THEN rules used by the inference engine. Published rule sets are frozen; changes are made in a new draft.')" />
 
     <flux:table>
@@ -15,7 +15,7 @@
                 <flux:table.row :key="'rule-set-'.$ruleSet->id">
                     <flux:table.cell variant="strong">
                         {{ $ruleSet->name }}
-                        <div class="text-xs font-normal text-zinc-500">{{ $ruleSet->version_label }} · {{ $ruleSet->instrument_code }}</div>
+                        <div class="text-xs font-normal text-ink-muted">{{ $ruleSet->version_label }} · {{ $ruleSet->instrument_code }}</div>
                     </flux:table.cell>
                     <flux:table.cell>{{ $ruleSet->rules_count }}</flux:table.cell>
                     <flux:table.cell><flux:badge size="sm" :color="$ruleSet->status->color()">{{ $ruleSet->status->label() }}</flux:badge></flux:table.cell>

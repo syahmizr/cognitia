@@ -1,5 +1,5 @@
 <div class="mx-auto w-full max-w-6xl animate-enter">
-    <x-page-header :heading="__('Audit log')"
+    <x-page-header :eyebrow="__('Administration')" :heading="__('Audit log')"
         :subheading="__('Security-relevant activity across Cognitia. Entries record who did what and when, never observation or screening content.')" />
 
     <div class="mb-4 flex flex-wrap items-center gap-2">
@@ -14,7 +14,7 @@
         </flux:select>
     </div>
 
-    <div class="overflow-x-auto rounded-xl border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-900" wire:loading.class="opacity-60">
+    <div class="overflow-x-auto c-card" wire:loading.class="opacity-60">
         <flux:table :paginate="$logs">
             <flux:table.columns>
                 <flux:table.column class="ps-4">{{ __('When') }}</flux:table.column>
@@ -33,10 +33,10 @@
                         </flux:table.cell>
                         <flux:table.cell><code class="text-xs">{{ $log->action }}</code></flux:table.cell>
                         <flux:table.cell>{{ $log->actor?->name ?? __('System / deleted account') }}</flux:table.cell>
-                        <flux:table.cell class="text-xs text-zinc-500">
+                        <flux:table.cell class="text-xs text-ink-muted">
                             {{ $log->subject_type ? class_basename($log->subject_type).' #'.$log->subject_id : '—' }}
                         </flux:table.cell>
-                        <flux:table.cell class="max-w-xs whitespace-normal text-xs text-zinc-500">
+                        <flux:table.cell class="max-w-xs whitespace-normal text-xs text-ink-muted">
                             @foreach ($log->metadata ?? [] as $key => $value)
                                 <span class="me-2">{{ $key }}: {{ is_array($value) ? implode(', ', $value) : $value }}</span>
                             @endforeach
@@ -44,7 +44,7 @@
                     </flux:table.row>
                 @empty
                     <flux:table.row>
-                        <flux:table.cell colspan="5" class="py-10 text-center text-zinc-500">{{ __('No activity matches your filters.') }}</flux:table.cell>
+                        <flux:table.cell colspan="5" class="py-10 text-center text-ink-muted">{{ __('No activity matches your filters.') }}</flux:table.cell>
                     </flux:table.row>
                 @endforelse
             </flux:table.rows>

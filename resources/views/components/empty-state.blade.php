@@ -1,14 +1,17 @@
 @props(['icon' => 'inbox', 'heading', 'description' => null])
 
-<div {{ $attributes->class('flex flex-col items-center justify-center rounded-xl border border-dashed border-zinc-300 bg-white px-6 py-12 text-center dark:border-zinc-700 dark:bg-zinc-900') }}>
-    <div class="flex size-12 items-center justify-center rounded-full bg-teal-50 text-teal-700 dark:bg-teal-950 dark:text-teal-300">
-        <flux:icon :name="$icon" />
+<div {{ $attributes->class('relative flex flex-col items-center justify-center overflow-hidden rounded-xl border border-dashed border-line-strong bg-surface px-6 py-12 text-center') }}>
+    <div class="relative">
+        <div class="absolute -inset-3 rounded-full bg-accent-soft/60 blur-md" aria-hidden="true"></div>
+        <div class="relative flex size-14 items-center justify-center rounded-2xl border border-line bg-surface text-accent-content shadow-sm">
+            <flux:icon :name="$icon" />
+        </div>
     </div>
-    <flux:heading class="mt-4">{{ $heading }}</flux:heading>
+    <h3 class="mt-5 font-display text-base font-semibold text-ink">{{ $heading }}</h3>
     @if ($description)
-        <flux:text class="mt-1 max-w-sm">{{ $description }}</flux:text>
+        <p class="mt-1.5 max-w-sm text-sm leading-relaxed text-ink-muted">{{ $description }}</p>
     @endif
     @if ($slot->isNotEmpty())
-        <div class="mt-5">{{ $slot }}</div>
+        <div class="mt-6 flex flex-wrap justify-center gap-2">{{ $slot }}</div>
     @endif
 </div>

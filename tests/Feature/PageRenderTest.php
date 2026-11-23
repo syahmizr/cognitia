@@ -19,6 +19,7 @@ test('every parent page renders with real data', function () {
 
     foreach ([
         route('dashboard'),
+        route('child.show'),
         route('child.edit'),
         route('child.members'),
         route('observations.index'),
