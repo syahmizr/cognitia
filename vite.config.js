@@ -12,9 +12,14 @@ export default defineConfig({
             ],
             refresh: true,
             fonts: [
-                bunny('Epilogue', {
-                    weights: [400, 600, 700],
-                    preload: [{ weight: 400 }, { weight: 700 }],
+                bunny('Fredoka', {
+                    weights: [500, 600],
+                    preload: [{ weight: 600 }],
+                    optimizedFallbacks: false,
+                }),
+                bunny('Lexend', {
+                    weights: [400, 500, 600],
+                    preload: [{ weight: 400 }, { weight: 500 }],
                     optimizedFallbacks: false,
                 }),
             ],

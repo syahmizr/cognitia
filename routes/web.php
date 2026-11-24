@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\Route;
 Route::view('/', 'welcome')->name('home');
 
 Route::view('about-screening', 'about-screening')->name('about-screening');
+Route::view('help', 'help')->name('help');
 
 /*
 |--------------------------------------------------------------------------
@@ -64,6 +65,11 @@ Route::middleware(['auth', 'verified', 'member'])->group(function () {
     Route::livewire('invitations/{token}', ReviewInvitation::class)
         ->middleware('throttle:20,1')
         ->name('invitations.show');
+
+    // Component gallery for the design system: sample data only, and only on a local machine.
+    if (app()->isLocal()) {
+        Route::view('design-system', 'dev.design-system')->name('dev.design-system');
+    }
 });
 
 require __DIR__.'/settings.php';

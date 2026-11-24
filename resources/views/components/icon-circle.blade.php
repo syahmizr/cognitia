@@ -1,17 +1,20 @@
 {{--
-    An icon in a soft tinted circle. The tint helps people recognise the kind of thing at a glance
-    (teal: screening or done, sand: observations, sky: appointments and help, rose: needs action);
-    it is always shown next to a word, never on its own.
+    An icon in a soft tinted circle. Tints follow the section or status they belong to
+    (screening: sky, observations: coral, my child: marigold, done: green, attention: amber,
+    alert: red) and always sit next to a word, never on their own.
 --}}
 @props(['icon', 'tone' => 'paper', 'size' => 'md', 'variant' => null])
 
 @php
     $toneClasses = match ($tone) {
-        'teal', 'green', 'success', 'screening' => 'bg-signal-soft text-signal-soft-ink',
-        'sand', 'amber', 'warning', 'observation' => 'bg-sand-soft text-sand-ink',
-        'sky', 'blue', 'info', 'appointment', 'lavender' => 'bg-sky-soft text-sky-ink',
-        'rose', 'red', 'danger' => 'bg-error-soft text-error-ink',
-        'ink' => 'bg-ink text-canvas',
+        'screening', 'sky', 'blue', 'info', 'appointment', 'lavender' => 'bg-screen-soft text-screen-ink',
+        'observation', 'obs', 'sand', 'coral', 'peach' => 'bg-obs-soft text-obs-ink',
+        'child', 'marigold' => 'bg-child-soft text-child-ink',
+        'teal', 'green', 'success', 'done' => 'bg-signal-soft text-signal-soft-ink',
+        'amber', 'warning', 'watch' => 'bg-watch-soft text-watch-ink',
+        'rose', 'red', 'danger', 'alert' => 'bg-error-soft text-error-ink',
+        'home', 'plum' => 'bg-home-soft text-home-ink',
+        'ink' => 'bg-primary text-on-primary',
         default => 'bg-surface-sunken text-ink-soft',
     };
 

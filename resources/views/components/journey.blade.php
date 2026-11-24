@@ -19,25 +19,25 @@
     </div>
 
     <div class="mt-4 h-2 rounded-full bg-surface-sunken" role="progressbar" aria-valuemin="0" aria-valuemax="{{ $total }}" aria-valuenow="{{ $done }}" aria-label="{{ __('Steps done') }}">
-        <div class="h-2 rounded-full bg-signal" style="width: {{ $total > 0 ? round($done / $total * 100) : 0 }}%"></div>
+        <div class="c-bar-grow h-2 rounded-full bg-signal" style="width: {{ $total > 0 ? round($done / $total * 100) : 0 }}%"></div>
     </div>
 
     <ol class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         @foreach ($steps as $step)
             @php
                 $tag = $step['url'] ? 'a' : 'div';
-                [$circle, $stateLabel, $stateTag] = match ($step['state']) {
-                    'done' => ['bg-signal text-canvas', __('Done'), 'c-tag-in'],
-                    'current' => ['bg-ink text-canvas', __('You are here'), 'c-tag-on'],
-                    'attention' => ['bg-sand-soft text-sand-ink ring-2 ring-sand', __('Needs attention'), 'c-tag-out'],
-                    default => ['bg-surface-sunken text-ink-muted', __('Coming up'), 'c-tag-out'],
+                [$circle, $stateLabel] = match ($step['state']) {
+                    'done' => ['bg-signal text-white', __('Done')],
+                    'current' => ['bg-primary text-on-primary ring-4 ring-screen-soft', __('You are here')],
+                    'attention' => ['bg-watch-soft text-watch-ink ring-2 ring-watch', __('Needs attention')],
+                    default => ['bg-surface-sunken text-ink-muted', __('Coming up')],
                 };
             @endphp
             <li @if ($step['state'] === 'current') aria-current="step" @endif>
                 <{{ $tag }} @if ($step['url']) href="{{ $step['url'] }}" wire:navigate @endif
                     @class([
                         'group flex h-full gap-3 rounded-xl border p-4 transition-colors',
-                        'border-ink bg-surface' => $step['state'] === 'current',
+                        'border-primary bg-surface' => $step['state'] === 'current',
                         'border-line bg-surface' => $step['state'] !== 'current',
                         'hover:border-line-strong hover:bg-surface-muted' => $step['url'],
                     ])>
@@ -47,7 +47,7 @@
                     <span class="min-w-0 flex-1">
                         <span class="flex flex-wrap items-center gap-x-2 gap-y-1">
                             <span class="text-sm text-ink-muted tabular-nums">{{ __('Step :number', ['number' => $loop->iteration]) }}</span>
-                            <span class="c-tag {{ $stateTag }}">{{ $stateLabel }}</span>
+                            <x-meta>{{ $stateLabel }}</x-meta>
                         </span>
                         <span class="mt-1 block font-semibold text-ink">{{ $step['label'] }}</span>
                         <span class="mt-0.5 block text-sm leading-snug text-ink-soft">{{ $step['detail'] }}</span>

@@ -1,45 +1,81 @@
 /*
- * Cognitia design tokens (Hallmark theme: Ink).
+ * Cognitia design tokens.
  *
- * White paper, a black with no hue, Epilogue for everything, hairline rules and one teal that
- * means "in" or "done". Views use the Tailwind utilities generated here (bg-canvas, text-ink,
- * border-line, bg-signal-soft …), and Flux reads the same tokens, so one change restyles the app.
+ * Night Plum structure on Milk, with one colour per section: Sky for screening, Blush Coral for
+ * observations, Marigold for "My child". Status colours are separate and only used for meaning:
+ * Garden Green (done, low), Amber (medium, needs attention) and a muted Alert red (high, errors).
+ * Views use the generated utilities (bg-canvas, text-ink, bg-screen-soft …) and Flux reads the
+ * same tokens, so one change restyles the whole application. Dark values are re-derived below.
  */
 @theme {
-    --font-sans: 'Epilogue', ui-sans-serif, system-ui, sans-serif;
-    --font-display: 'Epilogue', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Lexend', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Fredoka', 'Lexend', ui-rounded, system-ui, sans-serif;
 
-    /* Base roles. Dark values are re-derived below, never inverted. */
-    --color-paper: oklch(99.5% 0.003 100);
-    --color-paper-2: oklch(97% 0.004 100);
-    --color-paper-3: oklch(94% 0.006 100);
-    --color-ink: oklch(16% 0 0);
-    --color-ink-2: oklch(28% 0 0);
-    --color-muted: oklch(44% 0 0);
-    --color-rule: oklch(89% 0.004 100);
-    --color-rule-2: oklch(93.5% 0.003 100);
-    --color-rule-strong: oklch(80% 0.004 100);
-    --color-edge: oklch(60% 0 0);
-    --color-signal: oklch(50% 0.095 188);
-    --color-signal-soft: oklch(93% 0.05 190);
-    --color-signal-soft-ink: oklch(27% 0.045 190);
-    --color-signal-line: oklch(84% 0.06 190);
-    --color-focus: oklch(50% 0.095 188);
-    --color-error: oklch(52% 0.19 27);
-    --color-error-soft: oklch(96% 0.025 27);
-    --color-error-line: oklch(86% 0.07 27);
-    --color-error-ink: oklch(42% 0.15 27);
+    /* The approved brand palette. */
+    --color-plum: #2E2A4F;
+    --color-milk: #FAFAFD;
+    --color-garden: #3E9E73;
+    --color-marigold: #F6B93B;
+    --color-sky: #5AA9E6;
+    --color-coral: #EF7B8E;
 
-    /* Friendly category tints, always paired with an icon and a word: teal for screening, sand for observations, sky for appointments. */
-    --color-sand: oklch(72% 0.11 75);
-    --color-sand-soft: oklch(95.5% 0.035 85);
-    --color-sand-ink: oklch(40% 0.08 65);
-    --color-sky-soft: oklch(95.5% 0.025 240);
-    --color-sky-ink: oklch(40% 0.09 250);
+    /* Base roles (light). */
+    --color-paper: #FAFAFD;
+    --color-card: #FFFFFF;
+    --color-paper-2: #F3F2F9;
+    --color-paper-3: #E9E7F3;
+    --color-ink: #2E2A4F;
+    --color-ink-2: #4A4668;
+    --color-muted: #625E80;
+    --color-rule: #E4E2EF;
+    --color-rule-2: #EEEDF5;
+    --color-rule-strong: #CFCCE0;
+    --color-edge: #8A86A6;
+    --color-focus: #2F72A8;
+    --color-primary: #2E2A4F;
+    --color-on-primary: #FFFFFF;
 
-    /* The project's role names, mapped onto Ink. */
+    /* Sections: a soft fill and an ink that reads on it at 4.5:1 or more. */
+    --color-screen: #5AA9E6;
+    --color-screen-soft: #E6F1FB;
+    --color-screen-ink: #1F5F8F;
+    --color-obs: #EF7B8E;
+    --color-obs-soft: #FDE8EC;
+    --color-obs-ink: #9E3550;
+    --color-child: #F6B93B;
+    --color-child-soft: #FFF3D6;
+    --color-child-ink: #7A5200;
+    --color-home: #2E2A4F;
+    --color-home-soft: #ECEAF6;
+    --color-home-ink: #2E2A4F;
+
+    /* Status: never a section colour. Dots carry the colour; the word uses the darker text shade. */
+    --color-signal: #3E9E73;
+    --color-signal-soft: #E2F3EA;
+    --color-signal-soft-ink: #1F6B49;
+    --color-signal-line: #B4E0CA;
+    --color-watch: #E08A1E;
+    --color-watch-soft: #FFE9CC;
+    --color-watch-ink: #8A4300;
+    --color-error: #CF3B3B;
+    --color-error-soft: #FCE3E1;
+    --color-error-line: #F3B9B4;
+    --color-error-ink: #9B2222;
+    --color-st-low: #1F7A52;
+    --color-st-med: #9A5300;
+    --color-st-high: #A63A3A;
+    --color-dot-low: #3E9E73;
+    --color-dot-med: #E08A1E;
+    --color-dot-high: #C75454;
+
+    /* Earlier names kept so existing views keep working. */
+    --color-sand: var(--color-obs);
+    --color-sand-soft: var(--color-obs-soft);
+    --color-sand-ink: var(--color-obs-ink);
+    --color-sky-soft: var(--color-screen-soft);
+    --color-sky-ink: var(--color-screen-ink);
     --color-canvas: var(--color-paper);
-    --color-surface: var(--color-paper);
+    --color-surface: var(--color-card);
     --color-surface-muted: var(--color-paper-2);
     --color-surface-sunken: var(--color-paper-3);
     --color-line: var(--color-rule);
@@ -47,154 +83,282 @@
     --color-ink-soft: var(--color-ink-2);
     --color-ink-muted: var(--color-muted);
 
-    /* The primary control is ink-filled; teal is a state, never a fill. */
-    --color-accent: var(--color-ink);
-    --color-accent-content: var(--color-ink);
-    --color-accent-foreground: var(--color-paper);
-    --color-accent-ink: var(--color-paper);
-    --color-accent-soft: var(--color-signal-soft);
+    /* Flux primary actions: Night Plum, light lavender in dark mode. */
+    --color-accent: var(--color-primary);
+    --color-accent-content: var(--color-primary);
+    --color-accent-foreground: var(--color-on-primary);
+    --color-accent-ink: var(--color-on-primary);
+    --color-accent-soft: var(--color-home-soft);
 
-    /* Status roles. Teal means in or done; everything else is an outline in ink; red is kept for errors and a high result. */
     --color-success: var(--color-signal);
     --color-success-soft: var(--color-signal-soft);
     --color-success-line: var(--color-signal-line);
     --color-success-ink: var(--color-signal-soft-ink);
-    --color-warning: var(--color-ink-2);
-    --color-warning-soft: var(--color-paper-2);
-    --color-warning-line: var(--color-rule-strong);
-    --color-warning-ink: var(--color-ink);
+    --color-warning: var(--color-watch);
+    --color-warning-soft: var(--color-watch-soft);
+    --color-warning-line: var(--color-amber-200);
+    --color-warning-ink: var(--color-watch-ink);
     --color-danger: var(--color-error);
     --color-danger-soft: var(--color-error-soft);
     --color-danger-line: var(--color-error-line);
     --color-danger-ink: var(--color-error-ink);
-    --color-info: var(--color-ink-2);
-    --color-info-soft: var(--color-paper-2);
-    --color-info-line: var(--color-rule);
-    --color-info-ink: var(--color-ink);
+    --color-info: var(--color-screen);
+    --color-info-soft: var(--color-screen-soft);
+    --color-info-line: var(--color-sky-200);
+    --color-info-ink: var(--color-screen-ink);
     --color-pending: var(--color-ink-2);
-    --color-pending-soft: var(--color-paper-2);
+    --color-pending-soft: var(--color-home-soft);
     --color-pending-line: var(--color-rule);
     --color-pending-ink: var(--color-ink);
 
-    /* Absolutes are tinted, so Flux's own white and black surfaces stay on the paper (same in both modes). */
-    --color-white: oklch(99.5% 0.003 100);
-    --color-black: oklch(16% 0 0);
+    --color-white: #FFFFFF;
+    --color-black: #1A1830;
 
-    /* Neutrals with no hue (Flux reads zinc for borders, muted text and dark surfaces). */
-    --color-zinc-50: oklch(97% 0.004 100);
-    --color-zinc-100: oklch(94% 0.005 100);
-    --color-zinc-200: oklch(89% 0.004 100);
-    --color-zinc-300: oklch(80% 0.003 100);
-    --color-zinc-400: oklch(64% 0.002 100);
-    --color-zinc-500: oklch(50% 0 0);
-    --color-zinc-600: oklch(44% 0 0);
-    --color-zinc-700: oklch(34% 0 0);
-    --color-zinc-800: oklch(25% 0.002 100);
-    --color-zinc-900: oklch(20% 0.003 100);
-    --color-zinc-950: oklch(16% 0.003 100);
+    /* Ramps. Zinc is a plum-tinted neutral (Flux reads it for borders, muted text and dark surfaces). */
+    --color-zinc-50: #F7F6FB;
+    --color-zinc-100: #EFEEF6;
+    --color-zinc-200: #E4E2EF;
+    --color-zinc-300: #CFCCE0;
+    --color-zinc-400: #A9A5C2;
+    --color-zinc-500: #807C9C;
+    --color-zinc-600: #625E80;
+    --color-zinc-700: #4A4668;
+    --color-zinc-800: #34304F;
+    --color-zinc-900: #262340;
+    --color-zinc-950: #1A1830;
+    --color-garden-50: #EEF8F3;
+    --color-garden-100: #D9F0E4;
+    --color-garden-200: #B4E0CA;
+    --color-garden-300: #86CBA9;
+    --color-garden-400: #5BB48A;
+    --color-garden-500: #3E9E73;
+    --color-garden-600: #2F855E;
+    --color-garden-700: #256B4C;
+    --color-garden-800: #1F563E;
+    --color-garden-900: #1A4734;
+    --color-garden-950: #0D281C;
+    --color-amber-50: #FFF7EB;
+    --color-amber-100: #FFE9CC;
+    --color-amber-200: #FFD49A;
+    --color-amber-300: #FBB866;
+    --color-amber-400: #F2A541;
+    --color-amber-500: #E08A1E;
+    --color-amber-600: #C27014;
+    --color-amber-700: #9A5300;
+    --color-amber-800: #7A4100;
+    --color-amber-900: #5F3300;
+    --color-amber-950: #361C00;
+    --color-marigold-50: #FFFAEB;
+    --color-marigold-100: #FFF3D6;
+    --color-marigold-200: #FDE3A6;
+    --color-marigold-300: #FAD075;
+    --color-marigold-400: #F8C24F;
+    --color-marigold-500: #F6B93B;
+    --color-marigold-600: #D99A1E;
+    --color-marigold-700: #A97414;
+    --color-marigold-800: #7A5200;
+    --color-marigold-900: #5C3E05;
+    --color-marigold-950: #352302;
+    --color-alert-50: #FEF2F1;
+    --color-alert-100: #FCE3E1;
+    --color-alert-200: #F8C6C2;
+    --color-alert-300: #F09D96;
+    --color-alert-400: #E46F67;
+    --color-alert-500: #CF3B3B;
+    --color-alert-600: #B32F2F;
+    --color-alert-700: #9B2222;
+    --color-alert-800: #7D1D1D;
+    --color-alert-900: #661B1B;
+    --color-alert-950: #380A0A;
+    --color-coral-50: #FEF4F6;
+    --color-coral-100: #FDE8EC;
+    --color-coral-200: #FBCFD7;
+    --color-coral-300: #F7AAB7;
+    --color-coral-400: #F3909F;
+    --color-coral-500: #EF7B8E;
+    --color-coral-600: #D9586D;
+    --color-coral-700: #B54157;
+    --color-coral-800: #9E3550;
+    --color-coral-900: #7E2C41;
+    --color-coral-950: #4A1623;
+    --color-sky-50: #F0F7FD;
+    --color-sky-100: #E6F1FB;
+    --color-sky-200: #C7E0F6;
+    --color-sky-300: #9CC9EF;
+    --color-sky-400: #78B6EA;
+    --color-sky-500: #5AA9E6;
+    --color-sky-600: #3A8CCB;
+    --color-sky-700: #2F72A8;
+    --color-sky-800: #285E89;
+    --color-sky-900: #224E71;
+    --color-sky-950: #16324A;
 
-    /* The one teal. */
-    --color-teal-50: oklch(97% 0.02 190);
-    --color-teal-100: oklch(93% 0.05 190);
-    --color-teal-200: oklch(87% 0.065 190);
-    --color-teal-300: oklch(79% 0.08 189);
-    --color-teal-400: oklch(69% 0.09 188);
-    --color-teal-500: oklch(59% 0.095 188);
-    --color-teal-600: oklch(50% 0.095 188);
-    --color-teal-700: oklch(43% 0.085 188);
-    --color-teal-800: oklch(36% 0.07 189);
-    --color-teal-900: oklch(29% 0.055 190);
-    --color-teal-950: oklch(22% 0.04 190);
-
-    /* Flux and older views name other palettes: green means in (teal), the rest print in ink. */
-    --color-green-50: var(--color-teal-50);
-    --color-green-100: var(--color-teal-100);
-    --color-green-200: var(--color-teal-200);
-    --color-green-300: var(--color-teal-300);
-    --color-green-400: var(--color-teal-400);
-    --color-green-500: var(--color-teal-500);
-    --color-green-600: var(--color-teal-600);
-    --color-green-700: var(--color-teal-700);
-    --color-green-800: var(--color-teal-800);
-    --color-green-900: var(--color-teal-900);
-    --color-green-950: var(--color-teal-950);
-    --color-emerald-50: var(--color-teal-50);
-    --color-emerald-100: var(--color-teal-100);
-    --color-emerald-200: var(--color-teal-200);
-    --color-emerald-300: var(--color-teal-300);
-    --color-emerald-400: var(--color-teal-400);
-    --color-emerald-500: var(--color-teal-500);
-    --color-emerald-600: var(--color-teal-600);
-    --color-emerald-700: var(--color-teal-700);
-    --color-emerald-800: var(--color-teal-800);
-    --color-emerald-900: var(--color-teal-900);
-    --color-emerald-950: var(--color-teal-950);
-    --color-amber-50: var(--color-zinc-50);
-    --color-amber-100: var(--color-zinc-100);
-    --color-amber-200: var(--color-zinc-200);
-    --color-amber-300: var(--color-zinc-300);
-    --color-amber-400: var(--color-zinc-400);
-    --color-amber-500: var(--color-zinc-500);
-    --color-amber-600: var(--color-zinc-600);
-    --color-amber-700: var(--color-zinc-700);
-    --color-amber-800: var(--color-zinc-800);
-    --color-amber-900: var(--color-zinc-900);
-    --color-amber-950: var(--color-zinc-950);
-    --color-yellow-50: var(--color-zinc-50);
-    --color-yellow-100: var(--color-zinc-100);
-    --color-yellow-200: var(--color-zinc-200);
-    --color-yellow-300: var(--color-zinc-300);
-    --color-yellow-400: var(--color-zinc-400);
-    --color-yellow-500: var(--color-zinc-500);
-    --color-yellow-600: var(--color-zinc-600);
-    --color-yellow-700: var(--color-zinc-700);
-    --color-yellow-800: var(--color-zinc-800);
-    --color-yellow-900: var(--color-zinc-900);
-    --color-yellow-950: var(--color-zinc-950);
-    --color-orange-50: var(--color-zinc-50);
-    --color-orange-100: var(--color-zinc-100);
-    --color-orange-200: var(--color-zinc-200);
-    --color-orange-300: var(--color-zinc-300);
-    --color-orange-400: var(--color-zinc-400);
-    --color-orange-500: var(--color-zinc-500);
-    --color-orange-600: var(--color-zinc-600);
-    --color-orange-700: var(--color-zinc-700);
-    --color-orange-800: var(--color-zinc-800);
-    --color-orange-900: var(--color-zinc-900);
-    --color-orange-950: var(--color-zinc-950);
-    --color-lime-50: var(--color-teal-50);
-    --color-lime-100: var(--color-teal-100);
-    --color-lime-200: var(--color-teal-200);
-    --color-lime-300: var(--color-teal-300);
-    --color-lime-400: var(--color-teal-400);
-    --color-lime-500: var(--color-teal-500);
-    --color-lime-600: var(--color-teal-600);
-    --color-lime-700: var(--color-teal-700);
-    --color-lime-800: var(--color-teal-800);
-    --color-lime-900: var(--color-teal-900);
-    --color-lime-950: var(--color-teal-950);
-    --color-blue-50: var(--color-zinc-50);
-    --color-blue-100: var(--color-zinc-100);
-    --color-blue-200: var(--color-zinc-200);
-    --color-blue-300: var(--color-zinc-300);
-    --color-blue-400: var(--color-zinc-400);
-    --color-blue-500: var(--color-zinc-500);
-    --color-blue-600: var(--color-zinc-600);
-    --color-blue-700: var(--color-zinc-700);
-    --color-blue-800: var(--color-zinc-800);
-    --color-blue-900: var(--color-zinc-900);
-    --color-blue-950: var(--color-zinc-950);
-    --color-sage-50: var(--color-zinc-50);
-    --color-sage-100: var(--color-zinc-100);
-    --color-sage-200: var(--color-zinc-200);
-    --color-sage-300: var(--color-zinc-300);
-    --color-sage-400: var(--color-zinc-400);
-    --color-sage-500: var(--color-zinc-500);
-    --color-sage-600: var(--color-zinc-600);
-    --color-sage-700: var(--color-zinc-700);
-    --color-sage-800: var(--color-zinc-800);
-    --color-sage-900: var(--color-zinc-900);
-    --color-sage-950: var(--color-zinc-950);
+    /* Palettes older views and Flux name, mapped onto the brand ramps. */
+    --color-teal-50: var(--color-garden-50);
+    --color-teal-100: var(--color-garden-100);
+    --color-teal-200: var(--color-garden-200);
+    --color-teal-300: var(--color-garden-300);
+    --color-teal-400: var(--color-garden-400);
+    --color-teal-500: var(--color-garden-500);
+    --color-teal-600: var(--color-garden-600);
+    --color-teal-700: var(--color-garden-700);
+    --color-teal-800: var(--color-garden-800);
+    --color-teal-900: var(--color-garden-900);
+    --color-teal-950: var(--color-garden-950);
+    --color-green-50: var(--color-garden-50);
+    --color-green-100: var(--color-garden-100);
+    --color-green-200: var(--color-garden-200);
+    --color-green-300: var(--color-garden-300);
+    --color-green-400: var(--color-garden-400);
+    --color-green-500: var(--color-garden-500);
+    --color-green-600: var(--color-garden-600);
+    --color-green-700: var(--color-garden-700);
+    --color-green-800: var(--color-garden-800);
+    --color-green-900: var(--color-garden-900);
+    --color-green-950: var(--color-garden-950);
+    --color-emerald-50: var(--color-garden-50);
+    --color-emerald-100: var(--color-garden-100);
+    --color-emerald-200: var(--color-garden-200);
+    --color-emerald-300: var(--color-garden-300);
+    --color-emerald-400: var(--color-garden-400);
+    --color-emerald-500: var(--color-garden-500);
+    --color-emerald-600: var(--color-garden-600);
+    --color-emerald-700: var(--color-garden-700);
+    --color-emerald-800: var(--color-garden-800);
+    --color-emerald-900: var(--color-garden-900);
+    --color-emerald-950: var(--color-garden-950);
+    --color-lime-50: var(--color-garden-50);
+    --color-lime-100: var(--color-garden-100);
+    --color-lime-200: var(--color-garden-200);
+    --color-lime-300: var(--color-garden-300);
+    --color-lime-400: var(--color-garden-400);
+    --color-lime-500: var(--color-garden-500);
+    --color-lime-600: var(--color-garden-600);
+    --color-lime-700: var(--color-garden-700);
+    --color-lime-800: var(--color-garden-800);
+    --color-lime-900: var(--color-garden-900);
+    --color-lime-950: var(--color-garden-950);
+    --color-sage-50: var(--color-garden-50);
+    --color-sage-100: var(--color-garden-100);
+    --color-sage-200: var(--color-garden-200);
+    --color-sage-300: var(--color-garden-300);
+    --color-sage-400: var(--color-garden-400);
+    --color-sage-500: var(--color-garden-500);
+    --color-sage-600: var(--color-garden-600);
+    --color-sage-700: var(--color-garden-700);
+    --color-sage-800: var(--color-garden-800);
+    --color-sage-900: var(--color-garden-900);
+    --color-sage-950: var(--color-garden-950);
+    --color-yellow-50: var(--color-amber-50);
+    --color-yellow-100: var(--color-amber-100);
+    --color-yellow-200: var(--color-amber-200);
+    --color-yellow-300: var(--color-amber-300);
+    --color-yellow-400: var(--color-amber-400);
+    --color-yellow-500: var(--color-amber-500);
+    --color-yellow-600: var(--color-amber-600);
+    --color-yellow-700: var(--color-amber-700);
+    --color-yellow-800: var(--color-amber-800);
+    --color-yellow-900: var(--color-amber-900);
+    --color-yellow-950: var(--color-amber-950);
+    --color-orange-50: var(--color-amber-50);
+    --color-orange-100: var(--color-amber-100);
+    --color-orange-200: var(--color-amber-200);
+    --color-orange-300: var(--color-amber-300);
+    --color-orange-400: var(--color-amber-400);
+    --color-orange-500: var(--color-amber-500);
+    --color-orange-600: var(--color-amber-600);
+    --color-orange-700: var(--color-amber-700);
+    --color-orange-800: var(--color-amber-800);
+    --color-orange-900: var(--color-amber-900);
+    --color-orange-950: var(--color-amber-950);
+    --color-red-50: var(--color-alert-50);
+    --color-red-100: var(--color-alert-100);
+    --color-red-200: var(--color-alert-200);
+    --color-red-300: var(--color-alert-300);
+    --color-red-400: var(--color-alert-400);
+    --color-red-500: var(--color-alert-500);
+    --color-red-600: var(--color-alert-600);
+    --color-red-700: var(--color-alert-700);
+    --color-red-800: var(--color-alert-800);
+    --color-red-900: var(--color-alert-900);
+    --color-red-950: var(--color-alert-950);
+    --color-rose-50: var(--color-coral-50);
+    --color-rose-100: var(--color-coral-100);
+    --color-rose-200: var(--color-coral-200);
+    --color-rose-300: var(--color-coral-300);
+    --color-rose-400: var(--color-coral-400);
+    --color-rose-500: var(--color-coral-500);
+    --color-rose-600: var(--color-coral-600);
+    --color-rose-700: var(--color-coral-700);
+    --color-rose-800: var(--color-coral-800);
+    --color-rose-900: var(--color-coral-900);
+    --color-rose-950: var(--color-coral-950);
+    --color-pink-50: var(--color-coral-50);
+    --color-pink-100: var(--color-coral-100);
+    --color-pink-200: var(--color-coral-200);
+    --color-pink-300: var(--color-coral-300);
+    --color-pink-400: var(--color-coral-400);
+    --color-pink-500: var(--color-coral-500);
+    --color-pink-600: var(--color-coral-600);
+    --color-pink-700: var(--color-coral-700);
+    --color-pink-800: var(--color-coral-800);
+    --color-pink-900: var(--color-coral-900);
+    --color-pink-950: var(--color-coral-950);
+    --color-peach-50: var(--color-coral-50);
+    --color-peach-100: var(--color-coral-100);
+    --color-peach-200: var(--color-coral-200);
+    --color-peach-300: var(--color-coral-300);
+    --color-peach-400: var(--color-coral-400);
+    --color-peach-500: var(--color-coral-500);
+    --color-peach-600: var(--color-coral-600);
+    --color-peach-700: var(--color-coral-700);
+    --color-peach-800: var(--color-coral-800);
+    --color-peach-900: var(--color-coral-900);
+    --color-peach-950: var(--color-coral-950);
+    --color-blue-50: var(--color-sky-50);
+    --color-blue-100: var(--color-sky-100);
+    --color-blue-200: var(--color-sky-200);
+    --color-blue-300: var(--color-sky-300);
+    --color-blue-400: var(--color-sky-400);
+    --color-blue-500: var(--color-sky-500);
+    --color-blue-600: var(--color-sky-600);
+    --color-blue-700: var(--color-sky-700);
+    --color-blue-800: var(--color-sky-800);
+    --color-blue-900: var(--color-sky-900);
+    --color-blue-950: var(--color-sky-950);
+    --color-indigo-50: var(--color-zinc-50);
+    --color-indigo-100: var(--color-zinc-100);
+    --color-indigo-200: var(--color-zinc-200);
+    --color-indigo-300: var(--color-zinc-300);
+    --color-indigo-400: var(--color-zinc-400);
+    --color-indigo-500: var(--color-zinc-500);
+    --color-indigo-600: var(--color-zinc-600);
+    --color-indigo-700: var(--color-zinc-700);
+    --color-indigo-800: var(--color-zinc-800);
+    --color-indigo-900: var(--color-zinc-900);
+    --color-indigo-950: var(--color-zinc-950);
+    --color-violet-50: var(--color-zinc-50);
+    --color-violet-100: var(--color-zinc-100);
+    --color-violet-200: var(--color-zinc-200);
+    --color-violet-300: var(--color-zinc-300);
+    --color-violet-400: var(--color-zinc-400);
+    --color-violet-500: var(--color-zinc-500);
+    --color-violet-600: var(--color-zinc-600);
+    --color-violet-700: var(--color-zinc-700);
+    --color-violet-800: var(--color-zinc-800);
+    --color-violet-900: var(--color-zinc-900);
+    --color-violet-950: var(--color-zinc-950);
+    --color-purple-50: var(--color-zinc-50);
+    --color-purple-100: var(--color-zinc-100);
+    --color-purple-200: var(--color-zinc-200);
+    --color-purple-300: var(--color-zinc-300);
+    --color-purple-400: var(--color-zinc-400);
+    --color-purple-500: var(--color-zinc-500);
+    --color-purple-600: var(--color-zinc-600);
+    --color-purple-700: var(--color-zinc-700);
+    --color-purple-800: var(--color-zinc-800);
+    --color-purple-900: var(--color-zinc-900);
+    --color-purple-950: var(--color-zinc-950);
     --color-lavender-50: var(--color-zinc-50);
     --color-lavender-100: var(--color-zinc-100);
     --color-lavender-200: var(--color-zinc-200);
@@ -206,47 +370,38 @@
     --color-lavender-800: var(--color-zinc-800);
     --color-lavender-900: var(--color-zinc-900);
     --color-lavender-950: var(--color-zinc-950);
-    --color-peach-50: var(--color-zinc-50);
-    --color-peach-100: var(--color-zinc-100);
-    --color-peach-200: var(--color-zinc-200);
-    --color-peach-300: var(--color-zinc-300);
-    --color-peach-400: var(--color-zinc-400);
-    --color-peach-500: var(--color-zinc-500);
-    --color-peach-600: var(--color-zinc-600);
-    --color-peach-700: var(--color-zinc-700);
-    --color-peach-800: var(--color-zinc-800);
-    --color-peach-900: var(--color-zinc-900);
-    --color-peach-950: var(--color-zinc-950);
 
-    /* Type: a fixed 1.2 ratio from a 16px body, for app screens. */
-    --text-lg: 1.2rem;
-    --text-xl: 1.44rem;
-    --text-2xl: 1.728rem;
-    --text-3xl: 2.074rem;
-    --tracking-display: -0.03em;
+    /* Type scale: 16 / 18 / 22 / 28 / 36 / 48. Body text is 17px (set in app.css). */
+    --text-lg: 1.125rem;
+    --text-xl: 1.375rem;
+    --text-2xl: 1.75rem;
+    --text-3xl: 2.25rem;
+    --text-4xl: 3rem;
+    --tracking-display: -0.01em;
 
-    /* Shape: 10px controls, 12px wells, pills for tags. */
+    /* Shape: 14px controls, 20px cards, 28px colour fields; buttons are pills (app.css). */
+    --radius-sm: 0.25rem;
     --radius-md: 0.5rem;
-    --radius-lg: 0.625rem;
-    --radius-xl: 0.75rem;
-    --radius-2xl: 0.75rem;
-    --radius-3xl: 0.75rem;
+    --radius-lg: 0.875rem;
+    --radius-xl: 1.25rem;
+    --radius-2xl: 1.75rem;
+    --radius-3xl: 2rem;
 
-    /* The paper stays flat: a shadow only under what floats (menus, dialogs). */
-    --shadow-xs: 0 0 0 0 transparent;
-    --shadow-sm: 0 0 0 0 transparent;
-    --shadow-md: 0 0 0 0 transparent;
-    --shadow-lg: 0 20px 40px oklch(20% 0 0 / 0.16);
-    --shadow-xl: 0 20px 40px oklch(20% 0 0 / 0.16);
+    /* Soft plum shadows; the large ones only under things that float. */
+    --shadow-xs: 0 1px 2px rgb(46 42 79 / 0.06);
+    --shadow-sm: 0 2px 6px -2px rgb(46 42 79 / 0.10);
+    --shadow-md: 0 8px 20px -8px rgb(46 42 79 / 0.18);
+    --shadow-lg: 0 18px 40px -18px rgb(46 42 79 / 0.35);
+    --shadow-xl: 0 24px 56px -20px rgb(46 42 79 / 0.40);
 
-    /* Motion is state only. */
+    /* Motion: quick, eased, and only in answer to something the user did. */
     --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
     --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
     --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-    --default-transition-duration: 120ms;
+    --default-transition-duration: 160ms;
     --default-transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
     --animate-enter: none;
-    --animate-fade-in: fade-in 120ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    --animate-fade-in: fade-in 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
     --animate-pop: none;
 
     @keyframes fade-in {
@@ -259,32 +414,53 @@
     }
 }
 
-/* Dark mode: the same system re-derived (lighter elevation, softer teal), never inverted. */
+/* Dark mode: deep plum surfaces (never black), lighter tints of every colour, same meanings. */
 @layer theme {
     .dark {
-        --color-paper: oklch(17% 0.006 100);
-        --color-paper-2: oklch(20.5% 0.006 100);
-        --color-paper-3: oklch(24% 0.006 100);
-        --color-ink: oklch(95% 0.004 100);
-        --color-ink-2: oklch(85% 0.004 100);
-        --color-muted: oklch(72% 0.004 100);
-        --color-rule: oklch(31% 0.005 100);
-        --color-rule-2: oklch(26% 0.005 100);
-        --color-rule-strong: oklch(40% 0.005 100);
-        --color-edge: oklch(56% 0.004 100);
-        --color-signal: oklch(72% 0.075 188);
-        --color-signal-soft: oklch(30% 0.045 190);
-        --color-signal-soft-ink: oklch(91% 0.04 190);
-        --color-signal-line: oklch(42% 0.055 190);
-        --color-focus: oklch(72% 0.075 188);
-        --color-error: oklch(72% 0.13 27);
-        --color-error-soft: oklch(28% 0.05 27);
-        --color-error-line: oklch(42% 0.08 27);
-        --color-error-ink: oklch(88% 0.06 27);
-        --color-sand: oklch(78% 0.1 80);
-        --color-sand-soft: oklch(30% 0.045 75);
-        --color-sand-ink: oklch(90% 0.06 85);
-        --color-sky-soft: oklch(30% 0.045 245);
-        --color-sky-ink: oklch(90% 0.045 240);
+        --color-paper: #16142A;
+        --color-card: #211E3A;
+        --color-paper-2: #2A2647;
+        --color-paper-3: #312C52;
+        --color-ink: #F1EFFA;
+        --color-ink-2: #D4D0EA;
+        --color-muted: #ABA6C8;
+        --color-rule: #353055;
+        --color-rule-2: #2C2848;
+        --color-rule-strong: #4A4470;
+        --color-edge: #7D78A0;
+        --color-focus: #86C2EF;
+        --color-primary: #E9E5FF;
+        --color-on-primary: #2E2A4F;
+
+        --color-screen: #86C2EF;
+        --color-screen-soft: #1C3247;
+        --color-screen-ink: #A9D4F5;
+        --color-obs: #F39AAB;
+        --color-obs-soft: #3A2130;
+        --color-obs-ink: #F8B6C3;
+        --color-child: #F8C964;
+        --color-child-soft: #3A2F14;
+        --color-child-ink: #F8D488;
+        --color-home: #E9E5FF;
+        --color-home-soft: #2A2647;
+        --color-home-ink: #F1EFFA;
+
+        --color-signal: #6FCB9E;
+        --color-signal-soft: #17362A;
+        --color-signal-soft-ink: #8EDDB6;
+        --color-signal-line: #2E5A45;
+        --color-watch: #F2A541;
+        --color-watch-soft: #3A2A12;
+        --color-watch-ink: #FFC98A;
+        --color-error: #F07A70;
+        --color-error-soft: #3D1C1C;
+        --color-error-line: #6B2E2E;
+        --color-error-ink: #FFB0A8;
+        --color-st-low: #8EDDB6;
+        --color-st-med: #FFC98A;
+        --color-st-high: #F4A7A0;
+        --color-dot-low: #6FCB9E;
+        --color-dot-med: #F2A541;
+        --color-dot-high: #E8857E;
     }
 }

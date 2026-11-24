@@ -27,6 +27,7 @@
         <flux:menu.item :href="route('profile.edit')" icon="user-circle" wire:navigate>{{ __('Profile') }}</flux:menu.item>
         <flux:menu.item :href="route('security.edit')" icon="lock-closed" wire:navigate>{{ __('Security') }}</flux:menu.item>
         <flux:menu.item :href="route('appearance.edit')" icon="swatch" wire:navigate>{{ __('Appearance') }}</flux:menu.item>
+        <flux:menu.item :href="route('help')" icon="question-mark-circle" wire:navigate>{{ __('Help centre') }}</flux:menu.item>
 
         <flux:menu.separator />
 

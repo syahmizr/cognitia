@@ -1,8 +1,11 @@
-/* Hallmark · shape: app screen · genre: editorial · theme: Ink (deal 1/3, seed screening-companion-parents-toddlers-5f4c·5deecca1·2026-11-24·r0) · redesign: full
- * nav: a top bar of four sections with section tabs beneath, a bottom bar on phones; the administrator keeps the sidebar · signature: the child's story as a ruled list under one next step · states: empty, full, error (forms) · ink: paper
- * axes: light/grotesk-sans/chromatic-teal · posture: restrained · modes: light+dark · contrast: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, an app keeps familiar chrome; the home page carries the change by leading with one next step and the child's story instead of tiles */
-/* Hallmark · waive 22 · ink and greys at zero chroma · the parent pages print a child's records in plain black, the way a clinic letter is printed */
+/*
+ * Cognitia interface styles.
+ *
+ * Tokens live in tokens.css. This file sets the base typography, refines the Flux components
+ * (pill buttons, roomy inputs, rounded menus and dialogs) and defines the shared patterns:
+ * colour fields, cards, the quiet label system (status dot, role, metadata), progress graphics
+ * and help panels.
+ */
 
 @import 'tailwindcss';
 @import '../../vendor/livewire/flux/dist/flux.css';
@@ -33,15 +36,15 @@
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
         scroll-padding-top: 8rem;
-        scrollbar-color: var(--color-muted) var(--color-paper);
+        scrollbar-color: var(--color-rule-strong) var(--color-paper);
     }
 
     body {
         background-color: var(--color-canvas);
         color: var(--color-ink);
-        font-size: 1rem;
-        line-height: 1.55;
-        caret-color: var(--color-signal);
+        font-size: 1.0625rem;
+        line-height: 1.6;
+        caret-color: var(--color-focus);
     }
 
     h1,
@@ -50,7 +53,9 @@
     h4,
     [data-flux-heading] {
         font-family: var(--font-display);
-        letter-spacing: -0.015em;
+        font-weight: 600;
+        letter-spacing: var(--tracking-display);
+        line-height: 1.15;
         font-synthesis: none;
         overflow-wrap: break-word;
         min-width: 0;
@@ -62,19 +67,25 @@
     }
 
     ::selection {
-        background-color: var(--color-signal-soft);
-        color: var(--color-signal-soft-ink);
+        background-color: var(--color-screen-soft);
+        color: var(--color-ink);
     }
 
     /* Visible keyboard focus on every interactive element, drawn at once. */
     :where(a, button, summary, input, select, textarea, [role='button'], [role='tab'], [tabindex]):focus-visible {
-        outline: 2px solid var(--color-focus);
+        outline: 3px solid var(--color-focus);
         outline-offset: 2px;
         border-radius: var(--radius-md);
     }
 
     a:hover {
-        text-decoration-color: var(--color-signal);
+        text-decoration-color: var(--color-focus);
+    }
+
+    [role='button'],
+    summary,
+    label[for] {
+        cursor: pointer;
     }
 }
 
@@ -89,14 +100,21 @@
 }
 
 [data-flux-label] {
-    @apply !mb-0 !leading-tight;
+    @apply !mb-0 !leading-tight font-medium;
 }
 
-/* Field edges at 3:1; focus is an outline, never a border change. */
+/* Inputs: 48px tall, 14px corners, a 3:1 edge; focus is an outline, never a border change. */
+input[data-flux-control],
+select[data-flux-control] {
+    min-height: 3rem;
+}
+
 input[data-flux-control],
 textarea[data-flux-control],
 select[data-flux-control] {
     border-color: var(--color-edge);
+    border-radius: var(--radius-lg);
+    font-size: 1rem;
 }
 
 input:focus-visible[data-flux-control],
@@ -105,67 +123,129 @@ select:focus-visible[data-flux-control],
 input:focus[data-flux-control],
 textarea:focus[data-flux-control],
 select:focus[data-flux-control] {
-    outline: 2px solid var(--color-focus);
+    outline: 3px solid var(--color-focus);
     outline-offset: -1px;
     box-shadow: none;
 }
 
+/* Buttons: pills, 44px tall by default (36px for the small size), a gentle press. */
 [data-flux-button] {
-    font-weight: 600;
-    transition-property: color, background-color, border-color, transform;
-    transition-duration: 120ms;
+    border-radius: 9999px;
+    font-weight: 500;
+    transition-property: color, background-color, border-color, transform, box-shadow;
+    transition-duration: 160ms;
+}
+
+[data-flux-button].h-10 {
+    height: 2.75rem;
+    padding-inline: 1.25rem;
+}
+
+[data-flux-button].h-8 {
+    height: 2.25rem;
+    padding-inline: 0.875rem;
 }
 
 [data-flux-button]:active:not(:disabled) {
-    transform: translateY(1px);
+    transform: scale(0.97);
 }
 
 [data-flux-button]:disabled {
-    opacity: 0.55;
+    opacity: 0.5;
     cursor: not-allowed;
+}
+
+/* Menus and dropdowns: rounded, roomy, floating. */
+[data-flux-menu] {
+    border-radius: 1.125rem;
+    padding: 0.375rem;
+    box-shadow: var(--shadow-lg);
+    border-color: var(--color-line);
+}
+
+[data-flux-menu-item] {
+    border-radius: 0.75rem;
+    min-height: 2.5rem;
+}
+
+/* Dialogs and toasts. */
+[data-flux-modal] > dialog {
+    border-radius: 1.75rem;
+    box-shadow: var(--shadow-xl);
+}
+
+[data-flux-modal] > dialog::backdrop {
+    background-color: rgb(26 24 48 / 0.45);
+}
+
+[data-flux-toast-dialog] > div {
+    border-radius: 1.125rem;
+    box-shadow: var(--shadow-lg);
 }
 
 /* Wordmark. */
 [data-flux-brand] > div:last-child,
 [data-flux-sidebar-brand] > div:last-child {
     font-family: var(--font-display);
-    font-size: 1.0625rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: 0;
     color: var(--color-ink);
 }
 
-/* Administrator sidebar: the current item is ink on a paper well. */
+/* Administrator sidebar: the current item sits on a soft plum fill. */
 [data-flux-sidebar-item] {
-    font-weight: 400;
+    font-weight: 500;
+    border-radius: 0.875rem;
 }
 
 [data-flux-sidebar-item][data-current] {
-    background-color: var(--color-surface-sunken);
-    color: var(--color-ink);
-    font-weight: 600;
+    background-color: var(--color-home-soft);
+    color: var(--color-home-ink);
     border-color: transparent;
     box-shadow: none;
 }
 
-/* ── Reusable interface patterns ──────────────────────────────────────────── */
+/* ── Shared patterns ──────────────────────────────────────────────────────── */
 
-/* A well: paper-2 with a hairline edge, flat. */
+/* A card: white on Milk, 20px corners, a hairline and the faintest shadow. */
 .c-card {
-    @apply rounded-xl border border-line bg-surface;
+    @apply rounded-xl border border-line bg-surface shadow-xs;
 }
 
-/* An interactive well: the edge and the paper step on hover; nothing moves. */
+/* A tappable card: lifts 1px and darkens its edge on hover. */
 .c-card-link {
-    @apply rounded-xl border border-line bg-surface transition-colors hover:border-line-strong hover:bg-surface-muted;
+    @apply rounded-xl border border-line bg-surface shadow-xs transition hover:-translate-y-px hover:border-line-strong hover:shadow-sm;
 }
 
-/* A plain label (the older views' section labels), sentence case and untracked. */
+/* A colour field: groups a section with a soft tint instead of boxes. */
+.c-field {
+    @apply rounded-2xl p-6 sm:p-8;
+    background-color: var(--color-surface-muted);
+}
+
+.c-field-screen {
+    background-color: var(--color-screen-soft);
+}
+
+.c-field-obs {
+    background-color: var(--color-obs-soft);
+}
+
+.c-field-child {
+    background-color: var(--color-child-soft);
+}
+
+.c-field-home {
+    background-color: var(--color-home-soft);
+}
+
+/* Older views' section labels: plain text, sentence case. */
 .c-eyebrow {
     @apply text-sm text-ink-muted;
 }
 
-/* Older hero surfaces become a plain well. */
+/* Older hero surfaces become a soft field. */
 .c-hero-gradient {
     background-color: var(--color-surface-muted);
 }
@@ -174,44 +254,100 @@ select:focus[data-flux-control] {
     display: none;
 }
 
-/* A ruled list: an ink rule on top, hairlines between the rows. */
+/* A ruled list: hairlines between the rows. */
 .c-ruled {
-    border-top: 1px solid var(--color-ink);
+    border-top: 1px solid var(--color-line-strong);
 }
 
 .c-ruled > * + * {
     border-top: 1px solid var(--color-line);
 }
 
-/* Tags carry state and nothing else. */
-.c-tag {
-    @apply inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap;
-    background-color: var(--color-surface-sunken);
-    color: var(--color-ink);
-}
-
-.c-tag-in {
-    background-color: var(--color-signal-soft);
-    color: var(--color-signal-soft-ink);
-}
-
-.c-tag-out {
-    background-color: transparent;
-    box-shadow: inset 0 0 0 1px var(--color-line-strong);
+/*
+ * Labels. Three kinds only, and colour only where it means something:
+ *  - status (screening result): a coloured dot and a coloured word, no box;
+ *  - role (who wrote it): a small icon and plain text, no box;
+ *  - metadata (instrument, age, date, appointment status): a small rectangle, 4px corners.
+ */
+.c-status {
+    @apply inline-flex shrink-0 items-center gap-2 text-[0.9375rem] font-medium whitespace-nowrap;
     color: var(--color-ink-soft);
 }
 
-.c-tag-on {
-    background-color: var(--color-ink);
-    color: var(--color-paper);
+.c-status::before {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    flex-shrink: 0;
+    background-color: var(--color-ink-muted);
 }
 
+.c-status-low {
+    color: var(--color-st-low);
+}
+
+.c-status-low::before {
+    background-color: var(--color-dot-low);
+}
+
+.c-status-med {
+    color: var(--color-st-med);
+}
+
+.c-status-med::before {
+    background-color: var(--color-dot-med);
+}
+
+.c-status-high {
+    color: var(--color-st-high);
+}
+
+.c-status-high::before {
+    background-color: var(--color-dot-high);
+}
+
+.c-role {
+    @apply inline-flex shrink-0 items-center gap-1.5 text-[0.9375rem] whitespace-nowrap;
+    color: var(--color-ink-soft);
+}
+
+.c-role > svg {
+    color: var(--color-ink-muted);
+}
+
+.c-meta {
+    @apply inline-flex shrink-0 items-center text-[0.8125rem] font-medium whitespace-nowrap;
+    color: var(--color-ink-soft);
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-sm);
+    padding: 0.0625rem 0.4375rem;
+    line-height: 1.6;
+}
+
+.c-meta-soft {
+    border-color: transparent;
+    background-color: var(--color-surface-sunken);
+}
+
+/* Older tag classes, now drawn as quiet metadata labels. */
+.c-tag {
+    @apply inline-flex shrink-0 items-center gap-1 text-[0.8125rem] font-medium whitespace-nowrap;
+    color: var(--color-ink-soft);
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-sm);
+    padding: 0.0625rem 0.4375rem;
+    line-height: 1.6;
+}
+
+.c-tag-in,
+.c-tag-out,
+.c-tag-on,
 .c-tag-alert {
-    background-color: var(--color-error-soft);
-    color: var(--color-error-ink);
+    background-color: transparent;
 }
 
-/* Graphics: a progress ring that draws itself and a gauge marker that settles into place (both still under reduced motion). */
+/* Graphics: a progress ring that draws itself and a marker that settles into place. */
 @keyframes c-ring-draw {
     from {
         stroke-dashoffset: 100;
@@ -225,12 +361,23 @@ select:focus[data-flux-control] {
     }
 }
 
+@keyframes c-bar-grow {
+    from {
+        scale: 0 1;
+    }
+}
+
 .c-ring-draw {
     animation: c-ring-draw 800ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .c-marker-in {
     animation: c-marker-in 420ms cubic-bezier(0.16, 1, 0.3, 1) 200ms both;
+}
+
+.c-bar-grow {
+    transform-origin: left center;
+    animation: c-bar-grow 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 /* Help panels: a native disclosure with our own chevron. */
@@ -253,7 +400,7 @@ select:focus[data-flux-control] {
 
 /* Page-loading feedback for wire:navigate. */
 #nprogress .bar {
-    background: var(--color-ink) !important;
+    background: var(--color-screen) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -276,6 +423,103 @@ select:focus[data-flux-control] {
     }
 
     body {
-        background: var(--color-paper) !important;
+        background: #ffffff !important;
+    }
+}
+
+/* ─── Immersive layer ───────────────────────────────────────────────────────
+   A quiet, decorative world behind the content: soft colour fields that drift,
+   pastel 3D shapes that float, panels that tilt gently toward the pointer, and
+   sections that rise into place once. Everything here is aria-hidden or purely
+   visual, and all of it stops for people who ask for reduced motion. */
+
+.c-ambient {
+    position: fixed;
+    inset: 0;
+    z-index: -10;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.c-ambient-blob {
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(72px);
+    opacity: 0.55;
+    animation: c-drift 26s ease-in-out infinite alternate;
+}
+
+.dark .c-ambient-blob {
+    opacity: 0.18;
+}
+
+.c-ambient-shape {
+    position: absolute;
+    opacity: 0.85;
+    filter: drop-shadow(0 18px 24px rgb(46 42 79 / 0.12));
+    animation: c-float 9s ease-in-out infinite;
+}
+
+.dark .c-ambient-shape {
+    opacity: 0.45;
+}
+
+@keyframes c-drift {
+    0% { transform: translate3d(0, 0, 0) scale(1); }
+    50% { transform: translate3d(6vw, -4vh, 0) scale(1.12); }
+    100% { transform: translate3d(-4vw, 5vh, 0) scale(0.94); }
+}
+
+@keyframes c-float {
+    0%, 100% { transform: translate3d(0, 0, 0) rotate(var(--c-rot, 0deg)); }
+    50% { transform: translate3d(0, -14px, 0) rotate(calc(var(--c-rot, 0deg) + 6deg)); }
+}
+
+/* A panel that leans toward the pointer. Alpine sets --c-rx and --c-ry. */
+.c-tilt {
+    transform: perspective(1200px) rotateX(var(--c-rx, 0deg)) rotateY(var(--c-ry, 0deg));
+    transform-style: preserve-3d;
+    transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+    will-change: transform;
+}
+
+.c-tilt [data-depth] {
+    transform: translateZ(calc(var(--c-depth, 30) * 1px));
+}
+
+/* Rises into place once, when scrolled into view. Only hidden once the script is running,
+   so content never stays invisible without JavaScript. */
+html[data-motion='on'] .c-reveal {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+    transition:
+        opacity 0.7s ease-out,
+        transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html[data-motion='on'] .c-reveal.is-in {
+    opacity: 1;
+    transform: none;
+}
+
+/* A softly wobbling 3D sticker, for illustrations inside heroes. */
+.c-bob {
+    animation: c-float 7s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .c-ambient-blob,
+    .c-ambient-shape,
+    .c-bob {
+        animation: none !important;
+    }
+
+    .c-tilt {
+        transform: none !important;
+    }
+
+    html[data-motion='on'] .c-reveal {
+        opacity: 1;
+        transform: none;
     }
 }

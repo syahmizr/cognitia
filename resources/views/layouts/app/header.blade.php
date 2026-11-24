@@ -6,23 +6,23 @@
     $user = auth()->user();
     $membership = $user->activeMembership?->loadMissing('child');
 
-    /** @var array<int, array{label: string, icon: string, url: string, active: bool, tabs: array<int, array{label: string, icon: string, url: string, active: bool}>}> $sections */
+    /** @var array<int, array{label: string, icon: string, tone: string, url: string, active: bool, tabs: array<int, array{label: string, icon: string, tone: string, url: string, active: bool}>}> $sections */
     $sections = [];
 
     if ($membership?->isParent()) {
         $sections = [
-            ['label' => __('Home'), 'icon' => 'home', 'url' => route('dashboard'), 'active' => request()->routeIs('dashboard'), 'tabs' => []],
-            ['label' => __('Screening'), 'icon' => 'clipboard-document-check', 'url' => route('screening.create'), 'active' => request()->routeIs('screening.*', 'assessments.*'), 'tabs' => [
+            ['label' => __('Home'), 'icon' => 'home', 'tone' => 'home', 'url' => route('dashboard'), 'active' => request()->routeIs('dashboard'), 'tabs' => []],
+            ['label' => __('Screening'), 'tone' => 'screen', 'icon' => 'clipboard-document-check', 'url' => route('screening.create'), 'active' => request()->routeIs('screening.*', 'assessments.*'), 'tabs' => [
                 ['label' => __('M-CHAT-R screening'), 'icon' => 'clipboard-document-check', 'url' => route('screening.create'), 'active' => request()->routeIs('screening.*')],
                 ['label' => __('Results'), 'icon' => 'chart-bar', 'url' => route('assessments.index'), 'active' => request()->routeIs('assessments.*')],
             ]],
-            ['label' => __('Observations'), 'icon' => 'document-text', 'url' => route('observations.index'), 'active' => request()->routeIs('observations.*'), 'tabs' => [
+            ['label' => __('Observations'), 'tone' => 'obs', 'icon' => 'document-text', 'url' => route('observations.index'), 'active' => request()->routeIs('observations.*'), 'tabs' => [
                 ['label' => __('All observations'), 'icon' => 'document-text', 'url' => route('observations.index'), 'active' => request()->routeIs('observations.index', 'observations.create', 'observations.show')],
                 ['label' => __('Compare observers'), 'icon' => 'arrows-right-left', 'url' => route('observations.compare'), 'active' => request()->routeIs('observations.compare')],
             ]],
-            ['label' => __('My child'), 'icon' => 'user', 'url' => route('child.show'), 'active' => request()->routeIs('child.show', 'child.edit', 'child.history', 'child.members', 'child.report', 'appointments.*'), 'tabs' => [
+            ['label' => __('My child'), 'tone' => 'child', 'icon' => 'user', 'url' => route('child.show'), 'active' => request()->routeIs('child.show', 'child.edit', 'child.history', 'child.members', 'child.report', 'appointments.*'), 'tabs' => [
                 ['label' => __('Overview'), 'icon' => 'user', 'url' => route('child.show'), 'active' => request()->routeIs('child.show', 'child.edit')],
-                ['label' => __('Timeline'), 'icon' => 'clock', 'url' => route('child.history'), 'active' => request()->routeIs('child.history')],
+                ['label' => __('Journey'), 'icon' => 'map', 'url' => route('child.history'), 'active' => request()->routeIs('child.history')],
                 ['label' => __('Appointments'), 'icon' => 'calendar-days', 'url' => route('appointments.index'), 'active' => request()->routeIs('appointments.*')],
                 ['label' => __('Observers & access'), 'icon' => 'user-group', 'url' => route('child.members'), 'active' => request()->routeIs('child.members')],
                 ['label' => __('Report'), 'icon' => 'document-arrow-down', 'url' => route('child.report'), 'active' => request()->routeIs('child.report')],
@@ -30,12 +30,26 @@
         ];
     } elseif ($membership) {
         $sections = [
-            ['label' => __('Home'), 'icon' => 'home', 'url' => route('dashboard'), 'active' => request()->routeIs('dashboard'), 'tabs' => []],
-            ['label' => __('My observations'), 'icon' => 'document-text', 'url' => route('observations.index'), 'active' => request()->routeIs('observations.*'), 'tabs' => []],
+            ['label' => __('Home'), 'icon' => 'home', 'tone' => 'home', 'url' => route('dashboard'), 'active' => request()->routeIs('dashboard'), 'tabs' => []],
+            ['label' => __('My observations'), 'tone' => 'obs', 'icon' => 'document-text', 'url' => route('observations.index'), 'active' => request()->routeIs('observations.*'), 'tabs' => []],
         ];
     }
 
     $current = collect($sections)->firstWhere('active', true);
+
+    // Each section's colour: a soft fill for the current item, and the matching underline for its tabs.
+    $fill = fn (string $tone): string => match ($tone) {
+        'screen' => 'bg-screen-soft text-screen-ink',
+        'obs' => 'bg-obs-soft text-obs-ink',
+        'child' => 'bg-child-soft text-child-ink',
+        default => 'bg-home-soft text-home-ink',
+    };
+    $rule = match ($current['tone'] ?? 'home') {
+        'screen' => 'bg-screen',
+        'obs' => 'bg-obs',
+        'child' => 'bg-child',
+        default => 'bg-primary',
+    };
     $tabs = $current['tabs'] ?? [];
 @endphp
 <!DOCTYPE html>
@@ -43,27 +57,25 @@
     <head>
         @include('partials.head')
     </head>
-    <body class="min-h-screen bg-canvas text-ink">
-        <a href="#main" class="sr-only z-50 rounded-lg bg-ink px-4 py-2 font-semibold text-canvas focus:not-sr-only focus:fixed focus:start-4 focus:top-4">{{ __('Skip to content') }}</a>
+    <body class="isolate min-h-screen bg-canvas text-ink">
+        <x-ambient />
+        <a href="#main" class="sr-only z-50 rounded-full bg-primary px-5 py-2.5 font-medium text-on-primary focus:not-sr-only focus:fixed focus:start-4 focus:top-4">{{ __('Skip to content') }}</a>
 
-        <header data-app-chrome class="sticky top-0 z-30 border-b border-line bg-canvas">
-            <div class="mx-auto flex h-16 w-full max-w-6xl items-center gap-8 px-4 sm:px-6 lg:px-8">
+        <header data-app-chrome class="sticky top-0 z-30 border-b border-line bg-canvas/90 backdrop-blur-md">
+            <div class="mx-auto flex h-[4.5rem] w-full max-w-6xl items-center gap-6 px-4 sm:px-6 lg:px-8">
                 <x-app-logo href="{{ route('dashboard') }}" wire:navigate :aria-label="__('Cognitia home')" />
 
                 @if (count($sections) > 1)
-                    <nav aria-label="{{ __('Main') }}" class="hidden h-full items-stretch gap-1 lg:flex">
+                    <nav aria-label="{{ __('Main') }}" class="hidden items-center gap-1 lg:flex">
                         @foreach ($sections as $section)
                             <a href="{{ $section['url'] }}" wire:navigate @if ($section['active']) aria-current="page" @endif
                                 @class([
-                                    'relative flex items-center gap-2 px-3 text-[0.9375rem] font-semibold whitespace-nowrap transition-colors',
-                                    'text-ink' => $section['active'],
-                                    'text-ink-muted hover:text-ink' => ! $section['active'],
+                                    'flex min-h-11 items-center gap-2 rounded-full px-4 text-[0.9375rem] font-medium whitespace-nowrap transition-colors',
+                                    $fill($section['tone']) => $section['active'],
+                                    'text-ink-soft hover:bg-surface-muted hover:text-ink' => ! $section['active'],
                                 ])>
                                 <flux:icon :name="$section['icon']" :variant="$section['active'] ? 'solid' : 'outline'" class="size-5" aria-hidden="true" />
                                 {{ $section['label'] }}
-                                @if ($section['active'])
-                                    <span class="absolute inset-x-3 -bottom-px h-0.5 bg-signal" aria-hidden="true"></span>
-                                @endif
                             </a>
                         @endforeach
                     </nav>
@@ -82,14 +94,14 @@
                         @foreach ($tabs as $tab)
                             <a href="{{ $tab['url'] }}" wire:navigate @if ($tab['active']) aria-current="page" @endif
                                 @class([
-                                    'relative flex h-12 shrink-0 items-center gap-1.5 text-sm font-semibold whitespace-nowrap transition-colors',
+                                    'relative flex h-12 shrink-0 items-center gap-1.5 text-[0.9375rem] font-medium whitespace-nowrap transition-colors',
                                     'text-ink' => $tab['active'],
                                     'text-ink-muted hover:text-ink' => ! $tab['active'],
                                 ])>
                                 <flux:icon :name="$tab['icon']" variant="micro" class="size-4" aria-hidden="true" />
                                 {{ $tab['label'] }}
                                 @if ($tab['active'])
-                                    <span class="absolute inset-x-0 -bottom-px h-0.5 bg-ink" aria-hidden="true"></span>
+                                    <span class="absolute inset-x-0 -bottom-px h-[3px] rounded-full {{ $rule }}" aria-hidden="true"></span>
                                 @endif
                             </a>
                         @endforeach
@@ -103,26 +115,35 @@
         </main>
 
         <footer data-app-chrome @class(['mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8', 'pb-28 lg:pb-12' => count($sections) > 1, 'pb-12' => count($sections) <= 1])>
-            <div class="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3 border-t border-line pt-6 text-sm text-ink-muted">
-                <p class="max-w-xl">{{ __('Screening support only. Cognitia does not diagnose. Talk to a professional about any concern.') }}</p>
-                <a href="{{ route('about-screening') }}" class="font-semibold text-ink underline underline-offset-4">{{ __('About the screening') }}</a>
+            <div class="relative overflow-hidden rounded-[2rem] bg-surface-muted px-6 py-6 sm:px-8">
+                <div class="pointer-events-none absolute -right-6 -bottom-6 flex items-end gap-1 opacity-90" aria-hidden="true">
+                    <x-illustration name="sprout" class="c-bob size-16" />
+                    <x-illustration name="balloon" class="c-bob hidden size-20 sm:block [animation-delay:-3s]" style="--c-rot: 8deg" />
+                </div>
+                <div class="relative flex flex-wrap items-center justify-between gap-x-8 gap-y-4 sm:pe-40">
+                    <div class="flex items-center gap-3">
+                        <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-on-primary"><x-app-logo-icon class="size-6" /></span>
+                        <p class="max-w-xl text-[0.9375rem] text-ink-soft">{{ __('Screening support only. Cognitia does not diagnose. Talk to a professional about any concern.') }}</p>
+                    </div>
+                    <nav aria-label="{{ __('Footer') }}" class="flex flex-wrap gap-x-5 gap-y-1">
+                        <a href="{{ route('about-screening') }}" class="inline-flex min-h-11 items-center font-semibold text-ink underline underline-offset-4 hover:decoration-transparent">{{ __('About the screening') }}</a>
+                        <a href="{{ route('help') }}" class="inline-flex min-h-11 items-center font-semibold text-ink underline underline-offset-4 hover:decoration-transparent">{{ __('Help centre') }}</a>
+                    </nav>
+                </div>
             </div>
         </footer>
 
         @if (count($sections) > 1)
-            <nav data-app-chrome aria-label="{{ __('Main') }}" class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-canvas pb-[env(safe-area-inset-bottom)] lg:hidden">
-                <div @class(['mx-auto grid max-w-lg', 'grid-cols-4' => count($sections) === 4, 'grid-cols-2' => count($sections) !== 4])>
+            <nav data-app-chrome aria-label="{{ __('Main') }}" class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
+                <div @class(['mx-auto grid max-w-lg gap-1 px-2 pt-1.5 pb-2', 'grid-cols-4' => count($sections) === 4, 'grid-cols-2' => count($sections) !== 4])>
                     @foreach ($sections as $section)
                         <a href="{{ $section['url'] }}" wire:navigate @if ($section['active']) aria-current="page" @endif
                             @class([
-                                'relative flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-xs font-semibold transition-colors',
-                                'text-ink' => $section['active'],
+                                'flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-xs font-medium transition-colors',
+                                $fill($section['tone']) => $section['active'],
                                 'text-ink-muted hover:text-ink' => ! $section['active'],
                             ])>
-                            @if ($section['active'])
-                                <span class="absolute inset-x-6 top-0 h-0.5 bg-signal" aria-hidden="true"></span>
-                            @endif
-                            <flux:icon :name="$section['icon']" :variant="$section['active'] ? 'solid' : 'outline'" class="size-6" />
+                            <flux:icon :name="$section['icon']" :variant="$section['active'] ? 'solid' : 'outline'" class="size-6" aria-hidden="true" />
                             <span class="truncate">{{ $section['label'] }}</span>
                         </a>
                     @endforeach

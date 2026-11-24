@@ -1,12 +1,17 @@
-@props(['icon' => 'inbox', 'heading', 'description' => null])
+{{-- Nothing here yet: a friendly illustration, what belongs here, and the one action that fills it. --}}
+@props(['icon' => 'inbox', 'illustration' => null, 'heading', 'description' => null])
 
-<div {{ $attributes->class('flex flex-col items-start gap-1 rounded-xl border border-line bg-surface-muted px-6 py-8') }}>
-    <flux:icon :name="$icon" class="size-6 text-ink-muted" aria-hidden="true" />
-    <h2 class="mt-3 font-display text-lg font-bold text-ink">{{ $heading }}</h2>
+<div {{ $attributes->class('flex flex-col items-center gap-2 rounded-2xl bg-surface-muted px-6 py-10 text-center') }}>
+    @if ($illustration)
+        <x-illustration :name="$illustration" class="size-16" />
+    @else
+        <x-icon-circle :icon="$icon" size="lg" />
+    @endif
+    <h2 class="mt-2 font-display text-xl text-ink">{{ $heading }}</h2>
     @if ($description)
-        <p class="max-w-prose text-base leading-relaxed text-ink-soft">{{ $description }}</p>
+        <p class="max-w-[48ch] text-base leading-relaxed text-ink-soft">{{ $description }}</p>
     @endif
     @if ($slot->isNotEmpty())
-        <div class="mt-4 flex flex-wrap gap-2">{{ $slot }}</div>
+        <div class="mt-3 flex flex-wrap justify-center gap-2">{{ $slot }}</div>
     @endif
 </div>
