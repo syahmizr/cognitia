@@ -27,13 +27,13 @@ You are now the child's parent. Only you can see the full profile, notes and scr
 
 ### Invite a caregiver or educator
 
-1. Sidebar → **Observers & invitations** → **Invite observer**.
+1. **My child** → **Observers & access** → **Invite observer**.
 2. Enter their email address, choose a role and (optionally) a relationship such as "Grandmother".
 3. They receive a link valid for 7 days. You can **Cancel** a pending invitation or **Revoke** an observer at any time; access ends immediately and their observations are kept.
 
 ### Complete the M-CHAT-R screening
 
-1. Sidebar → **M-CHAT-R screening**. The page shows whether your child is within the 16–30 month age range.
+1. **Screening** → **M-CHAT-R screening**. The page shows whether your child is within the 16–30 month age range.
 2. Read the instructions, confirm, and choose **Start screening**.
 3. Answer each question with **Ya** or **Tidak** about how your child *usually* behaves. Use **Previous**, **Next** or the numbered navigator to move around.
 4. Your answers are saved as you go. **Save & exit** lets you continue later from the dashboard.
@@ -55,6 +55,10 @@ The result page shows the score (0–20), the risk level, the recommended next s
 2. Enter PASS (LULUS) or FAIL (GAGAL) for each listed item, the interview date and, optionally, the professional's name.
 3. Two or more items failed means the child screens positive and should be referred for evaluation; 0–1 means screen negative.
 
+### Find your way around
+
+The top bar has four sections: **Home**, **Screening**, **Observations** and **My child** (on a phone they sit in a bar at the bottom of the screen). Each section has its own tabs, for example **My child** → **Overview**, **Timeline**, **Appointments**, **Observers & access** and **Report**. **Home** shows your child's screening journey, the one next step, anything waiting for you, your child's recent story (with filters) and answers to common questions.
+
 ### Review observations and history
 
 - **Observations**: every observation from you and your observers, with search and filters.
@@ -62,22 +66,22 @@ The result page shows the score (0–20), the risk level, the recommended next s
 
 ### Manage appointments and follow-up
 
-1. Sidebar → **Appointments & follow-up**. The top cards show where each recent screening stands (for example "Follow-Up interview not yet booked").
+1. **My child** → **Appointments**. The top cards show where each recent screening stands (for example "Follow-Up interview not yet booked").
 2. **Add appointment**: choose the type, date and time, and optionally who it is with, where, and the related screening. Preparation tips appear for the chosen type.
 3. After the appointment, mark it **Attended**, **Missed** or **Cancelled** and add what happened. Past appointments still marked as scheduled are highlighted.
 4. Reminders appear on your dashboard in the week before an appointment, and an email reminder is sent the day before (when a mail service is configured).
 
 ### Review the developmental history
 
-Sidebar → **Developmental history** shows every screening, Follow-Up result, observation and appointment in date order, grouped by year. Each entry shows its source. Use the checkboxes and the observer filter to focus on one kind of record.
+**My child** → **Timeline** shows every screening, Follow-Up result, observation and appointment in date order, grouped by year. Each entry shows its source. Use the checkboxes and the observer filter to focus on one kind of record.
 
 ### Compare observations
 
-Sidebar → **Compare observations** places what each person noticed side by side, by area (for example communication) and environment (home, childcare, community). Areas noted in several environments and areas noted in only one are marked. This view does not score anything and is never combined with the M-CHAT-R.
+**Observations** → **Compare observers** places what each person noticed side by side, by area (for example communication) and environment (home, childcare, community). Areas noted in several environments and areas noted in only one are marked. This view does not score anything and is never combined with the M-CHAT-R.
 
 ### Download the report for a professional
 
-1. Sidebar → **Report (PDF)**.
+1. **My child** → **Report**.
 2. Choose the observation period and whether to include observations and the M-CHAT-R answers.
 3. Choose **Download PDF**, then print it or send it to the doctor, therapist or other professional. Every record in the report is labelled with its source.
 

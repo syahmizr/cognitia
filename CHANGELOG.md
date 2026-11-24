@@ -2,6 +2,29 @@
 
 All notable changes to Cognitia. Dates are in day month year.
 
+## 24 November 2026: Parent-friendly redesign
+
+Parents found the dashboard too complicated and said it looked like a factory or retail management app. This release rebuilds the parent and observer experience around one next step and the child's story.
+
+### Changed
+- **Navigation:** parents and observers use a top bar with four sections (Home, Screening, Observations, My child), with each section's pages as tabs underneath and a bottom bar on phones. Administrators keep the sidebar.
+- **Theme:** the Hallmark "Ink" theme: warm white paper, near-black text, Epilogue for all type, hairline rules, and one teal that means "done". Tokens now live in `resources/css/tokens.css`, with a re-derived dark mode.
+- **Home page:** greeting, the screening journey, one next-step card, anything else waiting, the child's recent story and the people helping. The count tiles, the score chart and the date label were removed from Home (scores stay on Results and the child profile).
+- **Child profile:** the same calm layout, with icon chips, a small score gauge per screening and a bar graphic of who has observed.
+- Small capital labels above headings, details joined with middle dots and boxes inside boxes were removed across the parent pages; number ranges read "16 to 30 months" instead of using dashes.
+- **Icons:** every icon now comes from the open-source with icons library (withicons.com, MIT). The 101 icons the site uses are drawn from `@withicons/static` into `resources/views/flux/icon/`, which replaces Flux's built-in Heroicons by name.
+
+### Added
+- **Screening journey:** four clickable steps (child profile, screening, result, follow-up) with their status and a progress bar; the follow-up step reuses `FollowupTracker`.
+- **Graphics:** a progress ring for unfinished screenings, a score gauge on the published bands (Home, child profile, Results list, result page), and an age bar within the M-CHAT-R window.
+- **Plain-language help:** "Questions parents often ask" panels (what the M-CHAT-R is, what the scores mean, who can see the child's information), reusing wording already on the About the screening page.
+- **Interaction:** filter buttons on the child's story, hover states, and animations that switch off when the device asks for reduced motion.
+- "Things you can do" shortcuts on Home; four tips for writing a useful observation on the observer home page.
+- Tests for the dashboard journey and for not repeating the unfinished-screening notice (189 tests in total).
+
+### Fixed
+- The dashboard briefly hid the "M-CHAT-R can only be used until…" warning; it is shown again and covered by a test.
+
 ## 23 November 2026: UI/UX redesign
 
 ### Added

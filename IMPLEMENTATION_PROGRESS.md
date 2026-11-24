@@ -1,6 +1,6 @@
 # Cognitia – Implementation progress
 
-Last updated: 23 November 2026 · Branch: `website-draft`
+Last updated: 24 November 2026 · Branch: `website-draft`
 
 This file tracks what has been implemented and verified, so development can continue across sessions.
 
@@ -8,8 +8,20 @@ This file tracks what has been implemented and verified, so development can cont
 
 | Check | Result |
 |---|---|
-| Pest (`php artisan test`) | 187 tests, 560 assertions, all passing |
-| Rendered pages (headless Edge) | 91 page renders across parent, caregiver, educator, administrator and public pages; light, dark and 390 px phone width; no console errors, no horizontal overflow |
+| Pest (`php artisan test`) | 189 tests, 566 assertions, all passing |
+| PHPStan level 7 / Pint / `npm run build` | 0 errors / passing / passing |
+| Rendered pages (headless Chrome and Edge) | Parent, caregiver, educator, new-account and administrator pages in light, dark and 390 px phone width; no console errors, no horizontal overflow |
+
+## Parent-friendly redesign (24 Nov 2026)
+
+| Change | Status | Where |
+|---|---|---|
+| Top bar with four sections, section tabs, phone bottom bar | ✅ | `layouts/app/header.blade.php` (parents and observers); administrators keep `layouts/app/sidebar.blade.php` |
+| Ink theme and tokens, dark mode | ✅ | `resources/css/tokens.css`, `resources/css/app.css` |
+| Home: journey, next step, story filters, help panels, shortcuts | ✅ | `livewire/dashboard.blade.php`, `x-journey`, `x-progress-ring`, `x-score-gauge`, `x-help`, `x-icon-circle` |
+| Child profile graphics | ✅ | `livewire/child/show-child.blade.php` |
+| with icons (withicons.com) icon set | ✅ | `resources/views/flux/icon/` (101 icons from `@withicons/static`, MIT notice in `WITHICONS-LICENSE.txt`) |
+| Public and administrator pages recomposed | Not done | They use the new tokens and icons but keep their earlier layouts |
 
 ## UI/UX redesign (23 Nov 2026)
 
@@ -73,7 +85,7 @@ To do for deployment: configure SMTP so reminder and invitation emails are deliv
 | Administrator knowledge-base management | ✅ | Instruments (draft → activate → retire), rule sets, prompts |
 | Admin users, statistics and audit log | ✅ | Aggregates only; never child names |
 | Dashboards use real data | ✅ | Parent, caregiver, educator and admin dashboards |
-| Responsive, consistent, interactive UI | ✅ | Teal design system, light/dark, mobile questionnaire |
+| Responsive, consistent, interactive UI | ✅ | Ink design system, light/dark, top bar and phone bottom bar, interactive home page |
 | Printable summaries | ✅ | Result and observation pages (`Print`). PDF export not added (would need a new package) |
 
 ## Blocked or awaiting decision
