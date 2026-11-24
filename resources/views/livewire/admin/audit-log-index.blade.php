@@ -1,12 +1,14 @@
-<div class="mx-auto w-full max-w-6xl animate-enter">
-    <x-page-header :eyebrow="__('Administration')" :heading="__('Audit log')"
-        :subheading="__('Security-relevant activity across Cognitia. Entries record who did what and when, never observation or screening content.')" />
+<div class="mx-auto w-full max-w-5xl space-y-6">
+    <header>
+        <h1 class="text-3xl text-ink sm:text-4xl">{{ __('Audit log') }}</h1>
+        <p class="mt-2 max-w-prose text-ink-soft">{{ __('Security-relevant activity across Cognitia. Entries record who did what and when, never observation or screening content.') }}</p>
+    </header>
 
-    <div class="mb-4 flex flex-wrap items-center gap-2">
+    <div class="flex flex-wrap items-center gap-2">
         <div class="min-w-56 flex-1">
-            <flux:input wire:model.live.debounce.400ms="search" icon="magnifying-glass" :placeholder="__('Search action or user…')" clearable />
+            <flux:input wire:model.live.debounce.400ms="search" icon="magnifying-glass" :placeholder="__('Search action or user…')" clearable :aria-label="__('Search action or user')" />
         </div>
-        <flux:select wire:model.live="category" class="w-56">
+        <flux:select wire:model.live="category" class="sm:w-60" :aria-label="__('Kind of activity')">
             <flux:select.option value="">{{ __('All activity') }}</flux:select.option>
             @foreach ($categories as $key => $label)
                 <flux:select.option :value="$key">{{ __($label) }}</flux:select.option>
@@ -14,40 +16,43 @@
         </flux:select>
     </div>
 
-    <div class="overflow-x-auto c-card" wire:loading.class="opacity-60">
-        <flux:table :paginate="$logs">
-            <flux:table.columns>
-                <flux:table.column class="ps-4">{{ __('When') }}</flux:table.column>
-                <flux:table.column>{{ __('Action') }}</flux:table.column>
-                <flux:table.column>{{ __('By') }}</flux:table.column>
-                <flux:table.column>{{ __('Record') }}</flux:table.column>
-                <flux:table.column>{{ __('Details') }}</flux:table.column>
-            </flux:table.columns>
-            <flux:table.rows>
-                @forelse ($logs as $log)
-                    <flux:table.row :key="'log-'.$log->id">
-                        <flux:table.cell class="ps-4 whitespace-nowrap">
-                            <flux:tooltip :content="$log->created_at->format('j M Y, g:i:s a')">
-                                <span>{{ $log->created_at->diffForHumans() }}</span>
-                            </flux:tooltip>
-                        </flux:table.cell>
-                        <flux:table.cell><code class="text-xs">{{ $log->action }}</code></flux:table.cell>
-                        <flux:table.cell>{{ $log->actor?->name ?? __('System / deleted account') }}</flux:table.cell>
-                        <flux:table.cell class="text-xs text-ink-muted">
-                            {{ $log->subject_type ? class_basename($log->subject_type).' #'.$log->subject_id : '—' }}
-                        </flux:table.cell>
-                        <flux:table.cell class="max-w-xs whitespace-normal text-xs text-ink-muted">
-                            @foreach ($log->metadata ?? [] as $key => $value)
-                                <span class="me-2">{{ $key }}: {{ is_array($value) ? implode(', ', $value) : $value }}</span>
-                            @endforeach
-                        </flux:table.cell>
-                    </flux:table.row>
-                @empty
-                    <flux:table.row>
-                        <flux:table.cell colspan="5" class="py-10 text-center text-ink-muted">{{ __('No activity matches your filters.') }}</flux:table.cell>
-                    </flux:table.row>
-                @endforelse
-            </flux:table.rows>
-        </flux:table>
+    <div wire:loading.class="opacity-60" class="transition-opacity">
+        @forelse ($logs->groupBy(fn ($log) => $log->created_at->toDateString()) as $day => $entries)
+            <section wire:key="day-{{ $day }}" class="mb-8" aria-labelledby="day-{{ $day }}">
+                <h2 id="day-{{ $day }}" class="font-display text-lg text-ink">{{ \Illuminate\Support\Carbon::parse($day)->isToday() ? __('Today') : \Illuminate\Support\Carbon::parse($day)->translatedFormat('l, j F Y') }}</h2>
+                <ol class="mt-3 divide-y divide-line overflow-hidden rounded-[1.5rem] border border-line bg-surface">
+                    @foreach ($entries as $log)
+                        @php
+                            $event = \App\Support\AuditEvents::describe($log);
+                            $subject = \App\Support\AuditEvents::subject($log);
+                            $details = \App\Support\AuditEvents::details($log);
+                        @endphp
+                        <li wire:key="log-{{ $log->id }}" class="flex gap-4 px-4 py-4 sm:px-5">
+                            <x-icon-circle :icon="$event['icon']" :tone="$event['tone']" />
+                            <div class="min-w-0 flex-1">
+                                <p class="text-ink">
+                                    <span class="font-medium">{{ $log->actor?->name ?? __('System / deleted account') }}</span>
+                                    <span class="text-ink-soft">{{ mb_strtolower(mb_substr($event['label'], 0, 1)).mb_substr($event['label'], 1) }}</span>
+                                </p>
+                                <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-muted">
+                                    <time datetime="{{ $log->created_at->toIso8601String() }}" title="{{ $log->created_at->format('j M Y, g:i:s a') }}">{{ $log->created_at->format('g:i a') }}</time>
+                                    @if ($subject)
+                                        <span>{{ $subject }}</span>
+                                    @endif
+                                    @foreach ($details as $detail)
+                                        <span>{{ $detail }}</span>
+                                    @endforeach
+                                </div>
+                            </div>
+                            <x-meta class="hidden shrink-0 self-start font-mono text-xs md:inline-flex">{{ $log->action }}</x-meta>
+                        </li>
+                    @endforeach
+                </ol>
+            </section>
+        @empty
+            <x-empty-state illustration="search" :heading="__('No activity matches your filters.')" />
+        @endforelse
+
+        {{ $logs->links() }}
     </div>
 </div>

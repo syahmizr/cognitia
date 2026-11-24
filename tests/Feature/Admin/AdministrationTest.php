@@ -118,3 +118,14 @@ test('non-administrators cannot open the user list or audit log', function () {
     $this->actingAs($parent)->get(route('admin.audit-log'))->assertForbidden();
     $this->actingAs($parent)->get(route('admin.observation-prompts'))->assertForbidden();
 });
+
+test('audit entries read as plain sentences, and unknown codes still read sensibly', function () {
+    [, $child] = parentWithChild();
+    AuditLog::record('child.created', $child, $child->id);
+    AuditLog::record('custom.thing_happened');
+
+    Livewire::actingAs(User::factory()->admin()->create())->test(AuditLogIndex::class)
+        ->assertSee('created a child profile')
+        ->assertSee('Child profile #'.$child->id)
+        ->assertSee('custom thing happened');
+});

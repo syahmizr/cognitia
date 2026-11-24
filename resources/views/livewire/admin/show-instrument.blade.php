@@ -7,7 +7,7 @@
     <x-page-header :eyebrow="__('Knowledge base')" :heading="$version->name"
         :subheading="__('Version :version · :language · ages :min–:max months', ['version' => $version->version_label, 'language' => strtoupper($version->language), 'min' => $version->min_age_months, 'max' => $version->max_age_months])">
         <x-slot:actions>
-            <flux:badge :color="$version->status->color()">{{ $version->status->label() }}</flux:badge>
+            <x-meta>status->color()">{{ $version->status->label() }}</x-meta>
             @if ($version->isEditable())
                 <flux:button variant="danger" size="sm" wire:click="deleteDraft" wire:confirm="{{ __('Delete this draft?') }}">{{ __('Delete draft') }}</flux:button>
                 <flux:modal.trigger name="activate-version">
@@ -49,9 +49,9 @@
         <div class="flex flex-wrap items-center gap-2">
             <flux:heading>{{ __('Permission for electronic use') }}</flux:heading>
             @if ($version->permission_reference)
-                <flux:badge size="sm" color="green" icon="check">{{ __('Recorded') }}</flux:badge>
+                <x-meta>{{ __('Recorded') }}</x-meta>
             @else
-                <flux:badge size="sm" color="amber">{{ __('Not recorded') }}</flux:badge>
+                <x-meta>{{ __('Not recorded') }}</x-meta>
             @endif
         </div>
         <form wire:submit="savePermission" class="space-y-4">
@@ -82,7 +82,7 @@
                             <div class="mt-1 text-xs text-ink-muted">{{ $item->example_text }}</div>
                         @endif
                     </flux:table.cell>
-                    <flux:table.cell><flux:badge size="sm" :color="$item->risk_answer === \App\Enums\AnswerValue::Yes ? 'amber' : 'zinc'">{{ $item->risk_answer->label() }}</flux:badge></flux:table.cell>
+                    <flux:table.cell><x-meta>risk_answer === \App\Enums\AnswerValue::Yes ? 'amber' : 'zinc'">{{ $item->risk_answer->label() }}</x-meta></flux:table.cell>
                     @if ($version->isEditable())
                         <flux:table.cell align="end">
                             <flux:button size="sm" variant="ghost" icon="pencil" wire:click="editItem({{ $item->id }})" />

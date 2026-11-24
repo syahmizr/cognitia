@@ -31,10 +31,16 @@
             </div>
             <ul class="space-y-3">
                 @forelse ($recentActivity as $log)
+                    @php
+                        $event = \App\Support\AuditEvents::describe($log);
+                    @endphp
                     <li class="flex items-start justify-between gap-3 text-sm" wire:key="activity-{{ $log->id }}">
-                        <div class="min-w-0">
-                            <code class="rounded-md bg-surface-sunken px-1.5 py-0.5 font-mono text-xs text-ink-soft">{{ $log->action }}</code>
-                            <div class="mt-1 truncate text-xs text-ink-muted">{{ $log->actor?->name ?? __('System') }}</div>
+                        <div class="flex min-w-0 gap-3">
+                            <x-icon-circle :icon="$event['icon']" :tone="$event['tone']" size="sm" />
+                            <div class="min-w-0">
+                                <div class="text-ink">{{ $event['label'] }}</div>
+                                <div class="truncate text-ink-muted">{{ $log->actor?->name ?? __('System') }}</div>
+                            </div>
                         </div>
                         <span class="shrink-0 text-xs text-ink-muted">{{ $log->created_at->diffForHumans(short: true) }}</span>
                     </li>
@@ -104,9 +110,9 @@
                 <p class="mt-1 text-sm text-ink-muted">{{ __('Version :version · :language · ages :min–:max months', ['version' => $activeInstrument->version_label, 'language' => strtoupper($activeInstrument->language), 'min' => $activeInstrument->min_age_months, 'max' => $activeInstrument->max_age_months]) }}</p>
                 <div class="mt-3">
                     @if ($activeInstrument->permission_reference)
-                        <flux:badge color="green" size="sm" icon="check">{{ __('Electronic-use permission recorded') }}</flux:badge>
+                        <x-meta>{{ __('Electronic-use permission recorded') }}</x-meta>
                     @else
-                        <flux:badge color="amber" size="sm" icon="exclamation-circle">{{ __('Permission for electronic use not recorded') }}</flux:badge>
+                        <x-meta>{{ __('Permission for electronic use not recorded') }}</x-meta>
                     @endif
                 </div>
                 <flux:button :href="route('admin.instruments.show', $activeInstrument)" size="sm" class="mt-4" icon-trailing="arrow-right" wire:navigate>{{ __('Checklist items') }}</flux:button>

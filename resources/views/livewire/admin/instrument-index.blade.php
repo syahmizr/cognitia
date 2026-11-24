@@ -18,7 +18,7 @@
                         <div class="text-xs font-normal text-ink-muted">{{ $version->code }}</div>
                     </flux:table.cell>
                     <flux:table.cell>{{ strtoupper($version->language) }}</flux:table.cell>
-                    <flux:table.cell><flux:badge size="sm" :color="$version->status->color()">{{ $version->status->label() }}</flux:badge></flux:table.cell>
+                    <flux:table.cell><x-meta>status->color()">{{ $version->status->label() }}</x-meta></flux:table.cell>
                     <flux:table.cell>{{ trans_choice(':count assessment|:count assessments', $version->assessments_count) }}</flux:table.cell>
                     <flux:table.cell align="end">
                         <flux:button size="sm" variant="ghost" :href="route('admin.instruments.show', $version)" wire:navigate>{{ __('Open') }}</flux:button>

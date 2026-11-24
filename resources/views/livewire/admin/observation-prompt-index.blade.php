@@ -22,7 +22,7 @@
                     <div class="flex flex-wrap items-center gap-2">
                         <flux:heading>{{ $item->area }}</flux:heading>
                         @unless ($item->is_active)
-                            <flux:badge size="sm">{{ __('Hidden') }}</flux:badge>
+                            <x-meta>{{ __('Hidden') }}</x-meta>
                         @endunless
                     </div>
                     <flux:text class="text-sm">{{ $item->prompt }}</flux:text>

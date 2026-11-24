@@ -18,7 +18,7 @@
                         <div class="text-xs font-normal text-ink-muted">{{ $ruleSet->version_label }} · {{ $ruleSet->instrument_code }}</div>
                     </flux:table.cell>
                     <flux:table.cell>{{ $ruleSet->rules_count }}</flux:table.cell>
-                    <flux:table.cell><flux:badge size="sm" :color="$ruleSet->status->color()">{{ $ruleSet->status->label() }}</flux:badge></flux:table.cell>
+                    <flux:table.cell><x-meta>status->color()">{{ $ruleSet->status->label() }}</x-meta></flux:table.cell>
                     <flux:table.cell>{{ trans_choice(':count assessment|:count assessments', $ruleSet->assessments_count) }}</flux:table.cell>
                     <flux:table.cell align="end">
                         <flux:button size="sm" variant="ghost" :href="route('admin.rule-sets.show', $ruleSet)" wire:navigate>{{ __('Open') }}</flux:button>

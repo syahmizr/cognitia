@@ -17,9 +17,9 @@
 
     <div class="c-card mb-4 flex flex-wrap items-center gap-2 p-3">
         <div class="min-w-56 flex-1">
-            <flux:input wire:model.live.debounce.400ms="search" icon="magnifying-glass" :placeholder="__('Search name or email…')" clearable />
+            <flux:input wire:model.live.debounce.400ms="search" icon="magnifying-glass" :placeholder="__('Search name or email…')" clearable :aria-label="__('Search name or email')" />
         </div>
-        <flux:select wire:model.live="role" class="w-48">
+        <flux:select wire:model.live="role" class="w-48" :aria-label="__('Role')">
             <flux:select.option value="">{{ __('All roles') }}</flux:select.option>
             <flux:select.option value="admin">{{ __('Administrator') }}</flux:select.option>
             @foreach ($roles as $roleOption)
@@ -27,7 +27,7 @@
             @endforeach
             <flux:select.option value="unlinked">{{ __('Not linked to a child') }}</flux:select.option>
         </flux:select>
-        <flux:select wire:model.live="status" class="w-40">
+        <flux:select wire:model.live="status" class="w-40" :aria-label="__('Account status')">
             <flux:select.option value="">{{ __('Any status') }}</flux:select.option>
             <flux:select.option value="active">{{ __('Active') }}</flux:select.option>
             <flux:select.option value="suspended">{{ __('Suspended') }}</flux:select.option>
@@ -57,21 +57,21 @@
                             </div>
                         </flux:table.cell>
                         <flux:table.cell>
-                            <flux:badge size="sm" :color="$account->isAdmin() ? 'violet' : ($account->activeMembership ? 'teal' : 'zinc')">{{ $account->roleLabel() }}</flux:badge>
+                            <x-meta>isAdmin() ? 'violet' : ($account->activeMembership ? 'teal' : 'zinc')">{{ $account->roleLabel() }}</x-meta>
                         </flux:table.cell>
                         <flux:table.cell>
                             @if ($account->hasVerifiedEmail())
-                                <flux:badge size="sm" color="green" icon="check">{{ __('Verified') }}</flux:badge>
+                                <x-meta>{{ __('Verified') }}</x-meta>
                             @else
-                                <flux:badge size="sm" color="amber" icon="exclamation-circle">{{ __('Unverified') }}</flux:badge>
+                                <x-meta>{{ __('Unverified') }}</x-meta>
                             @endif
                         </flux:table.cell>
                         <flux:table.cell>{{ $account->created_at?->format('j M Y') }}</flux:table.cell>
                         <flux:table.cell>
                             @if ($account->isSuspended())
-                                <flux:badge size="sm" color="red" icon="no-symbol">{{ __('Suspended') }}</flux:badge>
+                                <x-meta>{{ __('Suspended') }}</x-meta>
                             @else
-                                <flux:badge size="sm" color="green" icon="check-circle">{{ __('Active') }}</flux:badge>
+                                <x-meta>{{ __('Active') }}</x-meta>
                             @endif
                         </flux:table.cell>
                         <flux:table.cell align="end">

@@ -7,7 +7,7 @@
     <x-page-header :eyebrow="__('Knowledge base')" :heading="$ruleSet->name"
         :subheading="__('Version :version · instrument :code', ['version' => $ruleSet->version_label, 'code' => $ruleSet->instrument_code])">
         <x-slot:actions>
-            <flux:badge :color="$ruleSet->status->color()">{{ $ruleSet->status->label() }}</flux:badge>
+            <x-meta>{{ $ruleSet->status->label() }}</x-meta>
             @if ($ruleSet->isEditable())
                 <flux:button variant="danger" size="sm" wire:click="deleteDraft" wire:confirm="{{ __('Delete this draft?') }}">{{ __('Delete draft') }}</flux:button>
                 <flux:modal.trigger name="activate-rule-set">
@@ -51,58 +51,81 @@
         <flux:text class="mb-6 text-sm">{{ __('Source: :source', ['source' => $ruleSet->source_reference]) }}</flux:text>
     @endif
 
-    <flux:heading size="lg" class="mb-3">{{ __('Rules (evaluated in priority order)') }}</flux:heading>
+    <h2 class="mb-1 text-xl text-ink">{{ __('Rules (evaluated in priority order)') }}</h2>
+    <p class="mb-4 text-sm text-ink-muted">{{ __('Each rule is stored as data and read by the inference engine. No code is stored or run from the database.') }}</p>
 
-    <div class="space-y-4">
+    <ol class="space-y-4">
         @foreach ($ruleSet->rules as $rule)
-            <flux:card wire:key="rule-{{ $rule->id }}" class="space-y-3">
-                <div class="flex flex-wrap items-center gap-2">
-                    <flux:badge size="sm" color="teal">{{ $rule->code }}</flux:badge>
-                    <flux:badge size="sm">{{ $rule->stage->label() }}</flux:badge>
-                    <flux:heading>{{ $rule->name }}</flux:heading>
-                    <flux:text class="ms-auto text-xs">{{ __('Priority :priority', ['priority' => $rule->priority]) }}</flux:text>
+            <li wire:key="rule-{{ $rule->id }}" class="rounded-[1.5rem] border border-line bg-surface p-5 sm:p-6">
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+                    <span class="flex size-8 items-center justify-center rounded-full bg-home-soft font-display text-sm text-home-ink tabular-nums" title="{{ __('Priority :priority', ['priority' => $rule->priority]) }}">{{ $rule->priority }}</span>
+                    <h3 class="font-display text-lg text-ink">{{ $rule->name }}</h3>
+                    <span class="ms-auto flex flex-wrap gap-2">
+                        <x-meta>{{ $rule->stage->label() }}</x-meta>
+                        <x-meta class="font-mono text-xs">{{ $rule->code }}</x-meta>
+                    </span>
                 </div>
 
-                <div class="rounded-lg bg-surface-muted p-3 font-mono text-sm">
-                    <div><span class="font-semibold text-teal-700 dark:text-teal-300">IF</span></div>
+                <p class="mt-4 text-[1.0625rem] leading-relaxed text-ink">
+                    <span class="font-medium text-home-ink">{{ __('When') }}</span>
                     @foreach ($rule->conditions as $condition)
-                        <div class="flex items-center gap-2 ps-4" wire:key="condition-{{ $condition->id }}">
-                            @if (! $loop->first)<span class="font-semibold text-teal-700 dark:text-teal-300">AND</span>@endif
-                            <span>{{ $condition->describe() }}</span>
-                            @if ($ruleSet->isEditable())
-                                <flux:button size="xs" variant="ghost" icon="pencil" wire:click="editCondition({{ $condition->id }})" />
-                            @endif
-                        </div>
+                        @if (! $loop->first) <span class="font-medium text-home-ink">{{ __('and') }}</span> @endif
+                        <span class="rounded-md bg-surface-muted px-1.5 py-0.5">{{ $condition->describe() }}</span>
                     @endforeach
-                    <div><span class="font-semibold text-teal-700 dark:text-teal-300">THEN</span></div>
-                    <div class="ps-4">
-                        @if ($rule->stage !== \App\Enums\RuleStage::Followup){{ $rule->concludes_risk_level->label() }} · @endif{{ $rule->concludes_outcome->label() }} · {{ __('recommendation :code', ['code' => $rule->recommendation->code]) }}
-                    </div>
-                </div>
+                    <span class="font-medium text-home-ink">{{ __('the result is') }}</span>
+                    @if ($rule->stage !== \App\Enums\RuleStage::Followup)
+                        <x-status :risk="$rule->concludes_risk_level" />,
+                    @endif
+                    <span class="font-medium">{{ mb_strtolower($rule->concludes_outcome->label()) }}</span>,
+                    <span class="font-medium text-home-ink">{{ __('and the parent sees') }}</span>
+                    <span>“{{ $rule->recommendation->title }}”.</span>
+                </p>
 
-                <flux:text class="text-sm">{{ $rule->explanation }}</flux:text>
+                <p class="mt-3 text-[0.9375rem] text-ink-soft">{{ $rule->explanation }}</p>
                 @if ($rule->source_reference)
-                    <flux:text class="text-xs">{{ __('Source: :source', ['source' => $rule->source_reference]) }}</flux:text>
+                    <p class="mt-1 text-sm text-ink-muted">{{ __('Source: :source', ['source' => $rule->source_reference]) }}</p>
                 @endif
-            </flux:card>
-        @endforeach
-    </div>
 
-    <flux:heading size="lg" class="mt-10 mb-3">{{ __('Recommendations') }}</flux:heading>
+                <details class="c-help mt-4 rounded-xl bg-surface-muted">
+                    <summary class="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-3 text-sm font-medium text-ink">
+                        <flux:icon.chevron-down variant="micro" class="c-help-chevron size-4" aria-hidden="true" />{{ $ruleSet->isEditable() ? __('Formal rule and editing') : __('Formal rule') }}
+                    </summary>
+                    <div class="px-3 pb-3 font-mono text-sm">
+                        <div class="font-semibold text-home-ink">IF</div>
+                        @foreach ($rule->conditions as $condition)
+                            <div class="flex items-center gap-2 ps-4" wire:key="condition-{{ $condition->id }}">
+                                @if (! $loop->first)<span class="font-semibold text-home-ink">AND</span>@endif
+                                <span>{{ $condition->describe() }}</span>
+                                @if ($ruleSet->isEditable())
+                                    <flux:button size="xs" variant="ghost" icon="pencil" wire:click="editCondition({{ $condition->id }})" :aria-label="__('Edit condition')" />
+                                @endif
+                            </div>
+                        @endforeach
+                        <div class="font-semibold text-home-ink">THEN</div>
+                        <div class="ps-4">
+                            @if ($rule->stage !== \App\Enums\RuleStage::Followup){{ $rule->concludes_risk_level->label() }}, @endif{{ $rule->concludes_outcome->label() }}, {{ __('recommendation :code', ['code' => $rule->recommendation->code]) }}
+                        </div>
+                    </div>
+                </details>
+            </li>
+        @endforeach
+    </ol>
+
+    <h2 class="mt-12 mb-4 text-xl text-ink">{{ __('Recommendations') }}</h2>
 
     <div class="grid gap-4 md:grid-cols-2">
         @foreach ($ruleSet->recommendations as $recommendation)
-            <flux:card wire:key="recommendation-{{ $recommendation->id }}" class="space-y-2">
+            <article wire:key="recommendation-{{ $recommendation->id }}" class="space-y-2 rounded-[1.5rem] border border-line bg-surface p-5">
                 <div class="flex items-center gap-2">
-                    <flux:badge size="sm">{{ $recommendation->code }}</flux:badge>
+                    <x-meta class="font-mono text-xs">{{ $recommendation->code }}</x-meta>
                     @if ($ruleSet->isEditable())
-                        <flux:button size="xs" variant="ghost" icon="pencil" class="ms-auto" wire:click="editRecommendation({{ $recommendation->id }})" />
+                        <flux:button size="xs" variant="ghost" icon="pencil" class="ms-auto" wire:click="editRecommendation({{ $recommendation->id }})" :aria-label="__('Edit recommendation')" />
                     @endif
                 </div>
-                <flux:heading>{{ $recommendation->title }}</flux:heading>
-                <flux:text class="text-sm">{{ $recommendation->explanation }}</flux:text>
-                <flux:text class="text-sm">{{ $recommendation->recommendation_text }}</flux:text>
-            </flux:card>
+                <h3 class="font-display text-lg text-ink">{{ $recommendation->title }}</h3>
+                <p class="text-[0.9375rem] text-ink-soft">{{ $recommendation->explanation }}</p>
+                <p class="text-[0.9375rem] text-ink-soft">{{ $recommendation->recommendation_text }}</p>
+            </article>
         @endforeach
     </div>
 
