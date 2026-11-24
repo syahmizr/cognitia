@@ -1,5 +1,12 @@
+/* Hallmark · shape: app screen · genre: editorial · theme: Ink (deal 1/3, seed screening-companion-parents-toddlers-5f4c·5deecca1·2026-11-24·r0) · redesign: full
+ * nav: a top bar of four sections with section tabs beneath, a bottom bar on phones; the administrator keeps the sidebar · signature: the child's story as a ruled list under one next step · states: empty, full, error (forms) · ink: paper
+ * axes: light/grotesk-sans/chromatic-teal · posture: restrained · modes: light+dark · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, an app keeps familiar chrome; the home page carries the change by leading with one next step and the child's story instead of tiles */
+/* Hallmark · waive 22 · ink and greys at zero chroma · the parent pages print a child's records in plain black, the way a clinic letter is printed */
+
 @import 'tailwindcss';
 @import '../../vendor/livewire/flux/dist/flux.css';
+@import './tokens.css';
 
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
@@ -7,228 +14,6 @@
 @source '../../vendor/livewire/flux/stubs/**/*.blade.php';
 
 @custom-variant dark (&:where(.dark, .dark *));
-
-/*
- * ─────────────────────────────────────────────────────────────────────────────
- *  Cognitia design tokens
- *
- *  Every colour, font, radius, shadow and motion value used by the interface is
- *  defined here. Views use the Tailwind utilities generated from these tokens
- *  (bg-surface, text-ink-muted, border-line, bg-success-soft, rounded-xl …), so
- *  changing a token restyles the whole application, Flux components included.
- *
- *  Brand palette: deep teal #285F55 · sage #A9C8B9 · warm ivory #F5F4EE
- *                 soft lavender #DCD7F3 · warm peach #F1C6AE
- * ─────────────────────────────────────────────────────────────────────────────
- */
-@theme {
-    /* Typography: DM Sans for headings and emphasis, Inter for body and forms (self-hosted by Vite). */
-    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
-    --font-display: 'DM Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
-
-    /* Neutrals: warm greys with a hint of green. Replaces zinc everywhere, including inside Flux. */
-    --color-zinc-50: #f5f4ee;
-    --color-zinc-100: #ecebe4;
-    --color-zinc-200: #dedcd3;
-    --color-zinc-300: #c7c8be;
-    --color-zinc-400: #979d96;
-    --color-zinc-500: #677069;
-    --color-zinc-600: #4d5752;
-    --color-zinc-700: #34403c;
-    --color-zinc-800: #222d2a;
-    --color-zinc-900: #18211f;
-    --color-zinc-950: #0f1716;
-
-    /* Primary: deep teal, built around #285F55 (teal-700). */
-    --color-teal-50: #eef6f2;
-    --color-teal-100: #d9ebe2;
-    --color-teal-200: #bcd9cb;
-    --color-teal-300: #96c2ae;
-    --color-teal-400: #6ea78f;
-    --color-teal-500: #4e8b75;
-    --color-teal-600: #387461;
-    --color-teal-700: #285f55;
-    --color-teal-800: #224e46;
-    --color-teal-900: #1d413b;
-    --color-teal-950: #0f2622;
-
-    /* Secondary accents. */
-    --color-sage-50: #f3f8f5;
-    --color-sage-100: #e4eee9;
-    --color-sage-200: #cfe0d7;
-    --color-sage-300: #a9c8b9;
-    --color-sage-400: #86ae9b;
-    --color-sage-500: #67917e;
-    --color-sage-600: #507665;
-    --color-sage-700: #415f52;
-    --color-sage-800: #374e45;
-    --color-sage-900: #2e413a;
-    --color-sage-950: #18241f;
-
-    --color-lavender-50: #f6f5fc;
-    --color-lavender-100: #edebf9;
-    --color-lavender-200: #dcd7f3;
-    --color-lavender-300: #c3bbe9;
-    --color-lavender-400: #a397da;
-    --color-lavender-500: #8577c9;
-    --color-lavender-600: #6d5db3;
-    --color-lavender-700: #5a4c96;
-    --color-lavender-800: #4a3f7a;
-    --color-lavender-900: #3d3563;
-    --color-lavender-950: #221d3b;
-
-    --color-peach-50: #fdf6f2;
-    --color-peach-100: #fbeadf;
-    --color-peach-200: #f1c6ae;
-    --color-peach-300: #e9a888;
-    --color-peach-400: #df8a63;
-    --color-peach-500: #d06f45;
-    --color-peach-600: #b45736;
-    --color-peach-700: #93452d;
-    --color-peach-800: #773a29;
-    --color-peach-900: #623225;
-    --color-peach-950: #361811;
-
-    /* Surfaces and text (light mode; dark values are set below). */
-    --color-canvas: #f5f4ee;
-    --color-surface: #ffffff;
-    --color-surface-muted: #f9f8f4;
-    --color-surface-sunken: #ecebe4;
-    --color-line: #e4e2da;
-    --color-line-strong: #c7c8be;
-    --color-ink: #172020;
-    --color-ink-soft: #3b4542;
-    --color-ink-muted: #5f6863;
-
-    /* Primary action colour used by Flux (buttons, links, focus rings, checked controls). */
-    --color-accent: #285f55;
-    --color-accent-content: #285f55;
-    --color-accent-foreground: #ffffff;
-    --color-accent-soft: #eef6f2;
-
-    /* Status colours. Always pair them with an icon or text: colour is never the only signal. */
-    --color-success: #2f7a58;
-    --color-success-soft: #e6f3ec;
-    --color-success-line: #bcdcca;
-    --color-success-ink: #1f5c41;
-
-    --color-warning: #b7791f;
-    --color-warning-soft: #fbf1dd;
-    --color-warning-line: #eed49b;
-    --color-warning-ink: #7a4f0c;
-
-    --color-danger: #b4433a;
-    --color-danger-soft: #fbe9e6;
-    --color-danger-line: #efc2bb;
-    --color-danger-ink: #8d2f28;
-
-    --color-info: #2f6a91;
-    --color-info-soft: #e6f0f7;
-    --color-info-line: #bfd5e6;
-    --color-info-ink: #22506f;
-
-    --color-pending: #6d5db3;
-    --color-pending-soft: #efedfa;
-    --color-pending-line: #d6d0f0;
-    --color-pending-ink: #4a3f7a;
-
-    /* Radius: cards 16px, buttons and inputs 10px. Flux reads the same scale. */
-    --radius-md: 0.5rem;
-    --radius-lg: 0.625rem;
-    --radius-xl: 1rem;
-    --radius-2xl: 1.25rem;
-    --radius-3xl: 1.75rem;
-
-    /* Soft, warm shadows. */
-    --shadow-xs: 0 1px 2px 0 rgb(23 32 32 / 0.04);
-    --shadow-sm: 0 1px 2px 0 rgb(23 32 32 / 0.04), 0 2px 6px -2px rgb(23 32 32 / 0.06);
-    --shadow-md: 0 2px 4px -2px rgb(23 32 32 / 0.05), 0 8px 20px -6px rgb(23 32 32 / 0.10);
-    --shadow-lg: 0 4px 10px -4px rgb(23 32 32 / 0.06), 0 18px 40px -12px rgb(23 32 32 / 0.16);
-    --shadow-xl: 0 8px 16px -8px rgb(23 32 32 / 0.08), 0 30px 60px -20px rgb(23 32 32 / 0.22);
-
-    /* Motion: most transitions 150–250 ms. */
-    --default-transition-duration: 180ms;
-    --default-transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
-    --ease-out: cubic-bezier(0.2, 0, 0, 1);
-
-    --animate-enter: enter 260ms cubic-bezier(0.2, 0, 0, 1) both;
-    --animate-fade-in: fade-in 200ms ease-out both;
-    --animate-pop: pop 220ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
-
-    @keyframes enter {
-        from {
-            opacity: 0;
-            transform: translateY(6px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    }
-
-    @keyframes fade-in {
-        from {
-            opacity: 0;
-        }
-        to {
-            opacity: 1;
-        }
-    }
-
-    @keyframes pop {
-        0% {
-            transform: scale(0.96);
-        }
-        100% {
-            transform: scale(1);
-        }
-    }
-}
-
-/* Dark mode has its own surfaces, borders and accents: it is not an inverted light theme. */
-@layer theme {
-    .dark {
-        --color-canvas: #101817;
-        --color-surface: #18211f;
-        --color-surface-muted: #1c2624;
-        --color-surface-sunken: #0c1312;
-        --color-line: #2a3633;
-        --color-line-strong: #3d4a46;
-        --color-ink: #eef2ef;
-        --color-ink-soft: #cdd5d1;
-        --color-ink-muted: #9aa59f;
-
-        --color-accent: #86c5af;
-        --color-accent-content: #a6d8c5;
-        --color-accent-foreground: #0d1715;
-        --color-accent-soft: rgb(134 197 175 / 0.12);
-
-        --color-success: #6cc495;
-        --color-success-soft: rgb(108 196 149 / 0.12);
-        --color-success-line: rgb(108 196 149 / 0.28);
-        --color-success-ink: #a3dcbd;
-
-        --color-warning: #e3b45c;
-        --color-warning-soft: rgb(227 180 92 / 0.12);
-        --color-warning-line: rgb(227 180 92 / 0.30);
-        --color-warning-ink: #f0cf91;
-
-        --color-danger: #ec8a7f;
-        --color-danger-soft: rgb(236 138 127 / 0.12);
-        --color-danger-line: rgb(236 138 127 / 0.30);
-        --color-danger-ink: #f5b8b0;
-
-        --color-info: #7fb4dc;
-        --color-info-soft: rgb(127 180 220 / 0.12);
-        --color-info-line: rgb(127 180 220 / 0.30);
-        --color-info-ink: #b4d3ea;
-
-        --color-pending: #b4a9e6;
-        --color-pending-soft: rgb(180 169 230 / 0.13);
-        --color-pending-line: rgb(180 169 230 / 0.30);
-        --color-pending-ink: #d4cdf3;
-    }
-}
 
 @layer base {
     *,
@@ -239,17 +24,24 @@
         border-color: var(--color-line, currentColor);
     }
 
+    html,
+    body {
+        overflow-x: clip;
+    }
+
     html {
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
-        text-rendering: optimizeLegibility;
+        scroll-padding-top: 8rem;
+        scrollbar-color: var(--color-muted) var(--color-paper);
     }
 
     body {
         background-color: var(--color-canvas);
         color: var(--color-ink);
-        font-feature-settings: 'cv11', 'ss01';
-        transition: background-color 200ms ease, color 200ms ease;
+        font-size: 1rem;
+        line-height: 1.55;
+        caret-color: var(--color-signal);
     }
 
     h1,
@@ -258,24 +50,31 @@
     h4,
     [data-flux-heading] {
         font-family: var(--font-display);
-        letter-spacing: -0.012em;
+        letter-spacing: -0.015em;
+        font-synthesis: none;
+        overflow-wrap: break-word;
+        min-width: 0;
+        text-wrap: balance;
+    }
+
+    p {
+        text-wrap: pretty;
     }
 
     ::selection {
-        background-color: var(--color-teal-200);
-        color: var(--color-teal-950);
+        background-color: var(--color-signal-soft);
+        color: var(--color-signal-soft-ink);
     }
 
-    .dark ::selection {
-        background-color: var(--color-teal-800);
-        color: var(--color-teal-50);
-    }
-
-    /* Visible keyboard focus on every interactive element. */
-    :where(a, button, summary, [role='button'], [role='tab'], [tabindex]):focus-visible {
-        outline: 2px solid var(--color-accent);
+    /* Visible keyboard focus on every interactive element, drawn at once. */
+    :where(a, button, summary, input, select, textarea, [role='button'], [role='tab'], [tabindex]):focus-visible {
+        outline: 2px solid var(--color-focus);
         outline-offset: 2px;
         border-radius: var(--radius-md);
+    }
+
+    a:hover {
+        text-decoration-color: var(--color-signal);
     }
 }
 
@@ -293,19 +92,37 @@
     @apply !mb-0 !leading-tight;
 }
 
+/* Field edges at 3:1; focus is an outline, never a border change. */
+input[data-flux-control],
+textarea[data-flux-control],
+select[data-flux-control] {
+    border-color: var(--color-edge);
+}
+
+input:focus-visible[data-flux-control],
+textarea:focus-visible[data-flux-control],
+select:focus-visible[data-flux-control],
 input:focus[data-flux-control],
 textarea:focus[data-flux-control],
 select:focus[data-flux-control] {
-    @apply outline-hidden ring-2 ring-accent/40 ring-offset-0 border-accent;
+    outline: 2px solid var(--color-focus);
+    outline-offset: -1px;
+    box-shadow: none;
 }
 
 [data-flux-button] {
-    transition-property: color, background-color, border-color, box-shadow, transform;
-    transition-duration: 160ms;
+    font-weight: 600;
+    transition-property: color, background-color, border-color, transform;
+    transition-duration: 120ms;
 }
 
 [data-flux-button]:active:not(:disabled) {
-    transform: translateY(0.5px) scale(0.99);
+    transform: translateY(1px);
+}
+
+[data-flux-button]:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
 }
 
 /* Wordmark. */
@@ -318,83 +135,125 @@ select:focus[data-flux-control] {
     color: var(--color-ink);
 }
 
-/* Sidebar: brand-tinted active item with a leading indicator. */
+/* Administrator sidebar: the current item is ink on a paper well. */
 [data-flux-sidebar-item] {
-    font-weight: 500;
+    font-weight: 400;
 }
 
 [data-flux-sidebar-item][data-current] {
-    background-color: var(--color-accent-soft);
-    color: var(--color-teal-800);
+    background-color: var(--color-surface-sunken);
+    color: var(--color-ink);
+    font-weight: 600;
     border-color: transparent;
     box-shadow: none;
 }
 
-[data-flux-sidebar-item][data-current]::before {
-    content: '';
-    position: absolute;
-    inset-inline-start: -0.5rem;
-    top: 0.45rem;
-    bottom: 0.45rem;
-    width: 3px;
-    border-radius: 9999px;
-    background-color: var(--color-accent);
+/* ── Reusable interface patterns ──────────────────────────────────────────── */
+
+/* A well: paper-2 with a hairline edge, flat. */
+.c-card {
+    @apply rounded-xl border border-line bg-surface;
 }
 
-.dark [data-flux-sidebar-item][data-current] {
-    color: var(--color-accent-content);
+/* An interactive well: the edge and the paper step on hover; nothing moves. */
+.c-card-link {
+    @apply rounded-xl border border-line bg-surface transition-colors hover:border-line-strong hover:bg-surface-muted;
 }
 
-[data-flux-sidebar-collapsed-desktop] [data-flux-sidebar-item][data-current]::before {
+/* A plain label (the older views' section labels), sentence case and untracked. */
+.c-eyebrow {
+    @apply text-sm text-ink-muted;
+}
+
+/* Older hero surfaces become a plain well. */
+.c-hero-gradient {
+    background-color: var(--color-surface-muted);
+}
+
+.c-dots {
     display: none;
 }
 
-/* Cards: a touch more breathing room and the warm shadow. */
-[data-flux-card] {
-    transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+/* A ruled list: an ink rule on top, hairlines between the rows. */
+.c-ruled {
+    border-top: 1px solid var(--color-ink);
 }
 
-/* ── Reusable interface patterns ──────────────────────────────────────────── */
-
-/* Surface card used by custom components. */
-.c-card {
-    @apply rounded-xl border border-line bg-surface shadow-xs;
+.c-ruled > * + * {
+    border-top: 1px solid var(--color-line);
 }
 
-/* Interactive card: lifts slightly on hover. */
-.c-card-link {
-    @apply rounded-xl border border-line bg-surface shadow-xs transition hover:-translate-y-px hover:border-line-strong hover:shadow-md;
+/* Tags carry state and nothing else. */
+.c-tag {
+    @apply inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap;
+    background-color: var(--color-surface-sunken);
+    color: var(--color-ink);
 }
 
-/* Section eyebrow label. */
-.c-eyebrow {
-    @apply text-xs font-semibold uppercase tracking-[0.08em] text-ink-muted;
+.c-tag-in {
+    background-color: var(--color-signal-soft);
+    color: var(--color-signal-soft-ink);
 }
 
-/* Gentle brand gradient used for hero surfaces. */
-.c-hero-gradient {
-    background:
-        radial-gradient(120% 90% at 100% 0%, rgb(220 215 243 / 0.55) 0%, transparent 55%),
-        radial-gradient(90% 80% at 0% 100%, rgb(241 198 174 / 0.35) 0%, transparent 55%),
-        linear-gradient(180deg, #ffffff 0%, #f7f7f1 100%);
+.c-tag-out {
+    background-color: transparent;
+    box-shadow: inset 0 0 0 1px var(--color-line-strong);
+    color: var(--color-ink-soft);
 }
 
-.dark .c-hero-gradient {
-    background:
-        radial-gradient(120% 90% at 100% 0%, rgb(109 93 179 / 0.18) 0%, transparent 55%),
-        radial-gradient(90% 80% at 0% 100%, rgb(180 87 54 / 0.12) 0%, transparent 55%),
-        linear-gradient(180deg, #18211f 0%, #131c1a 100%);
+.c-tag-on {
+    background-color: var(--color-ink);
+    color: var(--color-paper);
 }
 
-/* Subtle dotted background for illustrations. */
-.c-dots {
-    background-image: radial-gradient(var(--color-line-strong) 1px, transparent 1px);
-    background-size: 18px 18px;
+.c-tag-alert {
+    background-color: var(--color-error-soft);
+    color: var(--color-error-ink);
+}
+
+/* Graphics: a progress ring that draws itself and a gauge marker that settles into place (both still under reduced motion). */
+@keyframes c-ring-draw {
+    from {
+        stroke-dashoffset: 100;
+    }
+}
+
+@keyframes c-marker-in {
+    from {
+        opacity: 0;
+        scale: 0.4;
+    }
+}
+
+.c-ring-draw {
+    animation: c-ring-draw 800ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.c-marker-in {
+    animation: c-marker-in 420ms cubic-bezier(0.16, 1, 0.3, 1) 200ms both;
+}
+
+/* Help panels: a native disclosure with our own chevron. */
+.c-help > summary {
+    list-style: none;
+    cursor: pointer;
+}
+
+.c-help > summary::-webkit-details-marker {
+    display: none;
+}
+
+.c-help[open] .c-help-chevron {
+    rotate: 180deg;
+}
+
+.c-help-chevron {
+    transition: rotate 220ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* Page-loading feedback for wire:navigate. */
 #nprogress .bar {
-    background: var(--color-accent) !important;
+    background: var(--color-ink) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -411,11 +270,12 @@ select:focus[data-flux-control] {
 @media print {
     [data-flux-sidebar],
     [data-flux-header],
+    [data-app-chrome],
     .print\:hidden {
         display: none !important;
     }
 
     body {
-        background: #ffffff !important;
+        background: var(--color-paper) !important;
     }
 }

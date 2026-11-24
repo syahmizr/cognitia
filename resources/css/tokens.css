@@ -1,0 +1,290 @@
+/*
+ * Cognitia design tokens (Hallmark theme: Ink).
+ *
+ * White paper, a black with no hue, Epilogue for everything, hairline rules and one teal that
+ * means "in" or "done". Views use the Tailwind utilities generated here (bg-canvas, text-ink,
+ * border-line, bg-signal-soft …), and Flux reads the same tokens, so one change restyles the app.
+ */
+@theme {
+    --font-sans: 'Epilogue', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Epilogue', ui-sans-serif, system-ui, sans-serif;
+
+    /* Base roles. Dark values are re-derived below, never inverted. */
+    --color-paper: oklch(99.5% 0.003 100);
+    --color-paper-2: oklch(97% 0.004 100);
+    --color-paper-3: oklch(94% 0.006 100);
+    --color-ink: oklch(16% 0 0);
+    --color-ink-2: oklch(28% 0 0);
+    --color-muted: oklch(44% 0 0);
+    --color-rule: oklch(89% 0.004 100);
+    --color-rule-2: oklch(93.5% 0.003 100);
+    --color-rule-strong: oklch(80% 0.004 100);
+    --color-edge: oklch(60% 0 0);
+    --color-signal: oklch(50% 0.095 188);
+    --color-signal-soft: oklch(93% 0.05 190);
+    --color-signal-soft-ink: oklch(27% 0.045 190);
+    --color-signal-line: oklch(84% 0.06 190);
+    --color-focus: oklch(50% 0.095 188);
+    --color-error: oklch(52% 0.19 27);
+    --color-error-soft: oklch(96% 0.025 27);
+    --color-error-line: oklch(86% 0.07 27);
+    --color-error-ink: oklch(42% 0.15 27);
+
+    /* Friendly category tints, always paired with an icon and a word: teal for screening, sand for observations, sky for appointments. */
+    --color-sand: oklch(72% 0.11 75);
+    --color-sand-soft: oklch(95.5% 0.035 85);
+    --color-sand-ink: oklch(40% 0.08 65);
+    --color-sky-soft: oklch(95.5% 0.025 240);
+    --color-sky-ink: oklch(40% 0.09 250);
+
+    /* The project's role names, mapped onto Ink. */
+    --color-canvas: var(--color-paper);
+    --color-surface: var(--color-paper);
+    --color-surface-muted: var(--color-paper-2);
+    --color-surface-sunken: var(--color-paper-3);
+    --color-line: var(--color-rule);
+    --color-line-strong: var(--color-rule-strong);
+    --color-ink-soft: var(--color-ink-2);
+    --color-ink-muted: var(--color-muted);
+
+    /* The primary control is ink-filled; teal is a state, never a fill. */
+    --color-accent: var(--color-ink);
+    --color-accent-content: var(--color-ink);
+    --color-accent-foreground: var(--color-paper);
+    --color-accent-ink: var(--color-paper);
+    --color-accent-soft: var(--color-signal-soft);
+
+    /* Status roles. Teal means in or done; everything else is an outline in ink; red is kept for errors and a high result. */
+    --color-success: var(--color-signal);
+    --color-success-soft: var(--color-signal-soft);
+    --color-success-line: var(--color-signal-line);
+    --color-success-ink: var(--color-signal-soft-ink);
+    --color-warning: var(--color-ink-2);
+    --color-warning-soft: var(--color-paper-2);
+    --color-warning-line: var(--color-rule-strong);
+    --color-warning-ink: var(--color-ink);
+    --color-danger: var(--color-error);
+    --color-danger-soft: var(--color-error-soft);
+    --color-danger-line: var(--color-error-line);
+    --color-danger-ink: var(--color-error-ink);
+    --color-info: var(--color-ink-2);
+    --color-info-soft: var(--color-paper-2);
+    --color-info-line: var(--color-rule);
+    --color-info-ink: var(--color-ink);
+    --color-pending: var(--color-ink-2);
+    --color-pending-soft: var(--color-paper-2);
+    --color-pending-line: var(--color-rule);
+    --color-pending-ink: var(--color-ink);
+
+    /* Absolutes are tinted, so Flux's own white and black surfaces stay on the paper (same in both modes). */
+    --color-white: oklch(99.5% 0.003 100);
+    --color-black: oklch(16% 0 0);
+
+    /* Neutrals with no hue (Flux reads zinc for borders, muted text and dark surfaces). */
+    --color-zinc-50: oklch(97% 0.004 100);
+    --color-zinc-100: oklch(94% 0.005 100);
+    --color-zinc-200: oklch(89% 0.004 100);
+    --color-zinc-300: oklch(80% 0.003 100);
+    --color-zinc-400: oklch(64% 0.002 100);
+    --color-zinc-500: oklch(50% 0 0);
+    --color-zinc-600: oklch(44% 0 0);
+    --color-zinc-700: oklch(34% 0 0);
+    --color-zinc-800: oklch(25% 0.002 100);
+    --color-zinc-900: oklch(20% 0.003 100);
+    --color-zinc-950: oklch(16% 0.003 100);
+
+    /* The one teal. */
+    --color-teal-50: oklch(97% 0.02 190);
+    --color-teal-100: oklch(93% 0.05 190);
+    --color-teal-200: oklch(87% 0.065 190);
+    --color-teal-300: oklch(79% 0.08 189);
+    --color-teal-400: oklch(69% 0.09 188);
+    --color-teal-500: oklch(59% 0.095 188);
+    --color-teal-600: oklch(50% 0.095 188);
+    --color-teal-700: oklch(43% 0.085 188);
+    --color-teal-800: oklch(36% 0.07 189);
+    --color-teal-900: oklch(29% 0.055 190);
+    --color-teal-950: oklch(22% 0.04 190);
+
+    /* Flux and older views name other palettes: green means in (teal), the rest print in ink. */
+    --color-green-50: var(--color-teal-50);
+    --color-green-100: var(--color-teal-100);
+    --color-green-200: var(--color-teal-200);
+    --color-green-300: var(--color-teal-300);
+    --color-green-400: var(--color-teal-400);
+    --color-green-500: var(--color-teal-500);
+    --color-green-600: var(--color-teal-600);
+    --color-green-700: var(--color-teal-700);
+    --color-green-800: var(--color-teal-800);
+    --color-green-900: var(--color-teal-900);
+    --color-green-950: var(--color-teal-950);
+    --color-emerald-50: var(--color-teal-50);
+    --color-emerald-100: var(--color-teal-100);
+    --color-emerald-200: var(--color-teal-200);
+    --color-emerald-300: var(--color-teal-300);
+    --color-emerald-400: var(--color-teal-400);
+    --color-emerald-500: var(--color-teal-500);
+    --color-emerald-600: var(--color-teal-600);
+    --color-emerald-700: var(--color-teal-700);
+    --color-emerald-800: var(--color-teal-800);
+    --color-emerald-900: var(--color-teal-900);
+    --color-emerald-950: var(--color-teal-950);
+    --color-amber-50: var(--color-zinc-50);
+    --color-amber-100: var(--color-zinc-100);
+    --color-amber-200: var(--color-zinc-200);
+    --color-amber-300: var(--color-zinc-300);
+    --color-amber-400: var(--color-zinc-400);
+    --color-amber-500: var(--color-zinc-500);
+    --color-amber-600: var(--color-zinc-600);
+    --color-amber-700: var(--color-zinc-700);
+    --color-amber-800: var(--color-zinc-800);
+    --color-amber-900: var(--color-zinc-900);
+    --color-amber-950: var(--color-zinc-950);
+    --color-yellow-50: var(--color-zinc-50);
+    --color-yellow-100: var(--color-zinc-100);
+    --color-yellow-200: var(--color-zinc-200);
+    --color-yellow-300: var(--color-zinc-300);
+    --color-yellow-400: var(--color-zinc-400);
+    --color-yellow-500: var(--color-zinc-500);
+    --color-yellow-600: var(--color-zinc-600);
+    --color-yellow-700: var(--color-zinc-700);
+    --color-yellow-800: var(--color-zinc-800);
+    --color-yellow-900: var(--color-zinc-900);
+    --color-yellow-950: var(--color-zinc-950);
+    --color-orange-50: var(--color-zinc-50);
+    --color-orange-100: var(--color-zinc-100);
+    --color-orange-200: var(--color-zinc-200);
+    --color-orange-300: var(--color-zinc-300);
+    --color-orange-400: var(--color-zinc-400);
+    --color-orange-500: var(--color-zinc-500);
+    --color-orange-600: var(--color-zinc-600);
+    --color-orange-700: var(--color-zinc-700);
+    --color-orange-800: var(--color-zinc-800);
+    --color-orange-900: var(--color-zinc-900);
+    --color-orange-950: var(--color-zinc-950);
+    --color-lime-50: var(--color-teal-50);
+    --color-lime-100: var(--color-teal-100);
+    --color-lime-200: var(--color-teal-200);
+    --color-lime-300: var(--color-teal-300);
+    --color-lime-400: var(--color-teal-400);
+    --color-lime-500: var(--color-teal-500);
+    --color-lime-600: var(--color-teal-600);
+    --color-lime-700: var(--color-teal-700);
+    --color-lime-800: var(--color-teal-800);
+    --color-lime-900: var(--color-teal-900);
+    --color-lime-950: var(--color-teal-950);
+    --color-blue-50: var(--color-zinc-50);
+    --color-blue-100: var(--color-zinc-100);
+    --color-blue-200: var(--color-zinc-200);
+    --color-blue-300: var(--color-zinc-300);
+    --color-blue-400: var(--color-zinc-400);
+    --color-blue-500: var(--color-zinc-500);
+    --color-blue-600: var(--color-zinc-600);
+    --color-blue-700: var(--color-zinc-700);
+    --color-blue-800: var(--color-zinc-800);
+    --color-blue-900: var(--color-zinc-900);
+    --color-blue-950: var(--color-zinc-950);
+    --color-sage-50: var(--color-zinc-50);
+    --color-sage-100: var(--color-zinc-100);
+    --color-sage-200: var(--color-zinc-200);
+    --color-sage-300: var(--color-zinc-300);
+    --color-sage-400: var(--color-zinc-400);
+    --color-sage-500: var(--color-zinc-500);
+    --color-sage-600: var(--color-zinc-600);
+    --color-sage-700: var(--color-zinc-700);
+    --color-sage-800: var(--color-zinc-800);
+    --color-sage-900: var(--color-zinc-900);
+    --color-sage-950: var(--color-zinc-950);
+    --color-lavender-50: var(--color-zinc-50);
+    --color-lavender-100: var(--color-zinc-100);
+    --color-lavender-200: var(--color-zinc-200);
+    --color-lavender-300: var(--color-zinc-300);
+    --color-lavender-400: var(--color-zinc-400);
+    --color-lavender-500: var(--color-zinc-500);
+    --color-lavender-600: var(--color-zinc-600);
+    --color-lavender-700: var(--color-zinc-700);
+    --color-lavender-800: var(--color-zinc-800);
+    --color-lavender-900: var(--color-zinc-900);
+    --color-lavender-950: var(--color-zinc-950);
+    --color-peach-50: var(--color-zinc-50);
+    --color-peach-100: var(--color-zinc-100);
+    --color-peach-200: var(--color-zinc-200);
+    --color-peach-300: var(--color-zinc-300);
+    --color-peach-400: var(--color-zinc-400);
+    --color-peach-500: var(--color-zinc-500);
+    --color-peach-600: var(--color-zinc-600);
+    --color-peach-700: var(--color-zinc-700);
+    --color-peach-800: var(--color-zinc-800);
+    --color-peach-900: var(--color-zinc-900);
+    --color-peach-950: var(--color-zinc-950);
+
+    /* Type: a fixed 1.2 ratio from a 16px body, for app screens. */
+    --text-lg: 1.2rem;
+    --text-xl: 1.44rem;
+    --text-2xl: 1.728rem;
+    --text-3xl: 2.074rem;
+    --tracking-display: -0.03em;
+
+    /* Shape: 10px controls, 12px wells, pills for tags. */
+    --radius-md: 0.5rem;
+    --radius-lg: 0.625rem;
+    --radius-xl: 0.75rem;
+    --radius-2xl: 0.75rem;
+    --radius-3xl: 0.75rem;
+
+    /* The paper stays flat: a shadow only under what floats (menus, dialogs). */
+    --shadow-xs: 0 0 0 0 transparent;
+    --shadow-sm: 0 0 0 0 transparent;
+    --shadow-md: 0 0 0 0 transparent;
+    --shadow-lg: 0 20px 40px oklch(20% 0 0 / 0.16);
+    --shadow-xl: 0 20px 40px oklch(20% 0 0 / 0.16);
+
+    /* Motion is state only. */
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+    --default-transition-duration: 120ms;
+    --default-transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    --animate-enter: none;
+    --animate-fade-in: fade-in 120ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    --animate-pop: none;
+
+    @keyframes fade-in {
+        from {
+            opacity: 0;
+        }
+        to {
+            opacity: 1;
+        }
+    }
+}
+
+/* Dark mode: the same system re-derived (lighter elevation, softer teal), never inverted. */
+@layer theme {
+    .dark {
+        --color-paper: oklch(17% 0.006 100);
+        --color-paper-2: oklch(20.5% 0.006 100);
+        --color-paper-3: oklch(24% 0.006 100);
+        --color-ink: oklch(95% 0.004 100);
+        --color-ink-2: oklch(85% 0.004 100);
+        --color-muted: oklch(72% 0.004 100);
+        --color-rule: oklch(31% 0.005 100);
+        --color-rule-2: oklch(26% 0.005 100);
+        --color-rule-strong: oklch(40% 0.005 100);
+        --color-edge: oklch(56% 0.004 100);
+        --color-signal: oklch(72% 0.075 188);
+        --color-signal-soft: oklch(30% 0.045 190);
+        --color-signal-soft-ink: oklch(91% 0.04 190);
+        --color-signal-line: oklch(42% 0.055 190);
+        --color-focus: oklch(72% 0.075 188);
+        --color-error: oklch(72% 0.13 27);
+        --color-error-soft: oklch(28% 0.05 27);
+        --color-error-line: oklch(42% 0.08 27);
+        --color-error-ink: oklch(88% 0.06 27);
+        --color-sand: oklch(78% 0.1 80);
+        --color-sand-soft: oklch(30% 0.045 75);
+        --color-sand-ink: oklch(90% 0.06 85);
+        --color-sky-soft: oklch(30% 0.045 245);
+        --color-sky-ink: oklch(90% 0.045 240);
+    }
+}

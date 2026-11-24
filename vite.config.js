@@ -12,14 +12,9 @@ export default defineConfig({
             ],
             refresh: true,
             fonts: [
-                bunny('Inter', {
-                    weights: [400, 500, 600],
-                    preload: [{ weight: 400 }, { weight: 500 }],
-                    optimizedFallbacks: false,
-                }),
-                bunny('DM Sans', {
-                    weights: [500, 600, 700],
-                    preload: [{ weight: 600 }],
+                bunny('Epilogue', {
+                    weights: [400, 600, 700],
+                    preload: [{ weight: 400 }, { weight: 700 }],
                     optimizedFallbacks: false,
                 }),
             ],
