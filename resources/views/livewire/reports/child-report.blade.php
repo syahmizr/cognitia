@@ -28,7 +28,7 @@
             <ul class="mt-5 space-y-4 text-sm">
                 <li class="flex gap-3">
                     <x-notice-icon tone="teal" icon="user" size="sm" />
-                    <div><p class="font-medium text-ink">{{ __('Child details') }}</p><p class="text-ink-muted">{{ $child->display_name }} · {{ __('born :date (:age months)', ['date' => $child->date_of_birth->format('j M Y'), 'age' => $ageInMonths]) }}</p></div>
+                    <div><p class="font-medium text-ink">{{ __('Child details') }}</p><p class="text-ink-muted">{{ $child->display_name }}, {{ __('born :date (:age months)', ['date' => $child->date_of_birth->format('j M Y'), 'age' => $ageInMonths]) }}</p></div>
                 </li>
                 <li class="flex gap-3">
                     <x-notice-icon tone="info" icon="clipboard-document-check" size="sm" />

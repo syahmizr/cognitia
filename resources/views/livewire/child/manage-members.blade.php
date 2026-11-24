@@ -38,7 +38,7 @@
 
         <div class="grid gap-3 md:grid-cols-2">
             <div class="c-card flex items-center gap-4 p-4">
-                <flux:avatar circle :name="auth()->user()->name" :initials="auth()->user()->initials()" color="teal" />
+                <flux:avatar circle :name="auth()->user()->name" :initials="auth()->user()->initials()" />
                 <div class="min-w-0 flex-1">
                     <div class="flex flex-wrap items-center gap-2">
                         <span class="truncate font-medium text-ink">{{ auth()->user()->name }}</span>
@@ -46,7 +46,7 @@
                     </div>
                     <div class="mt-1 flex flex-wrap items-center gap-2 text-xs text-ink-muted">
                         <x-source-badge role="parent" />
-                        <span>{{ __('Owner · full access') }}</span>
+                        <span>{{ __('Owner, full access') }}</span>
                     </div>
                 </div>
                 <flux:icon.lock-closed variant="mini" class="text-ink-muted" />
@@ -63,12 +63,12 @@
                             <x-source-badge :role="$member->role" />
                             @if ($member->relationship_label)<span>{{ $member->relationship_label }}</span>@endif
                         </div>
-                        <dl class="mt-3 grid grid-cols-2 gap-2 text-xs">
-                            <div class="rounded-lg bg-surface-muted px-2.5 py-1.5">
+                        <dl class="mt-3 grid grid-cols-2 gap-4 border-t border-line pt-3 text-sm">
+                            <div>
                                 <dt class="text-ink-muted">{{ __('Since') }}</dt>
                                 <dd class="font-medium text-ink">{{ $member->joined_at->format('j M Y') }}</dd>
                             </div>
-                            <div class="rounded-lg bg-surface-muted px-2.5 py-1.5">
+                            <div>
                                 <dt class="text-ink-muted">{{ __('Last activity') }}</dt>
                                 <dd class="font-medium text-ink">{{ $memberActivity ? \Illuminate\Support\Carbon::parse($memberActivity->getAttribute('last_submitted_at'))->diffForHumans() : __('No observations yet') }}</dd>
                             </div>
@@ -138,11 +138,9 @@
                         <x-notice-icon :tone="$status->color()" :icon="$status->icon()" size="sm" />
                         <div class="min-w-0 flex-1">
                             <div class="truncate text-sm font-medium text-ink">{{ $invitation->email }}</div>
-                            <div class="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-ink-muted">
-                                <span>{{ $invitation->role->label() }}@if ($invitation->relationship_label) · {{ $invitation->relationship_label }}@endif</span>
-                                <span aria-hidden="true">·</span>
+                            <div class="mt-0.5 flex flex-wrap items-center gap-x-4 text-sm text-ink-muted">
+                                <span>{{ $invitation->role->label() }}@if ($invitation->relationship_label), {{ $invitation->relationship_label }}@endif</span>
                                 <span>{{ __('Sent :date', ['date' => $invitation->created_at?->format('j M Y')]) }}</span>
-                                <span aria-hidden="true">·</span>
                                 <span>{{ $status === \App\Enums\InvitationStatus::Expired ? __('Expired :date', ['date' => $invitation->expires_at->format('j M Y')]) : __('Expires :date', ['date' => $invitation->expires_at->format('j M Y')]) }}</span>
                             </div>
                         </div>

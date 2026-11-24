@@ -1,6 +1,6 @@
 <div class="mx-auto w-full max-w-3xl animate-enter">
-    <x-page-header :eyebrow="$instrument ? $instrument->name : __('Screening')" :heading="__('M-CHAT-R screening')" icon="clipboard-document-check"
-        :subheading="__('A guided, parent-report screening checklist for :name.', ['name' => $child->display_name])" />
+    <x-page-header :heading="__('M-CHAT-R screening')"
+        :subheading="__('A guided, parent-report screening checklist for :name.', ['name' => $child->display_name]).($instrument ? ' '.$instrument->name.'.' : '')" />
 
     <flux:error name="screening" class="mb-4" />
 
@@ -9,7 +9,7 @@
         <div class="c-card p-4">
             <div class="c-eyebrow">{{ __('Child') }}</div>
             <div class="mt-3 flex items-center gap-3">
-                <flux:avatar size="sm" circle :name="$child->display_name" color="teal" />
+                <flux:avatar size="sm" circle :name="$child->display_name" />
                 <div class="min-w-0">
                     <div class="truncate font-semibold text-ink">{{ $child->display_name }}</div>
                     <div class="text-sm text-ink-muted">{{ __(':age months old', ['age' => $ageInMonths]) }}</div>
@@ -24,7 +24,7 @@
                     <flux:icon :name="$isEligible ? 'check-circle' : 'exclamation-triangle'" variant="mini" />
                     {{ $isEligible ? __('Eligible') : __('Not eligible') }}
                 </div>
-                <div class="text-sm text-ink-muted">{{ __('Valid for :min–:max months', ['min' => $instrument->min_age_months, 'max' => $instrument->max_age_months]) }}</div>
+                <div class="text-sm text-ink-muted">{{ __('Valid for :min to :max months', ['min' => $instrument->min_age_months, 'max' => $instrument->max_age_months]) }}</div>
                 @if ($window)
                     <div class="mt-1 text-xs text-ink-muted">
                         @if ($ageInMonths < $instrument->min_age_months)
@@ -100,7 +100,7 @@
                     <flux:badge color="amber" icon="pause-circle">{{ __(':done of :total answered', ['done' => $draft->responses_count, 'total' => $itemCount]) }}</flux:badge>
                 </div>
                 <div class="mt-5 h-2.5 overflow-hidden rounded-full bg-surface-sunken" role="progressbar" aria-valuemin="0" aria-valuemax="{{ $itemCount }}" aria-valuenow="{{ $draft->responses_count }}">
-                    <div class="h-full rounded-full bg-linear-to-r from-teal-500 to-teal-700 transition-all duration-500 dark:from-teal-500 dark:to-teal-300" style="width: {{ $draftPercent }}%"></div>
+                    <div class="h-full rounded-full bg-ink" style="width: {{ $draftPercent }}%"></div>
                 </div>
             </div>
             <div class="flex flex-wrap gap-2 border-t border-line p-4">
@@ -140,7 +140,7 @@
 
                 @if ($instrument->instructions)
                     <div class="mt-5 rounded-xl border border-line bg-surface-muted p-4">
-                        <div class="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ink-muted"><flux:icon.book-open variant="micro" />{{ __('Official instructions') }}</div>
+                        <div class="mb-2 flex items-center gap-2 text-sm font-semibold text-ink"><flux:icon.book-open variant="micro" />{{ __('Official instructions') }}</div>
                         <div class="whitespace-pre-line text-sm leading-relaxed text-ink-soft">{{ $instrument->instructions }}</div>
                     </div>
                 @endif

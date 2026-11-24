@@ -1,6 +1,6 @@
 <div class="mx-auto w-full max-w-3xl animate-enter">
     <x-page-header :eyebrow="__('M-CHAT-R/F Follow-Up')" :heading="__('Record M-CHAT-R/F Follow-Up results')"
-        :subheading="__('Screening of :date · score :score/20 (medium risk)', ['date' => $assessment->completed_at?->format('j M Y'), 'score' => $assessment->total_score])">
+        :subheading="__('Screening of :date, score :score/20 (medium risk)', ['date' => $assessment->completed_at?->format('j M Y'), 'score' => $assessment->total_score])">
         <x-slot:actions>
             <flux:button :href="route('assessments.show', $assessment)" variant="ghost" icon="arrow-left" wire:navigate>{{ __('Screening result') }}</flux:button>
         </x-slot:actions>

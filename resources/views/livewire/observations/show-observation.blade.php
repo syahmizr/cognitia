@@ -21,7 +21,7 @@
         <dl class="grid gap-px bg-line sm:grid-cols-2">
             <div class="bg-surface px-6 py-4">
                 <dt class="c-eyebrow">{{ __('Environment') }}</dt>
-                <dd class="mt-1 flex items-center gap-2 font-medium text-ink"><flux:icon :name="$report->environment->icon()" variant="mini" class="text-accent-content" />{{ $report->environment->label() }}@if ($report->environment_detail) · {{ $report->environment_detail }}@endif</dd>
+                <dd class="mt-1 flex items-center gap-2 font-medium text-ink"><flux:icon :name="$report->environment->icon()" variant="mini" class="text-accent-content" />{{ $report->environment->label() }}@if ($report->environment_detail), {{ $report->environment_detail }}@endif</dd>
             </div>
             <div class="bg-surface px-6 py-4">
                 <dt class="c-eyebrow">{{ __('Date observed') }}</dt>

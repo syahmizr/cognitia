@@ -68,7 +68,7 @@
                         @foreach ($shownEnvironments as $environment)
                             @php($entries = $row['cells'][$environment->value])
                             <div class="bg-surface p-4">
-                                <div class="mb-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                                <div class="mb-3 flex items-center gap-1.5 text-sm font-semibold text-ink">
                                     <flux:icon :name="$environment->icon()" variant="micro" />{{ $environment->label() }}
                                 </div>
                                 @forelse ($entries as $entry)
@@ -76,7 +76,7 @@
                                         <p class="text-sm leading-relaxed text-ink-soft">{{ \App\Services\Observations\ObservationComparison::excerpt($entry['text']) }}</p>
                                         <a href="{{ route('observations.show', $entry['report']) }}" wire:navigate class="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-ink-muted hover:text-ink">
                                             <x-source-badge :role="$entry['report']->observer_role" />
-                                            <span>{{ $entry['report']->observer_name }} · {{ $entry['report']->observed_on->format('j M Y') }}</span>
+                                            <span>{{ $entry['report']->observer_name }}, {{ $entry['report']->observed_on->format('j M Y') }}</span>
                                         </a>
                                     </div>
                                 @empty

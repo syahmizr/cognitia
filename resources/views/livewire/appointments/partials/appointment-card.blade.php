@@ -1,9 +1,9 @@
 <div wire:key="appointment-{{ $appointment->id }}" class="c-card p-4 sm:p-5">
     <div class="flex flex-wrap items-start gap-4">
         <div class="flex w-16 shrink-0 flex-col items-center overflow-hidden rounded-xl border border-line text-center">
-            <span class="w-full bg-accent py-0.5 text-[11px] font-semibold uppercase tracking-wide text-accent-foreground">{{ $appointment->scheduled_at->format('M') }}</span>
-            <span class="pt-1 font-display text-2xl font-semibold leading-tight text-ink">{{ $appointment->scheduled_at->format('j') }}</span>
-            <span class="pb-1 text-[11px] text-ink-muted">{{ $appointment->scheduled_at->format('Y') }}</span>
+            <span class="w-full bg-ink py-0.5 text-xs font-semibold text-canvas">{{ $appointment->scheduled_at->format('M') }}</span>
+            <span class="pt-1 font-display text-2xl leading-tight font-bold text-ink tabular-nums">{{ $appointment->scheduled_at->format('j') }}</span>
+            <span class="pb-1 text-xs text-ink-muted tabular-nums">{{ $appointment->scheduled_at->format('Y') }}</span>
         </div>
 
         <div class="min-w-0 flex-1">
@@ -16,9 +16,7 @@
                 @endif
             </div>
             <p class="mt-1 text-sm text-ink-soft">
-                {{ $appointment->scheduled_at->format('l, g:i a') }}
-                @if ($appointment->provider) · {{ $appointment->provider }}@endif
-                @if ($appointment->location) · {{ $appointment->location }}@endif
+                {{ collect([$appointment->scheduled_at->format('l, g:i a'), $appointment->provider, $appointment->location])->filter()->implode(', ') }}
             </p>
             @if ($appointment->assessment)
                 <p class="mt-0.5 text-xs text-ink-muted">{{ __('For the screening of :date', ['date' => $appointment->assessment->completed_at?->format('j M Y')]) }}</p>

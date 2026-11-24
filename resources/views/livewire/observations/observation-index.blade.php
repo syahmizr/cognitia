@@ -41,7 +41,7 @@
     <div class="space-y-3 transition-opacity" wire:loading.class="opacity-60" wire:target="search,role,environment,sort,clearFilters">
         @forelse ($reports as $report)
             <a href="{{ route('observations.show', $report) }}" wire:navigate wire:key="report-{{ $report->id }}" class="c-card-link flex gap-4 p-5">
-                <x-notice-icon :tone="match ($report->observer_role) { \App\Enums\ChildMemberRole::Educator => 'lavender', \App\Enums\ChildMemberRole::Caregiver => 'peach', \App\Enums\ChildMemberRole::OtherObserver => 'sage', default => 'teal' }" :icon="$report->environment->icon()" class="max-sm:hidden" />
+                <x-icon-circle :icon="$report->environment->icon()" tone="sand" size="lg" class="max-sm:hidden" />
                 <div class="min-w-0 flex-1">
                     <div class="flex flex-wrap items-center gap-2 text-sm">
                         <x-source-badge :role="$report->observer_role" />
@@ -54,7 +54,7 @@
                         @endif
                         <time class="ms-auto text-xs text-ink-muted" datetime="{{ $report->observed_on->toDateString() }}">{{ $report->observed_on->format('j M Y') }}</time>
                     </div>
-                    <div class="mt-1 text-xs text-ink-muted">{{ $report->environment->label() }}@if ($report->environment_detail) · {{ $report->environment_detail }}@endif</div>
+                    <div class="mt-1 flex items-center gap-1.5 text-sm text-ink-muted"><flux:icon :name="$report->environment->icon()" variant="micro" class="size-4 sm:hidden" aria-hidden="true" />{{ $report->environment->label() }}@if ($report->environment_detail), {{ $report->environment_detail }}@endif</div>
                     <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-ink-soft">{{ $report->responses->first()?->response ?? $report->content }}</p>
                     @if ($report->responses_count > 0)
                         <div class="mt-3 flex flex-wrap gap-1.5">

@@ -14,9 +14,9 @@
     {{-- Header --}}
     <div class="mb-6 flex flex-wrap items-start justify-between gap-3">
         <div class="min-w-0">
-            <div class="c-eyebrow">{{ $instrument->name }}</div>
-            <h1 class="mt-1 font-display text-xl font-semibold tracking-tight text-ink sm:text-2xl">{{ __('M-CHAT-R screening for :name', ['name' => $child->display_name]) }}</h1>
-            <p class="mt-1 text-sm text-ink-muted">{{ __('Answers are saved automatically. You can leave and resume at any time.') }}</p>
+            <h1 class="font-display text-2xl font-bold tracking-[-0.03em] text-ink sm:text-3xl">{{ __('M-CHAT-R screening for :name', ['name' => $child->display_name]) }}</h1>
+            <p class="mt-1 text-sm text-ink-muted">{{ $instrument->name }}</p>
+            <p class="mt-1 text-base text-ink-soft">{{ __('Answers are saved automatically. You can leave and resume at any time.') }}</p>
         </div>
         <flux:button :href="route('screening.create')" size="sm" icon="pause" wire:navigate>{{ __('Save & exit') }}</flux:button>
     </div>

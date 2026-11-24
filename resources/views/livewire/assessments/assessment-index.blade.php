@@ -25,7 +25,7 @@
         <div class="c-card mb-6 p-6">
             <div class="mb-5">
                 <h2 class="font-display text-base font-semibold text-ink">{{ __('M-CHAT-R total score over time') }}</h2>
-                <p class="text-sm text-ink-muted">{{ __('Dashed lines mark the published score bands (0–2 low, 3–7 medium, 8–20 high).') }}</p>
+                <p class="text-sm text-ink-muted">{{ __('Dashed lines mark the published score bands (0 to 2 low, 3 to 7 medium, 8 to 20 high).') }}</p>
             </div>
             <x-bar-chart :items="$chartItems" :max="20" unit="/20" :label="__('M-CHAT-R total score per screening')"
                 :bands="[['value' => 2.5, 'label' => __('Low ≤ 2')], ['value' => 7.5, 'label' => __('Medium ≤ 7')]]" />
@@ -65,20 +65,21 @@
             @forelse ($assessments as $assessment)
                 <a href="{{ route('assessments.show', $assessment) }}" wire:navigate wire:key="assessment-{{ $assessment->id }}" class="c-card-link flex flex-wrap items-center gap-x-5 gap-y-3 p-4 sm:p-5">
                     <div class="w-20 shrink-0">
-                        <div class="font-display text-2xl font-semibold leading-none text-ink">{{ $assessment->total_score }}<span class="text-sm font-normal text-ink-muted">/20</span></div>
-                        <div class="mt-1 text-[11px] text-ink-muted">{{ __('score') }}</div>
+                        <div class="font-display text-3xl leading-none font-bold text-ink tabular-nums">{{ $assessment->total_score }}<span class="text-sm font-normal text-ink-muted">/20</span></div>
+                        <div class="mt-1 text-sm text-ink-muted">{{ __('score') }}</div>
                     </div>
                     <div class="min-w-48 flex-1">
                         <div class="flex flex-wrap items-center gap-2">
-                            <span class="font-medium text-ink">{{ $assessment->completed_at?->format('j F Y') }}</span>
+                            <span class="flex items-center gap-1.5 font-semibold text-ink"><flux:icon.calendar variant="micro" class="size-4 text-ink-muted" aria-hidden="true" />{{ $assessment->completed_at?->format('j F Y') }}</span>
                             @if ($assessment->risk_level)
                                 <flux:badge size="sm" :color="$assessment->risk_level->color()" :icon="$assessment->risk_level->icon()">{{ $assessment->risk_level->label() }}</flux:badge>
                             @endif
                         </div>
-                        <div class="mt-1 text-sm text-ink-muted">{{ $assessment->finalOutcome()?->label() }}</div>
-                        <div class="mt-1 text-xs text-ink-muted">{{ __(':age months', ['age' => $assessment->child_age_months]) }} · {{ $assessment->instrumentVersion?->version_label }}</div>
+                        <div class="mt-1 text-sm text-ink-soft">{{ $assessment->finalOutcome()?->label() }}</div>
+                        <x-score-gauge :score="$assessment->total_score" compact class="mt-3 max-w-64" />
+                        <div class="mt-2 text-sm text-ink-muted">{{ __(':age months', ['age' => $assessment->child_age_months]) }}, {{ $assessment->instrumentVersion?->version_label }}</div>
                     </div>
-                    <span class="flex items-center gap-1 text-sm font-medium text-accent-content">{{ __('View') }}<flux:icon.chevron-right variant="mini" /></span>
+                    <span class="flex items-center gap-1 text-sm font-semibold text-ink">{{ __('View') }}<flux:icon.chevron-right variant="mini" aria-hidden="true" /></span>
                 </a>
             @empty
                 <x-empty-state icon="funnel" :heading="__('No screenings match these filters')" :description="__('Try a different risk level or date range.')">

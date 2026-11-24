@@ -7,7 +7,6 @@ use App\Actions\Members\RevokeMembership;
 use App\Enums\ChildMemberRole;
 use App\Enums\InvitationStatus;
 use App\Livewire\Concerns\ResolvesLinkedChild;
-use App\Models\Assessment;
 use App\Models\ChildInvitation;
 use App\Models\ChildMember;
 use App\Models\ChildProfile;
@@ -15,6 +14,7 @@ use App\Models\InstrumentVersion;
 use App\Models\User;
 use App\Services\History\DevelopmentalTimeline;
 use App\Services\Notifications\NextStepNotices;
+use App\Services\Screening\FollowupTracker;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Title;
@@ -110,8 +110,7 @@ class Dashboard extends Component
     private function parentData(ChildProfile $child, User $user, ?InstrumentVersion $instrument, int $ageInMonths): array
     {
         $notices = app(NextStepNotices::class);
-        $completed = $child->assessments()->completed()->with('followupResult')->latest('completed_at')->get();
-        $latest = $completed->first();
+        $latest = $child->assessments()->completed()->with('followupResult')->latest('completed_at')->first();
         $draft = $child->assessments()->inProgress()->withCount('responses')->first();
         $pendingInvitations = $child->invitations()->where('status', InvitationStatus::Pending)->where('expires_at', '>', now())->count();
 
@@ -121,18 +120,11 @@ class Dashboard extends Component
             'latestAssessment' => $latest,
             'draft' => $draft,
             'itemCount' => $instrument?->items()->count() ?? 20,
-            'assessmentCount' => $completed->count(),
-            'observationCount' => $child->observationReports()->count(),
             'observers' => $observers,
             'pendingInvitationCount' => $pendingInvitations,
-            'recentObservations' => $child->observationReports()->latest('submitted_at')->limit(4)->get(),
-            'timeline' => app(DevelopmentalTimeline::class)->for($child)->take(5),
+            'timeline' => app(DevelopmentalTimeline::class)->for($child)->take(8),
+            'followupStatus' => $latest !== null ? app(FollowupTracker::class)->statusFor($latest) : null,
             'eligibilityWindow' => $instrument?->eligibilityWindowFor($child),
-            'scoreHistory' => $completed->reverse()->take(-6)->map(fn (Assessment $assessment): array => [
-                'label' => $assessment->completed_at?->format('M Y') ?? '',
-                'value' => (int) $assessment->total_score,
-                'detail' => $assessment->risk_level?->label(),
-            ])->values()->all(),
             'notifications' => $notices->forParent($child, $instrument, $ageInMonths, $latest, $draft, $pendingInvitations, $notices->newObservationCount($child, $user)),
         ];
     }
@@ -148,13 +140,10 @@ class Dashboard extends Component
         $lastReport = (clone $ownReports)->latest('submitted_at')->first();
 
         return [
-            'observationCount' => (clone $ownReports)->count(),
-            'lastReport' => $lastReport,
             'recentObservations' => (clone $ownReports)->latest('submitted_at')->limit(5)->get(),
             'environmentHint' => $membership->role === ChildMemberRole::Educator
                 ? __('As an educator, your observations from childcare or school show how :name behaves with other children and in group routines.', ['name' => $child->display_name])
                 : __('As a caregiver, your observations from daily routines show how :name communicates, plays and responds at home or in care.', ['name' => $child->display_name]),
-            'environmentsUsed' => (clone $ownReports)->distinct()->pluck('environment')->map(fn ($environment) => $environment->label())->all(),
             'notifications' => app(NextStepNotices::class)->forObserver($child, $lastReport),
         ];
     }

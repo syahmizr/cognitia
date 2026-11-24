@@ -14,7 +14,7 @@
             @foreach ($pathways as $pathway)
                 @php($status = $pathway['status'])
                 <div wire:key="pathway-{{ $pathway['assessment']->id }}" class="c-card p-4">
-                    <div class="c-eyebrow">{{ __('Screening :date · :risk', ['date' => $pathway['assessment']->completed_at?->format('j M Y'), 'risk' => $pathway['assessment']->risk_level?->label()]) }}</div>
+                    <div class="text-sm font-semibold text-ink">{{ __('Screening of :date, :risk', ['date' => $pathway['assessment']->completed_at?->format('j M Y'), 'risk' => $pathway['assessment']->risk_level?->label()]) }}</div>
                     <div class="mt-2"><flux:badge size="sm" :color="$status['tone']">{{ $status['label'] }}</flux:badge></div>
                     <p class="mt-2 text-sm text-ink-muted">{{ $status['description'] }}</p>
                     @if ($status['type'] && ! $status['appointment'])
@@ -83,7 +83,7 @@
                 <flux:select wire:model="assessment_id" :label="__('Related screening (optional)')">
                     <flux:select.option value="">{{ __('None') }}</flux:select.option>
                     @foreach ($assessments as $assessmentOption)
-                        <flux:select.option :value="$assessmentOption->id">{{ $assessmentOption->completed_at?->format('j M Y') }} · {{ $assessmentOption->risk_level?->label() }}</flux:select.option>
+                        <flux:select.option :value="$assessmentOption->id">{{ $assessmentOption->completed_at?->format('j M Y') }}, {{ $assessmentOption->risk_level?->label() }}</flux:select.option>
                     @endforeach
                 </flux:select>
             @endif

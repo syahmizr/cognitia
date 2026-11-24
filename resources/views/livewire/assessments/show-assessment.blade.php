@@ -4,15 +4,10 @@
         $finalOutcome = $assessment->finalOutcome();
         $score = (int) $assessment->total_score;
         $recommendation = $followup ? $followup->result_snapshot['recommendation'] : $snapshot['recommendation'];
-        $edge = match (true) {
-            $finalOutcome?->isReferral() === true => 'before:bg-danger',
-            $finalOutcome === \App\Enums\ScreeningOutcome::FollowupRequired => 'before:bg-warning',
-            default => 'before:bg-success',
-        };
     @endphp
 
-    <x-page-header :eyebrow="$snapshot['instrument']['name'].' · '.$snapshot['instrument']['version_label']" :heading="__('Screening result')"
-        :subheading="__(':name · :age months · completed :date', ['name' => $assessment->child->display_name, 'age' => $assessment->child_age_months, 'date' => $assessment->completed_at?->format('j M Y, g:i a')])">
+    <x-page-header :heading="__('Screening result')"
+        :subheading="__(':name, :age months, completed :date. :instrument (:version).', ['name' => $assessment->child->display_name, 'age' => $assessment->child_age_months, 'date' => $assessment->completed_at?->format('j M Y, g:i a'), 'instrument' => $snapshot['instrument']['name'], 'version' => $snapshot['instrument']['version_label']])">
         <x-slot:actions>
             <flux:button :href="route('assessments.index')" icon="arrow-left" variant="ghost" class="print:hidden" wire:navigate>{{ __('All results') }}</flux:button>
             <flux:button icon="printer" onclick="window.print()" class="print:hidden">{{ __('Print summary') }}</flux:button>
@@ -20,7 +15,7 @@
     </x-page-header>
 
     {{-- ─── Official instrument result ─── --}}
-    <section aria-labelledby="official-result" class="c-card relative overflow-hidden before:absolute before:inset-y-0 before:start-0 before:w-1 {{ $edge }}">
+    <section aria-labelledby="official-result" class="c-card relative overflow-hidden border-t-ink">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line px-6 py-3">
             <h2 id="official-result" class="flex items-center gap-2 text-sm font-semibold text-ink"><flux:icon.clipboard-document-check variant="mini" class="text-accent-content" />{{ __('Official M-CHAT-R result') }}</h2>
             <span class="text-xs text-ink-muted">{{ __('Source: M-CHAT-R/F scoring algorithm') }}</span>
@@ -28,7 +23,7 @@
 
         <div class="grid gap-6 p-6 sm:grid-cols-[auto_1fr] sm:items-center">
             <div class="text-center sm:pe-4">
-                <div class="font-display text-6xl font-semibold leading-none tracking-tight text-ink">{{ $score }}<span class="text-2xl font-normal text-ink-muted">/20</span></div>
+                <div class="font-display text-6xl leading-none font-bold tracking-[-0.03em] text-ink tabular-nums">{{ $score }}<span class="text-2xl font-normal text-ink-muted">/20</span></div>
                 <div class="mt-2 text-xs text-ink-muted">{{ __('M-CHAT-R total score') }}</div>
             </div>
 
@@ -43,18 +38,8 @@
                     <span class="text-sm text-ink-soft">{{ $finalOutcome?->label() }}</span>
                 </div>
 
-                {{-- Score gauge with the published bands (0–2, 3–7, 8–20) --}}
-                <div role="img" aria-label="{{ __('Score :score on a scale of 0 to 20. Low risk 0 to 2, medium risk 3 to 7, high risk 8 to 20.', ['score' => $score]) }}">
-                    <div class="relative flex h-2.5 gap-0.5 overflow-visible">
-                        <div class="h-full rounded-s-full bg-success/70" style="width: {{ 3 / 21 * 100 }}%"></div>
-                        <div class="h-full bg-warning/70" style="width: {{ 5 / 21 * 100 }}%"></div>
-                        <div class="h-full rounded-e-full bg-danger/60" style="width: {{ 13 / 21 * 100 }}%"></div>
-                        <span class="absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-surface bg-ink shadow" style="left: {{ round(($score + 0.5) / 21 * 100, 2) }}%"></span>
-                    </div>
-                    <div class="mt-1.5 grid text-[11px] text-ink-muted" style="grid-template-columns: 3fr 5fr 13fr">
-                        <span>{{ __('Low 0–2') }}</span><span>{{ __('Medium 3–7') }}</span><span>{{ __('High 8–20') }}</span>
-                    </div>
-                </div>
+                {{-- Score gauge with the published bands (0 to 2, 3 to 7, 8 to 20) --}}
+                <x-score-gauge :score="$score" />
 
                 <div class="text-sm text-ink-soft">
                     <span class="font-medium text-ink">{{ __('Items with an at-risk answer:') }}</span>
@@ -176,10 +161,10 @@
             <ol class="space-y-6">
                 @foreach ([
                     [__('1. Official item scoring'), __('Each answer that indicates risk scores 1 point (for most items “Tidak”; for items 2, 5 and 12 “Ya”). Total = :score.', ['score' => $assessment->total_score])],
-                    [__('2. Facts given to the inference engine'), __('Total score = :score · Child age = :age months', ['score' => $assessment->total_score, 'age' => $assessment->child_age_months])],
+                    [__('2. Facts given to the inference engine'), __('Total score = :score; child age = :age months', ['score' => $assessment->total_score, 'age' => $assessment->child_age_months])],
                 ] as [$title, $text])
                     <li class="flex gap-4">
-                        <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent-soft text-sm font-semibold text-accent-content">{{ $loop->iteration }}</span>
+                        <span class="flex size-8 shrink-0 items-center justify-center rounded-full border border-ink text-sm font-semibold text-ink">{{ $loop->iteration }}</span>
                         <div>
                             <p class="font-medium text-ink">{{ \Illuminate\Support\Str::after($title, '. ') }}</p>
                             <p class="mt-0.5 text-sm text-ink-muted">{{ $text }}</p>
@@ -187,12 +172,12 @@
                     </li>
                 @endforeach
                 <li class="flex gap-4">
-                    <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent-soft text-sm font-semibold text-accent-content">3</span>
+                    <span class="flex size-8 shrink-0 items-center justify-center rounded-full border border-ink text-sm font-semibold text-ink">3</span>
                     <div class="min-w-0 flex-1">
                         <p class="font-medium text-ink">{{ __('Rules fired') }}</p>
-                        <div class="mt-2 space-y-2">
+                        <div class="mt-2 divide-y divide-line">
                             @foreach (array_merge($snapshot['fired_rules'], $followup ? $followup->result_snapshot['fired_rules'] : []) as $rule)
-                                <div class="rounded-xl border border-line bg-surface-muted p-4">
+                                <div class="py-4 first:pt-2">
                                     <div class="flex flex-wrap items-center gap-2">
                                         <flux:badge size="sm" color="teal">{{ $rule['code'] }}</flux:badge>
                                         <span class="text-sm font-medium text-ink">{{ $rule['name'] }}</span>
@@ -234,7 +219,8 @@
                 <a href="{{ route('observations.show', $report) }}" wire:navigate wire:key="related-{{ $report->id }}" class="c-card-link flex flex-wrap items-center gap-3 p-4 text-sm">
                     <x-source-badge :role="$report->observer_role" />
                     <span class="font-medium text-ink">{{ $report->observer_name }}</span>
-                    <span class="text-ink-muted">· {{ $report->environment->label() }} · {{ $report->observed_on->format('j M Y') }}</span>
+                    <span class="text-ink-muted">{{ $report->environment->label() }}</span>
+                    <span class="text-ink-muted">{{ $report->observed_on->format('j M Y') }}</span>
                     <flux:icon.chevron-right variant="mini" class="ms-auto text-ink-muted" />
                 </a>
             @empty
@@ -248,7 +234,7 @@
         <h2 class="mb-3 font-display text-lg font-semibold text-ink">{{ __('Answers') }}</h2>
         <div class="c-card overflow-x-auto">
             <table class="w-full text-sm">
-                <thead class="border-b border-line bg-surface-muted text-left text-xs uppercase tracking-wide text-ink-muted">
+                <thead class="border-b border-ink text-left text-sm text-ink-muted">
                     <tr>
                         <th scope="col" class="px-4 py-3">#</th>
                         <th scope="col" class="px-4 py-3">{{ __('Question') }}</th>

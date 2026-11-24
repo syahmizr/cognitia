@@ -18,7 +18,7 @@
             </div>
 
             <fieldset>
-                <legend class="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-muted">{{ __('Category') }}</legend>
+                <legend class="mb-2 text-sm font-semibold text-ink">{{ __('Category') }}</legend>
                 <flux:checkbox.group wire:model.live="kinds" class="space-y-2">
                     @foreach ($kindLabels as $key => $label)
                         <flux:checkbox :value="$key" :label="$label" />
@@ -46,7 +46,7 @@
             </div>
 
             <div class="border-t border-line pt-4">
-                <div class="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-muted">{{ __('Sources') }}</div>
+                <div class="mb-2 text-sm font-semibold text-ink">{{ __('Sources') }}</div>
                 <ul class="space-y-1.5">
                     @foreach ($roles as $role)
                         <li class="flex items-center justify-between text-sm">
@@ -64,9 +64,9 @@
             <div class="mb-4 text-sm text-ink-muted" aria-live="polite">{{ trans_choice(':count record|:count records', $count) }}</div>
 
             @forelse ($entriesByYear as $year => $entries)
-                <section class="mb-8" wire:key="year-{{ $year }}">
-                    <h2 class="sticky top-16 z-[5] mb-4 inline-flex rounded-full border border-line bg-canvas/90 px-3 py-1 font-display text-sm font-semibold text-ink backdrop-blur">{{ $year }}</h2>
-                    <ol>
+                <section class="mb-10" wire:key="year-{{ $year }}">
+                    <h2 class="font-display text-xl font-bold text-ink tabular-nums">{{ $year }}</h2>
+                    <ol class="c-ruled mt-3">
                         @foreach ($entries as $entry)
                             <x-timeline-item :entry="$entry" on="canvas" wire:key="entry-{{ $entry['kind'] }}-{{ $loop->parent->index }}-{{ $loop->index }}" />
                         @endforeach
