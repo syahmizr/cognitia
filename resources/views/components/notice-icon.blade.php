@@ -1,25 +1,21 @@
+{{-- A status icon. Teal means done or in, red means a problem; everything else prints in ink. No tile behind it. --}}
 @props(['tone' => 'zinc', 'icon' => 'information-circle', 'size' => 'md'])
 
 @php
     $toneClasses = match ($tone) {
-        'teal', 'accent' => 'bg-accent-soft text-accent-content',
-        'amber', 'warning' => 'bg-warning-soft text-warning-ink',
-        'rose', 'red', 'danger' => 'bg-danger-soft text-danger-ink',
-        'green', 'success' => 'bg-success-soft text-success-ink',
-        'blue', 'info' => 'bg-info-soft text-info-ink',
-        'lavender', 'pending' => 'bg-pending-soft text-pending-ink',
-        'peach' => 'bg-peach-100 text-peach-700 dark:bg-peach-400/15 dark:text-peach-200',
-        'sage' => 'bg-sage-100 text-sage-700 dark:bg-sage-400/15 dark:text-sage-200',
-        default => 'bg-surface-sunken text-ink-muted',
+        'teal', 'accent', 'green', 'success' => 'text-signal',
+        'rose', 'red', 'danger' => 'text-error',
+        'amber', 'warning' => 'text-ink',
+        default => 'text-ink-muted',
     };
 
     $sizeClasses = match ($size) {
-        'sm' => 'size-7 rounded-lg',
-        'lg' => 'size-11 rounded-xl',
-        default => 'size-9 rounded-xl',
+        'sm' => 'size-5',
+        'lg' => 'size-7',
+        default => 'size-6',
     };
 @endphp
 
 <span {{ $attributes->class(['flex shrink-0 items-center justify-center', $sizeClasses, $toneClasses]) }} aria-hidden="true">
-    <flux:icon :name="$icon" :variant="$size === 'sm' ? 'micro' : ($size === 'lg' ? 'outline' : 'mini')" @class(['size-6' => $size === 'lg']) />
+    <flux:icon :name="$icon" :variant="$size === 'sm' ? 'micro' : ($size === 'lg' ? 'outline' : 'mini')" @class(['size-6' => $size === 'lg']) aria-hidden="true" />
 </span>

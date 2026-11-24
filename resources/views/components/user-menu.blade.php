@@ -5,19 +5,19 @@
 @endphp
 
 <flux:dropdown position="bottom" align="end">
-    <button type="button" class="flex items-center gap-2 rounded-full p-0.5 transition hover:bg-surface-sunken sm:pe-2" aria-label="{{ __('Account menu') }}" data-test="sidebar-menu-button">
-        <flux:avatar size="sm" circle :name="$user->name" :initials="$user->initials()" color="teal" />
-        <span class="hidden max-w-32 truncate text-sm font-medium text-ink-soft md:block">{{ $user->name }}</span>
-        <flux:icon.chevron-down variant="micro" class="hidden text-ink-muted sm:block" />
+    <button type="button" class="flex items-center gap-2 rounded-full p-0.5 transition-colors hover:bg-surface-sunken sm:pe-2" aria-label="{{ __('Account menu') }}" data-test="sidebar-menu-button">
+        <flux:avatar size="sm" circle :name="$user->name" :initials="$user->initials()" />
+        <span class="hidden max-w-36 truncate text-sm font-semibold text-ink md:block">{{ $user->name }}</span>
+        <flux:icon.chevron-down variant="micro" class="hidden text-ink-muted sm:block" aria-hidden="true" />
     </button>
 
     <flux:menu class="min-w-64">
         <div class="flex items-center gap-3 px-2 py-2">
-            <flux:avatar circle :name="$user->name" :initials="$user->initials()" color="teal" />
+            <flux:avatar circle :name="$user->name" :initials="$user->initials()" />
             <div class="grid min-w-0 flex-1 leading-tight">
                 <span class="truncate text-sm font-semibold text-ink">{{ $user->name }}</span>
-                <span class="truncate text-xs text-ink-muted">{{ $user->email }}</span>
-                <span class="mt-1 text-xs font-medium text-accent-content">{{ $roleLabel }}</span>
+                <span class="truncate text-sm text-ink-muted">{{ $user->email }}</span>
+                <span class="mt-1 text-sm text-ink-soft">{{ $roleLabel }}</span>
             </div>
         </div>
 

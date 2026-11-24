@@ -39,7 +39,7 @@
                 @foreach ($items as $index => $item)
                     <div class="group relative flex h-full flex-1 items-end justify-center outline-none" tabindex="0" x-data="{ open: false }"
                         @mouseenter="open = true" @mouseleave="open = false" @focus="open = true" @blur="open = false">
-                        <div class="w-full max-w-12 rounded-t-md bg-linear-to-t from-teal-700 to-teal-500 transition-all duration-300 group-hover:from-teal-600 group-hover:to-teal-400 group-focus:ring-2 group-focus:ring-accent/40 dark:from-teal-500 dark:to-teal-300"
+                        <div class="w-full max-w-12 rounded-t-md bg-ink transition-colors group-hover:bg-signal group-focus:bg-signal"
                             style="height: {{ max(1.5, round($item['value'] / $maximum * 100, 2)) }}%"></div>
 
                         <div x-show="open" x-cloak x-transition.opacity

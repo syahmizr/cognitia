@@ -1,5 +1,5 @@
 <div {{ $attributes->class('rounded-xl border border-line bg-surface-muted p-4 text-sm text-ink-soft') }}>
-    <p class="flex items-center gap-2 font-semibold text-ink"><flux:icon.lock-closed variant="micro" class="text-accent-content" />{{ __('Observer privacy acknowledgement') }}</p>
+    <p class="flex items-center gap-2 font-semibold text-ink"><flux:icon.lock-closed variant="micro" class="text-ink" aria-hidden="true" />{{ __('Observer privacy acknowledgement') }}</p>
     <ul class="mt-2 space-y-1.5">
         @foreach ([
             __('I will use my access only to record my own observations of this child.'),

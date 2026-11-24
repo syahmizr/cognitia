@@ -1,9 +1,9 @@
 {{-- Light / dark / system theme picker. The choice is stored by Flux and applied before the page paints, so there is no flash. --}}
 <div x-data {{ $attributes }}>
     <flux:dropdown position="bottom" align="end">
-        <button type="button" class="flex size-9 items-center justify-center rounded-lg text-ink-muted transition hover:bg-surface-sunken hover:text-ink" aria-label="{{ __('Change theme') }}" data-test="theme-switcher">
-            <flux:icon.sun class="size-5 dark:hidden" />
-            <flux:icon.moon class="hidden size-5 dark:block" />
+        <button type="button" class="flex size-10 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-sunken hover:text-ink" aria-label="{{ __('Change theme') }}" data-test="theme-switcher">
+            <flux:icon.sun class="size-5 dark:hidden" aria-hidden="true" />
+            <flux:icon.moon class="hidden size-5 dark:block" aria-hidden="true" />
         </button>
 
         <flux:menu class="min-w-44">

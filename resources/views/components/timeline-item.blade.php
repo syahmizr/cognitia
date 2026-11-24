@@ -1,6 +1,6 @@
 {{--
-    One entry of the developmental timeline. Observations are marked with the observer's role colour,
-    icon and name; screenings, Follow-Up results and appointments with their own source line.
+    One entry of the developmental timeline, as a row: the date, a tinted icon for the kind of record,
+    what happened, and who recorded it. Extra attributes (for example an Alpine x-show) land on the row.
     $entry: array{kind: string, date: \Carbon\CarbonInterface, title: string, source: string, detail: string, tone: string, icon: string, url: string|null, role: string|null}
 --}}
 @props(['entry', 'compact' => false, 'on' => 'surface'])
@@ -8,21 +8,11 @@
 @php
     $role = \App\Enums\ChildMemberRole::tryFrom((string) $entry['role']);
 
-    $dot = match ($entry['kind']) {
-        'observation' => match ($role) {
-            \App\Enums\ChildMemberRole::Educator => 'bg-lavender-100 text-lavender-700 dark:bg-lavender-400/15 dark:text-lavender-200',
-            \App\Enums\ChildMemberRole::Caregiver => 'bg-peach-100 text-peach-700 dark:bg-peach-400/15 dark:text-peach-200',
-            \App\Enums\ChildMemberRole::Parent => 'bg-teal-100 text-teal-700 dark:bg-teal-400/15 dark:text-teal-200',
-            default => 'bg-sage-100 text-sage-700 dark:bg-sage-400/15 dark:text-sage-200',
-        },
-        'screening', 'followup' => match ($entry['tone']) {
-            'red' => 'bg-danger-soft text-danger-ink',
-            'amber' => 'bg-warning-soft text-warning-ink',
-            'green' => 'bg-success-soft text-success-ink',
-            default => 'bg-info-soft text-info-ink',
-        },
-        'appointment' => 'bg-info-soft text-info-ink',
-        default => 'bg-surface-sunken text-ink-muted',
+    $tone = match ($entry['kind']) {
+        'screening', 'followup' => $entry['tone'] === 'red' ? 'rose' : 'teal',
+        'observation' => 'sand',
+        'appointment' => 'sky',
+        default => 'paper',
     };
 
     $kindLabel = match ($entry['kind']) {
@@ -33,42 +23,41 @@
         default => __('Profile'),
     };
 
+    // The timeline service joins its source parts with a middle dot; on screen they read as a sentence.
+    $source = str_replace(' · ', ', ', $entry['source']);
+    $detail = str_replace(' · ', ', ', (string) $entry['detail']);
+
     $tag = $entry['url'] ? 'a' : 'div';
 @endphp
 
-<li class="group/item relative flex gap-4 {{ $compact ? 'pb-5' : 'pb-6' }} last:pb-0">
-    <span class="absolute start-[1.0625rem] top-10 bottom-1 w-px bg-line group-last/item:hidden" aria-hidden="true"></span>
-
-    <span class="relative z-10 flex size-9 shrink-0 items-center justify-center rounded-full ring-4 {{ $on === 'canvas' ? 'ring-canvas' : 'ring-surface' }} {{ $dot }}">
-        <flux:icon :name="$entry['icon']" variant="mini" class="size-4" />
-    </span>
-
+<li {{ $attributes->merge(['data-kind' => $entry['kind']]) }}>
     <{{ $tag }} @if ($entry['url']) href="{{ $entry['url'] }}" wire:navigate @endif
         @class([
-            'block min-w-0 flex-1',
-            'rounded-xl border border-line bg-surface p-4 shadow-xs' => ! $compact,
-            'transition hover:-translate-y-px hover:border-line-strong hover:shadow-md' => ! $compact && $entry['url'],
-            'group/link -mt-0.5 rounded-lg' => $compact,
+            'group/row flex gap-4 py-4',
+            '-mx-2 rounded-lg px-2 transition-colors hover:bg-surface-muted' => $entry['url'],
         ])>
-        <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-muted">
-            <span class="font-semibold uppercase tracking-wide">{{ $kindLabel }}</span>
-            <span aria-hidden="true">·</span>
-            <time datetime="{{ $entry['date']->toDateString() }}">{{ $entry['date']->format('j M Y') }}</time>
+        <x-icon-circle :icon="$entry['icon']" :tone="$tone" />
+
+        <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <span class="font-semibold text-ink">{{ $entry['title'] }}</span>
+                <time datetime="{{ $entry['date']->toDateString() }}" class="shrink-0 text-sm text-ink-muted tabular-nums">{{ $entry['date']->format('j M Y') }}</time>
+            </div>
+            <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-ink-muted">
+                @if ($entry['kind'] === 'observation')
+                    <x-source-badge :role="$role" />
+                    <span class="min-w-0">{{ $source }}</span>
+                @else
+                    <span class="min-w-0"><span class="sr-only">{{ $kindLabel }}. </span>{{ __('Source: :source', ['source' => $source]) }}</span>
+                @endif
+            </div>
+            @if ($detail !== '' && ! $compact)
+                <p class="mt-2 max-w-prose text-base leading-relaxed text-ink-soft">{{ $detail }}</p>
+            @endif
         </div>
 
-        <div @class(['mt-1 font-medium text-ink', 'text-sm group-hover/link:text-accent-content' => $compact])>{{ $entry['title'] }}</div>
-
-        @if ($entry['kind'] === 'observation')
-            <div class="mt-1.5 flex flex-wrap items-center gap-2">
-                <x-source-badge :role="$role" />
-                <span class="truncate text-xs text-ink-muted">{{ $entry['source'] }}</span>
-            </div>
-        @else
-            <div class="mt-1 text-xs text-ink-muted">{{ __('Source: :source', ['source' => $entry['source']]) }}</div>
-        @endif
-
-        @if ($entry['detail'] && ! $compact)
-            <p class="mt-2 text-sm leading-relaxed text-ink-soft">{{ $entry['detail'] }}</p>
+        @if ($entry['url'])
+            <flux:icon.chevron-right variant="mini" class="mt-2.5 size-5 shrink-0 text-ink-muted transition-transform group-hover/row:translate-x-0.5" aria-hidden="true" />
         @endif
     </{{ $tag }}>
 </li>

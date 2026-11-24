@@ -1,22 +1,13 @@
+{{-- Page title block. `eyebrow` and `icon` are accepted for older call sites but no longer drawn: the heading says what the page is. --}}
 @props(['heading', 'subheading' => null, 'eyebrow' => null, 'icon' => null])
 
-<div {{ $attributes->class('mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-4') }}>
-    <div class="flex min-w-0 items-start gap-4">
-        @if ($icon)
-            <x-notice-icon tone="teal" :icon="$icon" size="lg" class="hidden sm:flex" />
+<div {{ $attributes->class('mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-4') }}>
+    <div class="min-w-0">
+        <h1 class="font-display text-2xl font-bold tracking-[-0.03em] text-ink sm:text-3xl">{{ $heading }}</h1>
+
+        @if ($subheading)
+            <p class="mt-2 max-w-[65ch] text-base leading-relaxed text-ink-soft">{{ $subheading }}</p>
         @endif
-
-        <div class="min-w-0">
-            @if ($eyebrow)
-                <div class="c-eyebrow mb-1.5">{{ $eyebrow }}</div>
-            @endif
-
-            <h1 class="font-display text-2xl font-semibold tracking-tight text-ink sm:text-[1.75rem] sm:leading-9">{{ $heading }}</h1>
-
-            @if ($subheading)
-                <p class="mt-1.5 max-w-2xl text-[0.9375rem] leading-relaxed text-ink-muted">{{ $subheading }}</p>
-            @endif
-        </div>
     </div>
 
     @isset($actions)
