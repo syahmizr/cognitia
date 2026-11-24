@@ -74,6 +74,7 @@ test('every administrator page renders', function () {
 test('the public and authentication pages render', function () {
     $this->get(route('home'))->assertOk()->assertSee('Cognitia');
     $this->get(route('about-screening'))->assertOk();
+    $this->get(route('help'))->assertOk()->assertSee('Does Cognitia book appointments?');
     $this->get(route('login'))->assertOk();
     $this->get(route('register'))->assertOk();
     $this->get(route('password.request'))->assertOk();

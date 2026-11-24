@@ -1,9 +1,8 @@
 <x-layouts::public :title="__('About the screening')">
-    <section class="c-hero-gradient border-b border-line">
+    <section class="bg-screen-soft">
         <div class="mx-auto max-w-3xl px-4 py-14 sm:px-6 sm:py-16">
-            <div class="c-eyebrow text-accent-content">{{ __('About the screening') }}</div>
-            <h1 class="mt-3 font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">{{ __('How Cognitia uses the M-CHAT-R') }}</h1>
-            <p class="mt-4 text-lg leading-relaxed text-ink-muted">{{ __('How Cognitia uses the M-CHAT-R and how results are produced.') }}</p>
+            <h1 class="text-4xl text-ink sm:text-5xl">{{ __('How Cognitia uses the M-CHAT-R') }}</h1>
+            <p class="mt-4 text-lg leading-relaxed text-ink-soft">{{ __('How Cognitia uses the M-CHAT-R and how results are produced.') }}</p>
             @auth
                 <flux:button :href="auth()->user()->isAdmin() ? route('admin.dashboard') : route('dashboard')" class="mt-6" icon="arrow-left">{{ __('Back to dashboard') }}</flux:button>
             @endauth
@@ -39,17 +38,17 @@
                     <tbody class="divide-y divide-line text-ink-soft">
                         <tr>
                             <td class="px-4 py-3 font-display font-semibold text-ink">0–2</td>
-                            <td class="px-4 py-3"><flux:badge size="sm" color="green" icon="check-circle">{{ __('Low') }}</flux:badge></td>
+                            <td class="px-4 py-3"><x-meta>{{ __('Low') }}</x-meta></td>
                             <td class="px-4 py-3">{{ __('No further action unless surveillance indicates risk. If the child is younger than 24 months, screen again after 24 months.') }}</td>
                         </tr>
                         <tr>
                             <td class="px-4 py-3 font-display font-semibold text-ink">3–7</td>
-                            <td class="px-4 py-3"><flux:badge size="sm" color="amber" icon="exclamation-circle">{{ __('Medium') }}</flux:badge></td>
+                            <td class="px-4 py-3"><x-meta>{{ __('Medium') }}</x-meta></td>
                             <td class="px-4 py-3">{{ __('The M-CHAT-R/F Follow-Up interview is required. If 2 or more items are still failed, the child screens positive and should be referred for evaluation.') }}</td>
                         </tr>
                         <tr>
                             <td class="px-4 py-3 font-display font-semibold text-ink">8–20</td>
-                            <td class="px-4 py-3"><flux:badge size="sm" color="red" icon="exclamation-triangle">{{ __('High') }}</flux:badge></td>
+                            <td class="px-4 py-3"><x-meta>{{ __('High') }}</x-meta></td>
                             <td class="px-4 py-3">{{ __('Refer immediately for diagnostic evaluation and early-intervention eligibility. The Follow-Up may be bypassed.') }}</td>
                         </tr>
                     </tbody>

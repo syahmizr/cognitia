@@ -1,201 +1,138 @@
 <x-layouts::public :title="__('Understanding every child, together')">
-    {{-- ─── Hero ─── --}}
+    {{-- Hero --}}
     <section class="relative overflow-hidden">
-        <div aria-hidden="true" class="pointer-events-none absolute inset-0 -top-24">
-            <div class="absolute -end-40 -top-20 size-[38rem] rounded-full bg-lavender-200/60 blur-3xl dark:bg-lavender-500/10"></div>
-            <div class="absolute -start-40 top-64 size-[30rem] rounded-full bg-peach-200/45 blur-3xl dark:bg-peach-500/10"></div>
-            <div class="c-dots absolute inset-0 opacity-50 [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]"></div>
-        </div>
-
-        <div class="relative mx-auto grid max-w-6xl items-center gap-14 px-4 pb-20 pt-10 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:pb-28 lg:pt-16">
-            <div class="animate-enter">
-                <span class="inline-flex items-center gap-2 rounded-full border border-line bg-surface/80 px-3 py-1 text-xs font-medium text-ink-soft shadow-xs backdrop-blur">
-                    <span class="size-1.5 rounded-full bg-accent"></span>{{ __('Rule-based expert system for early detection support') }}
-                </span>
-                <h1 class="mt-6 font-display text-[2.6rem] font-semibold leading-[1.05] tracking-tight text-ink sm:text-6xl">
-                    {{ __('Understanding every child,') }} <span class="bg-linear-to-r from-teal-700 to-teal-500 bg-clip-text text-transparent dark:from-teal-300 dark:to-lavender-300">{{ __('together.') }}</span>
-                </h1>
-                <p class="mt-6 max-w-xl text-lg leading-relaxed text-ink-muted">
+        <div class="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-10 pb-20 sm:px-6 lg:grid-cols-[1fr_1.05fr] lg:pt-16 lg:pb-28">
+            <div>
+                <h1 class="text-[2.75rem] leading-[1.05] text-ink sm:text-6xl">{{ __('Understanding every child, together.') }}</h1>
+                <p class="mt-6 max-w-xl text-lg leading-relaxed text-ink-soft">
                     {{ __('A structured platform that brings together screening information and developmental observations from the people who know your child best.') }}
                 </p>
                 <div class="mt-8 flex flex-wrap gap-3">
-                    <flux:button :href="route('register')" variant="primary" icon-trailing="arrow-right" class="!h-11 !px-5">{{ __('Create a free account') }}</flux:button>
-                    <flux:button href="#how-it-works" class="!h-11 !px-5">{{ __('Learn how it works') }}</flux:button>
+                    <flux:button :href="route('register')" variant="primary" icon-trailing="arrow-right">{{ __('Create a free account') }}</flux:button>
+                    <flux:button href="#how-it-works">{{ __('Learn how it works') }}</flux:button>
                 </div>
-                <ul class="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-ink-muted">
+                <ul class="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-[0.9375rem] text-ink-soft">
                     @foreach ([['shield-check', __('Parent-controlled access')], ['scale', __('Transparent IF–THEN rules')], ['no-symbol', __('Not a diagnostic tool')]] as [$icon, $label])
-                        <li class="flex items-center gap-2"><flux:icon :name="$icon" variant="mini" class="text-accent-content" />{{ $label }}</li>
+                        <li class="flex items-center gap-2"><flux:icon :name="$icon" variant="mini" class="size-5 text-home-ink" aria-hidden="true" />{{ $label }}</li>
                     @endforeach
                 </ul>
             </div>
 
-            {{-- Interface preview (illustration with example content, not real records) --}}
-            <div class="relative animate-enter [animation-delay:80ms]" aria-hidden="true">
-                <div class="relative rounded-3xl border border-line bg-surface p-5 shadow-xl sm:p-6">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-3">
-                            <span class="flex size-10 items-center justify-center rounded-full bg-teal-100 font-display font-semibold text-teal-800 dark:bg-teal-400/15 dark:text-teal-200">A</span>
-                            <div>
-                                <div class="font-display font-semibold text-ink">{{ __('Developmental timeline') }}</div>
-                                <div class="text-xs text-ink-muted">{{ __('Three observers · three settings') }}</div>
-                            </div>
-                        </div>
-                        <span class="rounded-full bg-surface-sunken px-2.5 py-1 text-[11px] font-medium text-ink-muted">{{ __('Illustration') }}</span>
+            <div class="c-tilt relative" x-data="tilt(8)">
+                <div class="absolute -inset-4 -z-10 rotate-3 rounded-[2.5rem] bg-child-soft" aria-hidden="true"></div>
+                <img src="{{ asset('images/landing/mother-baby.jpg') }}" width="900" height="600" fetchpriority="high"
+                    alt="{{ __('A mother holding her baby close outdoors, among yellow autumn trees') }}"
+                    class="aspect-[4/3] w-full rounded-[2rem] object-cover shadow-xl">
+
+                {{-- Small example cards about the product (illustrative, not real records) --}}
+                <div data-depth style="--c-depth: 70" class="absolute -bottom-8 -start-3 hidden w-64 rounded-2xl border border-line bg-surface p-4 shadow-lg sm:block lg:-start-10" aria-hidden="true">
+                    <div class="flex items-center justify-between text-sm">
+                        <span class="font-medium text-ink">{{ __('M-CHAT-R screening') }}</span>
+                        <span class="text-ink-muted tabular-nums">12 / 20</span>
                     </div>
-
-                    <ol class="mt-6 space-y-3">
-                        @foreach ([
-                            ['parent', __('Rarely turns when name is called during play'), __('At home · evening play')],
-                            ['educator', __('Stays at the edge of group circle time'), __('At childcare · morning')],
-                            ['caregiver', __('Leads an adult by the hand to ask for things'), __('At home · lunch routine')],
-                        ] as [$role, $text, $where])
-                            <li class="flex gap-3 rounded-2xl border border-line bg-surface-muted p-3.5">
-                                <x-source-badge :role="$role" class="self-start" />
-                                <div class="min-w-0">
-                                    <div class="text-sm font-medium text-ink">{{ $text }}</div>
-                                    <div class="mt-0.5 text-xs text-ink-muted">{{ $where }}</div>
-                                </div>
-                            </li>
-                        @endforeach
-                    </ol>
+                    <div class="mt-2.5 h-2 rounded-full bg-surface-sunken"><div class="h-2 w-3/5 rounded-full bg-screen"></div></div>
+                    <div class="mt-2 text-xs text-ink-muted">{{ __('Answers saved automatically') }}</div>
                 </div>
-
-                <div class="absolute -bottom-20 -start-4 hidden w-60 rounded-2xl border border-line bg-surface p-4 shadow-lg sm:block lg:-start-10">
-                    <div class="flex items-center justify-between text-xs">
-                        <span class="font-semibold text-ink">{{ __('M-CHAT-R screening') }}</span>
-                        <span class="text-ink-muted">12 / 20</span>
+                <div data-depth style="--c-depth: 50" class="absolute -end-3 -top-5 hidden items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3 shadow-lg sm:flex lg:-end-6" aria-hidden="true">
+                    <x-illustration name="users" class="size-9" />
+                    <div>
+                        <div class="text-sm font-medium text-ink">{{ __('Three observers') }}</div>
+                        <div class="text-xs text-ink-muted">{{ __('Home, childcare and daily care') }}</div>
                     </div>
-                    <div class="mt-2.5 h-2 rounded-full bg-surface-sunken"><div class="h-2 w-3/5 rounded-full bg-linear-to-r from-teal-500 to-teal-700"></div></div>
-                    <div class="mt-2 text-[11px] text-ink-muted">{{ __('Answers saved automatically') }}</div>
-                </div>
-
-                <div class="absolute -end-3 -top-6 hidden rounded-2xl border border-line bg-surface px-4 py-3 shadow-lg sm:block lg:-end-8">
-                    <div class="flex items-center gap-2 text-xs font-semibold text-ink"><flux:icon.check-circle variant="micro" class="text-success" />{{ __('Next step suggested') }}</div>
-                    <div class="mt-0.5 text-[11px] text-ink-muted">{{ __('Explained by the rule that fired') }}</div>
                 </div>
             </div>
         </div>
     </section>
 
-    {{-- ─── How it works ─── --}}
-    <section id="how-it-works" class="scroll-mt-20 border-y border-line bg-surface py-20 sm:py-24" x-data="{ tab: 'parent' }">
+    {{-- How it works: a real sequence --}}
+    <section id="how-it-works" x-data="reveal" class="c-reveal scroll-mt-20 bg-surface py-20 sm:py-24">
         <div class="mx-auto max-w-6xl px-4 sm:px-6">
-            <div class="max-w-2xl">
-                <div class="c-eyebrow text-accent-content">{{ __('How Cognitia works') }}</div>
-                <h2 class="mt-3 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">{{ __('Four calm steps from first concern to a clear next step') }}</h2>
-            </div>
+            <h2 class="max-w-2xl text-3xl text-ink sm:text-4xl">{{ __('Four calm steps from first concern to a clear next step') }}</h2>
 
-            <ol class="mt-12 grid gap-5 md:grid-cols-4">
+            <ol class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 @foreach ([
-                    ['user-plus', __('Create a profile'), __('The parent creates the child\'s profile and stays in control of it.')],
-                    ['envelope', __('Invite observers'), __('Caregivers and educators join through secure, expiring invitations.')],
-                    ['clipboard-document-check', __('Screen and observe'), __('Complete the M-CHAT-R at your own pace while observers add notes.')],
-                    ['document-arrow-down', __('Review and share'), __('See an explained result, the timeline and a report for professionals.')],
-                ] as [$icon, $title, $text])
-                    <li class="relative">
-                        @unless ($loop->last)
-                            <span class="absolute start-14 top-6 hidden h-px w-[calc(100%-2.5rem)] bg-linear-to-r from-line-strong to-transparent md:block" aria-hidden="true"></span>
-                        @endunless
-                        <div class="relative flex size-12 items-center justify-center rounded-2xl border border-line bg-canvas text-accent-content shadow-xs">
-                            <flux:icon :name="$icon" />
-                            <span class="absolute -end-2 -top-2 flex size-5 items-center justify-center rounded-full bg-accent text-[11px] font-semibold text-accent-foreground">{{ $loop->iteration }}</span>
-                        </div>
-                        <h3 class="mt-5 font-display text-lg font-semibold text-ink">{{ $title }}</h3>
-                        <p class="mt-1.5 text-sm leading-relaxed text-ink-muted">{{ $text }}</p>
+                    ['baby', 'bg-child-soft', __('Create a profile'), __('The parent creates the child\'s profile and stays in control of it.')],
+                    ['user-plus', 'bg-home-soft', __('Invite observers'), __('Caregivers and educators join through secure, expiring invitations.')],
+                    ['clipboard-check', 'bg-screen-soft', __('Screen and observe'), __('Complete the M-CHAT-R at your own pace while observers add notes.')],
+                    ['file-text', 'bg-obs-soft', __('Review and share'), __('See an explained result, the timeline and a report for professionals.')],
+                ] as [$art, $tint, $title, $text])
+                    <li class="rounded-[1.75rem] bg-paper p-6 transition duration-300 hover:-translate-y-1 hover:shadow-lg">
+                        <span class="relative flex size-16 items-center justify-center rounded-2xl {{ $tint }}">
+                            <x-illustration :name="$art" class="size-10" />
+                            <span class="absolute -end-2 -top-2 flex size-7 items-center justify-center rounded-full bg-primary font-display text-sm text-on-primary">{{ $loop->iteration }}</span>
+                        </span>
+                        <h3 class="mt-5 text-xl text-ink">{{ $title }}</h3>
+                        <p class="mt-2 leading-relaxed text-ink-soft">{{ $text }}</p>
                     </li>
                 @endforeach
             </ol>
-
-            {{-- Perspectives --}}
-            <div class="mt-16 rounded-3xl border border-line bg-canvas p-5 sm:p-8">
-                <div class="flex flex-wrap items-center justify-between gap-4">
-                    <h3 class="font-display text-xl font-semibold text-ink">{{ __('See it from each perspective') }}</h3>
-                    <div class="inline-flex flex-wrap gap-1 rounded-xl border border-line bg-surface p-1" role="tablist" aria-label="{{ __('Perspectives') }}">
-                        @foreach (['parent' => __('Parent'), 'observer' => __('Caregiver & educator'), 'system' => __('Expert system')] as $key => $label)
-                            <button type="button" role="tab" id="tab-{{ $key }}" aria-controls="panel-{{ $key }}" @click="tab = '{{ $key }}'" :aria-selected="tab === '{{ $key }}'"
-                                :class="tab === '{{ $key }}' ? 'bg-accent text-accent-foreground shadow-sm' : 'text-ink-muted hover:text-ink'"
-                                class="rounded-lg px-4 py-2 text-sm font-medium transition">{{ $label }}</button>
-                        @endforeach
-                    </div>
-                </div>
-
-                @php
-                    $flows = [
-                        'parent' => [
-                            ['user-plus', __('Create your child\'s profile'), __('You are the primary owner. Only you can see and edit the full profile.')],
-                            ['envelope', __('Invite observers'), __('Send secure, expiring invitations to a caregiver or educator. Revoke access at any time.')],
-                            ['clipboard-document-check', __('Complete the M-CHAT-R'), __('Answer 20 questions one at a time. Your answers save automatically so you can resume later.')],
-                            ['light-bulb', __('Get an explained result'), __('See your child\'s score, the rules that fired and the recommended next step.')],
-                        ],
-                        'observer' => [
-                            ['envelope-open', __('Accept the invitation'), __('Register or log in with the invited email and agree to the privacy terms.')],
-                            ['eye', __('See only what you need'), __('You see the child\'s name and age, never the parent\'s notes or screening results.')],
-                            ['pencil-square', __('Record observations'), __('Describe what you saw in structured areas such as communication, play and social interaction.')],
-                            ['clock', __('Build a history'), __('Each observation is kept separately and can never be overwritten by anyone else.')],
-                        ],
-                        'system' => [
-                            ['calculator', __('Official item scoring'), __('Each answer indicating risk scores one point, exactly as the instrument specifies.')],
-                            ['cpu-chip', __('Rule-based inference'), __('IF–THEN rules from the published algorithm classify the score. No machine learning is used.')],
-                            ['document-magnifying-glass', __('Explanation'), __('Every result lists the facts and the rules that fired, with their source.')],
-                            ['archive-box', __('Reproducible history'), __('Results store the exact instrument and rule versions used, so they never change later.')],
-                        ],
-                    ];
-                @endphp
-
-                @foreach ($flows as $key => $steps)
-                    <ol id="panel-{{ $key }}" role="tabpanel" aria-labelledby="tab-{{ $key }}" x-show="tab === '{{ $key }}'" @if (! $loop->first) x-cloak @endif
-                        x-transition:enter="transition duration-200 ease-out" x-transition:enter-start="opacity-0 translate-y-1" x-transition:enter-end="opacity-100 translate-y-0"
-                        class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                        @foreach ($steps as [$icon, $title, $text])
-                            <li class="c-card p-5">
-                                <x-notice-icon tone="teal" :icon="$icon" />
-                                <h4 class="mt-4 font-semibold text-ink">{{ $title }}</h4>
-                                <p class="mt-1.5 text-sm leading-relaxed text-ink-muted">{{ $text }}</p>
-                            </li>
-                        @endforeach
-                    </ol>
-                @endforeach
-            </div>
         </div>
     </section>
 
-    {{-- ─── Screening process ─── --}}
-    <section id="screening" class="scroll-mt-20 py-20 sm:py-24">
+    {{-- Different people see different moments --}}
+    <section x-data="reveal" class="c-reveal py-20 sm:py-24">
+        <div class="mx-auto max-w-6xl px-4 sm:px-6">
+            <div class="max-w-2xl">
+                <h2 class="text-3xl text-ink sm:text-4xl">{{ __('Different people see different moments') }}</h2>
+                <p class="mt-4 text-lg leading-relaxed text-ink-soft">{{ __('Early signs are often noticed by different people in different places. Cognitia gives everyone around the child one structured way to record what they see, while the parent stays in control.') }}</p>
+            </div>
+
+            <div class="mt-12 grid gap-6 md:grid-cols-3">
+                @foreach ([
+                    ['parent', 'father-daughter.jpg', 900, 1350, __('A father carrying his young daughter on his shoulders'), __('At home'), __('Parents see everyday routines, play and communication, and complete the M-CHAT-R.'), 'bg-child-soft'],
+                    ['educator', 'blocks.jpg', 900, 600, __('A teacher showing colourful blocks to young children'), __('At childcare'), __('Educators see how the child joins in with other children and group activities.'), 'bg-screen-soft'],
+                    ['caregiver', 'grandma-cat.jpg', 900, 572, __('A grandmother and a child gently petting a white cat'), __('In daily care'), __('Caregivers and family members see the child across many moments of the day.'), 'bg-obs-soft'],
+                ] as [$role, $photo, $w, $h, $alt, $title, $text, $tint])
+                    <figure class="group overflow-hidden rounded-[1.75rem] transition duration-300 hover:-translate-y-1 hover:shadow-lg {{ $tint }}">
+                        <img src="{{ asset('images/landing/'.$photo) }}" width="{{ $w }}" height="{{ $h }}" loading="lazy" alt="{{ $alt }}" class="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-105">
+                        <figcaption class="p-6">
+                            <x-source-badge :role="$role" />
+                            <h3 class="mt-3 text-xl text-ink">{{ $title }}</h3>
+                            <p class="mt-2 leading-relaxed text-ink-soft">{{ $text }}</p>
+                        </figcaption>
+                    </figure>
+                @endforeach
+            </div>
+
+            <p class="mx-auto mt-8 flex max-w-3xl gap-3 rounded-2xl bg-surface-muted p-5 leading-relaxed text-ink-soft">
+                <flux:icon.arrows-right-left variant="mini" class="mt-0.5 size-5 shrink-0 text-ink-muted" aria-hidden="true" />
+                {{ __('Every observation stays independent and labelled with who wrote it. The parent can compare settings side by side, but observations are never combined into a score or used to diagnose.') }}
+            </p>
+        </div>
+    </section>
+
+    {{-- The screening process --}}
+    <section id="screening" x-data="reveal" class="c-reveal scroll-mt-20 bg-screen-soft py-20 sm:py-24">
         <div class="mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
             <div class="lg:sticky lg:top-28">
-                <div class="c-eyebrow text-accent-content">{{ __('The screening process') }}</div>
-                <h2 class="mt-3 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">{{ __('A preliminary result is a starting point, not a diagnosis') }}</h2>
-                <p class="mt-4 leading-relaxed text-ink-muted">{{ __('Cognitia uses the M-CHAT-R/F, a published parent-report screening instrument for toddlers aged 16 to 30 months. Screening tools are designed to find as many children as possible who might need support, so many children who screen positive do not have ASD. Only a qualified professional can diagnose ASD.') }}</p>
+                <h2 class="text-3xl text-ink sm:text-4xl">{{ __('A preliminary result is a starting point, not a diagnosis') }}</h2>
+                <p class="mt-4 text-lg leading-relaxed text-ink-soft">{{ __('Cognitia uses the M-CHAT-R/F, a published parent-report screening instrument for toddlers aged 16 to 30 months. Screening tools are designed to find as many children as possible who might need support, so many children who screen positive do not have ASD. Only a qualified professional can diagnose ASD.') }}</p>
                 <flux:button :href="route('about-screening')" class="mt-6" icon-trailing="arrow-right">{{ __('Learn about the screening') }}</flux:button>
             </div>
 
             <ol class="space-y-4">
                 @foreach ([
-                    ['1', __('Parent questionnaire'), __('20 yes-or-no questions about the child\'s usual behaviour, answered one at a time. Each answer is saved, so you can stop and continue later.'), null],
-                    ['2', __('Official scoring'), __('Each answer that indicates risk scores one point. The total (0–20) is interpreted using the published algorithm.'), 'bands'],
-                    ['3', __('Follow-Up interview'), __('For a medium-risk score, the M-CHAT-R/F Follow-Up is carried out by a professional. You can record the results in Cognitia.'), null],
-                    ['4', __('Next steps and referral'), __('Cognitia explains the recommended next step, where to go in Malaysia, and prepares a report you can bring along.'), null],
-                ] as [$number, $title, $text, $extra])
-                    <li class="c-card p-6">
+                    [__('Parent questionnaire'), __('20 yes-or-no questions about the child\'s usual behaviour, answered one at a time. Each answer is saved, so you can stop and continue later.'), false],
+                    [__('Official scoring'), __('Each answer that indicates risk scores one point. The total (0–20) is interpreted using the published algorithm.'), true],
+                    [__('Follow-Up interview'), __('For a medium-risk score, the M-CHAT-R/F Follow-Up is carried out by a professional. You can record the results in Cognitia.'), false],
+                    [__('Next steps and referral'), __('Cognitia explains the recommended next step, where to go in Malaysia, and prepares a report you can bring along.'), false],
+                ] as [$title, $text, $showBands])
+                    <li class="rounded-[1.5rem] bg-surface p-6">
                         <div class="flex gap-4">
-                            <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent-soft font-display font-semibold text-accent-content">{{ $number }}</span>
+                            <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary font-display text-on-primary">{{ $loop->iteration }}</span>
                             <div class="min-w-0">
-                                <h3 class="font-display text-lg font-semibold text-ink">{{ $title }}</h3>
-                                <p class="mt-1 text-sm leading-relaxed text-ink-muted">{{ $text }}</p>
-                                @if ($extra === 'bands')
-                                    <div class="mt-4 grid gap-2 sm:grid-cols-3">
-                                        @foreach ([
-                                            ['green', 'check-circle', __('Low risk'), '0–2', __('Routine monitoring')],
-                                            ['amber', 'exclamation-circle', __('Medium risk'), '3–7', __('Follow-Up interview')],
-                                            ['red', 'exclamation-triangle', __('High risk'), '8–20', __('Refer for evaluation')],
-                                        ] as [$color, $icon, $label, $range, $action])
-                                            <div class="rounded-xl border border-line bg-surface-muted p-3">
-                                                <flux:badge size="sm" :color="$color" :icon="$icon">{{ $label }}</flux:badge>
-                                                <div class="mt-2 font-display text-lg font-semibold text-ink">{{ $range }}</div>
-                                                <div class="text-xs text-ink-muted">{{ $action }}</div>
-                                            </div>
+                                <h3 class="text-xl text-ink">{{ $title }}</h3>
+                                <p class="mt-1 leading-relaxed text-ink-soft">{{ $text }}</p>
+                                @if ($showBands)
+                                    <ul class="mt-4 grid gap-2 sm:grid-cols-3">
+                                        @foreach ([['low', __('Low risk'), '0–2', __('Routine monitoring')], ['med', __('Medium risk'), '3–7', __('Follow-Up interview')], ['high', __('High risk'), '8–20', __('Refer for evaluation')]] as [$tone, $label, $range, $action])
+                                            <li class="rounded-xl bg-surface-muted p-3">
+                                                <x-status :tone="$tone" :label="$label" class="text-sm" />
+                                                <div class="mt-1 font-display text-xl text-ink">{{ $range }}</div>
+                                                <div class="text-sm text-ink-muted">{{ $action }}</div>
+                                            </li>
                                         @endforeach
-                                    </div>
+                                    </ul>
                                 @endif
                             </div>
                         </div>
@@ -205,71 +142,39 @@
         </div>
     </section>
 
-    {{-- ─── Collaboration ─── --}}
-    <section class="border-y border-line bg-surface py-20 sm:py-24">
+    {{-- Features --}}
+    <section id="features" x-data="reveal" class="c-reveal scroll-mt-20 py-20 sm:py-24">
         <div class="mx-auto max-w-6xl px-4 sm:px-6">
-            <div class="mx-auto max-w-2xl text-center">
-                <div class="c-eyebrow text-accent-content">{{ __('Parent and observer collaboration') }}</div>
-                <h2 class="mt-3 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">{{ __('Different people see different moments') }}</h2>
-                <p class="mt-4 leading-relaxed text-ink-muted">{{ __('Early signs are often noticed by different people in different places. Cognitia gives everyone around the child one structured way to record what they see, while the parent stays in control.') }}</p>
-            </div>
-
-            <div class="mt-14 grid gap-5 md:grid-cols-3">
+            <h2 class="max-w-2xl text-3xl text-ink sm:text-4xl">{{ __('Everything in one calm, organised place') }}</h2>
+            <ul class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ([
-                    ['parent', __('At home'), __('Parents see everyday routines, play and communication, and complete the M-CHAT-R.'), 'from-teal-50 dark:from-teal-400/10'],
-                    ['educator', __('At childcare'), __('Educators see how the child joins in with other children and group activities.'), 'from-lavender-50 dark:from-lavender-400/10'],
-                    ['caregiver', __('In daily care'), __('Caregivers and family members see the child across many moments of the day.'), 'from-peach-50 dark:from-peach-400/10'],
-                ] as [$role, $title, $text, $gradient])
-                    <div class="rounded-2xl border border-line bg-linear-to-b {{ $gradient }} to-surface p-6">
-                        <x-source-badge :role="$role" />
-                        <h3 class="mt-5 font-display text-xl font-semibold text-ink">{{ $title }}</h3>
-                        <p class="mt-2 text-sm leading-relaxed text-ink-muted">{{ $text }}</p>
-                    </div>
+                    ['clipboard-check', 'bg-screen-soft', __('Guided screening'), __('One question at a time, with a progress bar, save and resume, and a review before you submit.')],
+                    ['lightbulb', 'bg-child-soft', __('Explained results'), __('See the score, the rule that fired, its source and a clear, non-alarming next step.')],
+                    ['map-pin', 'bg-child-soft', __('Developmental timeline'), __('Screenings, observations and appointments in one chronological history.')],
+                    ['users', 'bg-obs-soft', __('Compare settings'), __('Review observations from home and childcare side by side, clearly labelled by source.')],
+                    ['calendar-clock', 'bg-home-soft', __('Follow-up tracking'), __('Record Follow-Up interviews and appointments, with reminders and preparation tips.')],
+                    ['file-text', 'bg-signal-soft', __('Professional report'), __('Download a formal PDF summary to bring to your clinic or specialist.')],
+                ] as [$art, $tint, $title, $text])
+                    <li class="flex gap-4 rounded-[1.5rem] border border-line bg-surface p-6 transition duration-300 hover:-translate-y-1 hover:shadow-lg">
+                        <span class="flex size-14 shrink-0 items-center justify-center rounded-2xl {{ $tint }}"><x-illustration :name="$art" class="size-9" /></span>
+                        <div>
+                            <h3 class="text-xl text-ink">{{ $title }}</h3>
+                            <p class="mt-1.5 leading-relaxed text-ink-soft">{{ $text }}</p>
+                        </div>
+                    </li>
                 @endforeach
-            </div>
-
-            <div class="mx-auto mt-8 flex max-w-3xl flex-col items-center gap-3 rounded-2xl border border-dashed border-line-strong bg-canvas p-5 text-center sm:flex-row sm:text-start">
-                <x-notice-icon tone="teal" icon="arrows-right-left" />
-                <p class="text-sm leading-relaxed text-ink-soft">{{ __('Every observation stays independent and labelled with who wrote it. The parent can compare settings side by side, but observations are never combined into a score or used to diagnose.') }}</p>
-            </div>
+            </ul>
         </div>
     </section>
 
-    {{-- ─── Features ─── --}}
-    <section id="features" class="scroll-mt-20 py-20 sm:py-24">
-        <div class="mx-auto max-w-6xl px-4 sm:px-6">
-            <div class="max-w-2xl">
-                <div class="c-eyebrow text-accent-content">{{ __('Key features') }}</div>
-                <h2 class="mt-3 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">{{ __('Everything in one calm, organised place') }}</h2>
-            </div>
-            <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                @foreach ([
-                    ['clipboard-document-check', 'teal', __('Guided screening'), __('One question at a time, with a progress bar, save and resume, and a review before you submit.')],
-                    ['scale', 'lavender', __('Explained results'), __('See the score, the rule that fired, its source and a clear, non-alarming next step.')],
-                    ['clock', 'peach', __('Developmental timeline'), __('Screenings, observations and appointments in one chronological history.')],
-                    ['arrows-right-left', 'sage', __('Compare settings'), __('Review observations from home and childcare side by side, clearly labelled by source.')],
-                    ['calendar-days', 'teal', __('Follow-up tracking'), __('Record Follow-Up interviews and appointments, with reminders and preparation tips.')],
-                    ['document-arrow-down', 'lavender', __('Professional report'), __('Download a formal PDF summary to bring to your clinic or specialist.')],
-                ] as [$icon, $tone, $title, $text])
-                    <div class="c-card group p-6 transition hover:-translate-y-0.5 hover:shadow-md">
-                        <x-notice-icon :tone="$tone" :icon="$icon" size="lg" />
-                        <h3 class="mt-5 font-display text-lg font-semibold text-ink">{{ $title }}</h3>
-                        <p class="mt-1.5 text-sm leading-relaxed text-ink-muted">{{ $text }}</p>
-                    </div>
-                @endforeach
-            </div>
-        </div>
-    </section>
-
-    {{-- ─── Privacy and security ─── --}}
-    <section id="privacy" class="scroll-mt-20 px-4 sm:px-6">
-        <div class="relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-teal-900 px-6 py-14 text-teal-50 sm:px-12 dark:bg-teal-950 dark:ring-1 dark:ring-white/10">
-            <div aria-hidden="true" class="pointer-events-none absolute -end-24 -top-24 size-96 rounded-full bg-lavender-400/20 blur-3xl"></div>
-            <div class="relative grid gap-10 lg:grid-cols-[0.9fr_1.1fr]">
+    {{-- Privacy and security --}}
+    <section id="privacy" x-data="reveal" class="c-reveal scroll-mt-20 px-4 sm:px-6">
+        <div class="mx-auto max-w-6xl overflow-hidden rounded-[2.5rem] bg-primary px-6 py-14 text-on-primary sm:px-12">
+            <div class="grid gap-10 lg:grid-cols-[0.9fr_1.1fr]">
                 <div>
-                    <div class="c-eyebrow !text-teal-200">{{ __('Privacy and security') }}</div>
-                    <h2 class="mt-3 font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">{{ __('The parent decides who sees what') }}</h2>
-                    <p class="mt-4 leading-relaxed text-teal-100/85">{{ __('Child information is sensitive. Cognitia is designed so that access is always deliberate, limited and visible.') }}</p>
+                    <x-illustration name="shield-check" class="size-16" />
+                    <h2 class="mt-4 text-3xl text-on-primary sm:text-4xl">{{ __('The parent decides who sees what') }}</h2>
+                    <p class="mt-4 text-lg leading-relaxed text-on-primary/85">{{ __('Child information is sensitive. Cognitia is designed so that access is always deliberate, limited and visible.') }}</p>
                 </div>
                 <ul class="grid gap-4 sm:grid-cols-2">
                     @foreach ([
@@ -280,10 +185,10 @@
                         ['finger-print', __('Audit trail'), __('Important actions are logged without screening or observation content.')],
                         ['cpu-chip', __('No AI classification'), __('Results come from published rules, never from machine learning.')],
                     ] as [$icon, $title, $text])
-                        <li class="rounded-2xl border border-white/10 bg-white/[0.06] p-4">
-                            <flux:icon :name="$icon" class="text-teal-200" />
-                            <div class="mt-3 font-semibold text-white">{{ $title }}</div>
-                            <p class="mt-1 text-sm leading-relaxed text-teal-100/80">{{ $text }}</p>
+                        <li class="rounded-2xl bg-on-primary/10 p-4">
+                            <flux:icon :name="$icon" class="size-6 text-child" aria-hidden="true" />
+                            <div class="mt-3 font-medium text-on-primary">{{ $title }}</div>
+                            <p class="mt-1 text-[0.9375rem] leading-relaxed text-on-primary/80">{{ $text }}</p>
                         </li>
                     @endforeach
                 </ul>
@@ -291,13 +196,10 @@
         </div>
     </section>
 
-    {{-- ─── FAQ ─── --}}
-    <section id="faq" class="scroll-mt-20 py-20 sm:py-24">
+    {{-- FAQ --}}
+    <section id="faq" x-data="reveal" class="c-reveal scroll-mt-20 py-20 sm:py-24">
         <div class="mx-auto max-w-3xl px-4 sm:px-6">
-            <div class="text-center">
-                <div class="c-eyebrow text-accent-content">{{ __('FAQ') }}</div>
-                <h2 class="mt-3 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">{{ __('Common questions') }}</h2>
-            </div>
+            <h2 class="text-center text-3xl text-ink sm:text-4xl">{{ __('Common questions') }}</h2>
             <div class="mt-10 space-y-3">
                 @foreach ([
                     [__('Does Cognitia diagnose autism?'), __('No. Cognitia provides preliminary screening support only. A screening result can suggest that a professional evaluation would help, but only a qualified healthcare professional can diagnose ASD.')],
@@ -307,35 +209,36 @@
                     [__('Does Cognitia use artificial intelligence?'), __('No. Cognitia is a rule-based expert system. Results come from published IF–THEN rules, and every result shows exactly which rules were applied.')],
                     [__('What if I have more than one child to screen?'), __('Each account is linked to one child, so use a separate account for each child.')],
                 ] as [$question, $answer])
-                    <div x-data="{ open: {{ $loop->first ? 'true' : 'false' }} }" class="c-card overflow-hidden">
-                        <h3>
-                            <button type="button" @click="open = ! open" :aria-expanded="open" aria-controls="faq-{{ $loop->index }}"
-                                class="flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-medium text-ink transition hover:bg-surface-muted">
-                                {{ $question }}
-                                <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-surface-sunken text-ink-muted transition" :class="open && 'rotate-45 bg-accent-soft text-accent-content'">
-                                    <flux:icon.plus variant="micro" />
-                                </span>
-                            </button>
-                        </h3>
-                        <div id="faq-{{ $loop->index }}" x-show="open" @if (! $loop->first) x-cloak @endif x-collapse class="px-5 pb-5 text-sm leading-relaxed text-ink-muted">{{ $answer }}</div>
-                    </div>
+                    <details class="c-help rounded-2xl border border-line bg-surface" @if ($loop->first) open @endif>
+                        <summary class="flex min-h-14 cursor-pointer items-center gap-4 rounded-2xl px-5 py-3 font-medium text-ink hover:bg-surface-muted">
+                            <span class="flex-1">{{ $question }}</span>
+                            <flux:icon.chevron-down variant="mini" class="c-help-chevron size-5 text-ink-muted" aria-hidden="true" />
+                        </summary>
+                        <p class="px-5 pb-5 leading-relaxed text-ink-soft">{{ $answer }}</p>
+                    </details>
                 @endforeach
             </div>
+            <p class="mt-6 text-center"><a href="{{ route('help') }}" class="font-medium text-ink underline underline-offset-4 hover:decoration-transparent">{{ __('More answers in the Help centre') }}</a></p>
         </div>
     </section>
 
-    {{-- ─── Call to action ─── --}}
-    <section class="px-4 pb-20 sm:px-6 sm:pb-24">
-        <div class="c-hero-gradient relative mx-auto max-w-6xl overflow-hidden rounded-3xl border border-line px-6 py-14 text-center sm:px-12">
-            <div class="c-dots pointer-events-none absolute inset-0 opacity-40 [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)]" aria-hidden="true"></div>
-            <div class="relative mx-auto max-w-2xl">
-                <h2 class="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">{{ __('Ready to begin?') }}</h2>
-                <p class="mt-4 text-lg leading-relaxed text-ink-muted">{{ __('Create your account, add your child\'s profile, and complete the screening at your own pace.') }}</p>
-                <div class="mt-8 flex flex-wrap justify-center gap-3">
-                    <flux:button :href="route('register')" variant="primary" icon-trailing="arrow-right" class="!h-11 !px-5">{{ __('Create an account') }}</flux:button>
-                    <flux:button :href="route('about-screening')" class="!h-11 !px-5">{{ __('Learn about the screening') }}</flux:button>
+    {{-- Call to action --}}
+    <section x-data="reveal" class="c-reveal px-4 pb-16 sm:px-6">
+        <div class="mx-auto grid max-w-6xl items-center overflow-hidden rounded-[2.5rem] bg-child-soft md:grid-cols-[1.1fr_0.9fr]">
+            <div class="px-6 py-12 sm:px-12">
+                <h2 class="text-3xl text-ink sm:text-4xl">{{ __('Ready to begin?') }}</h2>
+                <p class="mt-4 text-lg leading-relaxed text-ink-soft">{{ __('Create your account, add your child\'s profile, and complete the screening at your own pace.') }}</p>
+                <div class="mt-8 flex flex-wrap gap-3">
+                    <flux:button :href="route('register')" variant="primary" icon-trailing="arrow-right">{{ __('Create an account') }}</flux:button>
+                    <flux:button :href="route('about-screening')">{{ __('Learn about the screening') }}</flux:button>
                 </div>
             </div>
+            <img src="{{ asset('images/landing/bike.jpg') }}" width="900" height="1349" loading="lazy"
+                alt="{{ __('A mother gently pushing her toddler along on a small bike') }}"
+                class="h-72 w-full object-cover md:h-full md:max-h-[28rem]">
         </div>
+        <p class="mx-auto mt-6 max-w-6xl text-xs text-ink-muted">
+            {{ __('Photos from Unsplash, used under the Unsplash License: Dragon Pan, kabita Darlami, AMONWAT DUMKRUT, Nguyen Mazic and Jerry Wang.') }}
+        </p>
     </section>
 </x-layouts::public>
