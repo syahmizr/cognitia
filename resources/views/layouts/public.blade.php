@@ -29,6 +29,7 @@
                 </nav>
 
                 <div class="flex items-center gap-1.5">
+                    <x-language-switch />
                     <x-theme-switcher />
                     @auth
                         <flux:button :href="auth()->user()->isAdmin() ? route('admin.dashboard') : route('dashboard')" variant="primary" size="sm" class="max-sm:hidden">{{ __('Open dashboard') }}</flux:button>

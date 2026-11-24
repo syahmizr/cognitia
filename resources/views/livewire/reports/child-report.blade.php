@@ -48,7 +48,7 @@
                     <header class="flex items-start justify-between gap-4 border-b-2 border-zinc-800 pb-3">
                         <div>
                             <p class="font-display text-lg text-zinc-900">{{ __('Developmental screening summary') }}</p>
-                            <p class="text-sm text-zinc-600">{{ $child->display_name }}, {{ __('born :date (:age months)', ['date' => $child->date_of_birth->format('j M Y'), 'age' => $ageInMonths]) }}</p>
+                            <p class="text-sm text-zinc-600">{{ $child->display_name }}, {{ __('born :date (:age months)', ['date' => $child->date_of_birth->translatedFormat('j M Y'), 'age' => $ageInMonths]) }}</p>
                         </div>
                         <span class="shrink-0 rounded border border-zinc-400 px-1.5 text-xs text-zinc-600">A4</span>
                     </header>

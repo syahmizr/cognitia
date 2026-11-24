@@ -88,7 +88,7 @@
                                         @if (count($entries) > 0)
                                             <span class="flex flex-wrap gap-1.5">
                                                 @foreach ($entries as $entry)
-                                                    <span class="inline-flex size-8 items-center justify-center rounded-full bg-obs-soft text-obs-ink" title="{{ $entry['report']->observer_name }}, {{ $entry['report']->observed_on->format('j M Y') }}">
+                                                    <span class="inline-flex size-8 items-center justify-center rounded-full bg-obs-soft text-obs-ink" title="{{ $entry['report']->observer_name }}, {{ $entry['report']->observed_on->translatedFormat('j M Y') }}">
                                                         <flux:icon :name="$entry['report']->observer_role->icon()" variant="micro" class="size-4" aria-hidden="true" />
                                                         <span class="sr-only">{{ $entry['report']->observer_role->label() }}: {{ $entry['report']->observer_name }}</span>
                                                     </span>
@@ -132,7 +132,7 @@
                                         <p class="leading-relaxed text-ink">{{ \App\Services\Observations\ObservationComparison::excerpt($entry['text']) }}</p>
                                         <a href="{{ route('observations.show', $entry['report']) }}" wire:navigate class="mt-1 flex min-h-8 flex-wrap items-center gap-x-2 text-sm text-ink-muted hover:text-ink">
                                             <x-source-badge :role="$entry['report']->observer_role" />
-                                            <span>{{ $entry['report']->observer_name }}, {{ $entry['report']->observed_on->format('j M Y') }}</span>
+                                            <span>{{ $entry['report']->observer_name }}, {{ $entry['report']->observed_on->translatedFormat('j M Y') }}</span>
                                         </a>
                                     </div>
                                 @empty

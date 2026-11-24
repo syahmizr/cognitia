@@ -39,7 +39,7 @@
             <flux:callout.text>
                 {{ __('Published and frozen.') }}
                 @if ($ruleSet->approvedBy)
-                    {{ __('Activated by :name on :date.', ['name' => $ruleSet->approvedBy->name, 'date' => $ruleSet->activated_at?->format('j M Y')]) }}
+                    {{ __('Activated by :name on :date.', ['name' => $ruleSet->approvedBy->name, 'date' => $ruleSet->activated_at?->translatedFormat('j M Y')]) }}
                 @endif
             </flux:callout.text>
         </flux:callout>

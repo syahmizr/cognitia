@@ -53,13 +53,13 @@
                                 <span class="text-ink-muted">{{ __('Not published yet') }}</span>
                             @elseif ($isEligible)
                                 <x-status tone="low" :label="__('Eligible')" />
-                                @if ($window)<span class="block font-normal text-ink-muted">{{ __('Eligible until :date', ['date' => $window['until']->format('j M Y')]) }}</span>@endif
+                                @if ($window)<span class="block font-normal text-ink-muted">{{ __('Eligible until :date', ['date' => $window['until']->translatedFormat('j M Y')]) }}</span>@endif
                             @elseif ($ageInMonths < $mchatFrom)
                                 <x-status tone="med" :label="__('Not eligible')" />
-                                @if ($window)<span class="block font-normal text-ink-muted">{{ __('Eligible from :date', ['date' => $window['from']->format('j M Y')]) }}</span>@endif
+                                @if ($window)<span class="block font-normal text-ink-muted">{{ __('Eligible from :date', ['date' => $window['from']->translatedFormat('j M Y')]) }}</span>@endif
                             @else
                                 <x-status tone="med" :label="__('Not eligible')" />
-                                @if ($window)<span class="block font-normal text-ink-muted">{{ __('Eligibility ended :date', ['date' => $window['until']->format('j M Y')]) }}</span>@endif
+                                @if ($window)<span class="block font-normal text-ink-muted">{{ __('Eligibility ended :date', ['date' => $window['until']->translatedFormat('j M Y')]) }}</span>@endif
                             @endif
                         </p>
                     </div>
@@ -91,7 +91,7 @@
             <div>
                 @if ($ageInMonths < $instrument->min_age_months)
                     <h2 class="text-xl text-ink">{{ __(':name is not old enough for the M-CHAT-R yet', ['name' => $child->display_name]) }}</h2>
-                    <p class="mt-2 max-w-prose text-ink-soft">{{ __('The M-CHAT-R is validated from :min months. :name can be screened from :date. Until then you can record observations, and if you are concerned please speak to a qualified healthcare professional.', ['min' => $instrument->min_age_months, 'name' => $child->display_name, 'date' => $window['from']->format('j M Y')]) }}</p>
+                    <p class="mt-2 max-w-prose text-ink-soft">{{ __('The M-CHAT-R is validated from :min months. :name can be screened from :date. Until then you can record observations, and if you are concerned please speak to a qualified healthcare professional.', ['min' => $instrument->min_age_months, 'name' => $child->display_name, 'date' => $window['from']->translatedFormat('j M Y')]) }}</p>
                 @else
                     <h2 class="text-xl text-ink">{{ __('The M-CHAT-R is not appropriate at this age') }}</h2>
                     <p class="mt-2 max-w-prose text-ink-soft">{{ __('The M-CHAT-R is validated only for children aged :min to :max months. :name is :age months old, so an official M-CHAT-R result cannot be produced. You can still record observations, and if you are concerned about your child\'s development please seek guidance from a qualified healthcare professional.', ['min' => $instrument->min_age_months, 'max' => $instrument->max_age_months, 'name' => $child->display_name, 'age' => $ageInMonths]) }}</p>
@@ -104,7 +104,7 @@
             <x-progress-ring :value="$draft->responses_count" :max="max($itemCount, 1)" size="size-24" :label="__(':done of :total', ['done' => $draft->responses_count, 'total' => $itemCount])"><span class="font-display text-2xl text-ink tabular-nums">{{ $draft->responses_count }}</span><span class="text-xs text-ink-muted">{{ __('of :total', ['total' => $itemCount]) }}</span></x-progress-ring>
             <div>
                 <h2 id="draft-heading" class="text-xl text-ink">{{ __('You have an unfinished screening') }}</h2>
-                <p class="mt-1 text-ink-soft">{{ __('Started :date. Your answers have been saved.', ['date' => $draft->started_at?->format('j M Y, g:i a')]) }}</p>
+                <p class="mt-1 text-ink-soft">{{ __('Started :date. Your answers have been saved.', ['date' => $draft->started_at?->translatedFormat('j M Y, g:i a')]) }}</p>
                 <p class="mt-1 text-sm text-ink-muted">{{ __(':done of :total answered', ['done' => $draft->responses_count, 'total' => $itemCount]) }}</p>
                 <div class="mt-5 flex flex-wrap gap-2">
                     <flux:button wire:click="start" variant="primary" icon="play">{{ __('Continue screening') }}</flux:button>
@@ -189,7 +189,7 @@
                             <span class="w-14 font-display text-2xl text-ink tabular-nums">{{ $assessment->total_score }}<span class="text-sm text-ink-muted">/20</span></span>
                             <span class="min-w-0 flex-1">
                                 <span class="flex flex-wrap items-center gap-x-3">
-                                    <span class="font-medium text-ink">{{ $assessment->completed_at?->format('j M Y') }}</span>
+                                    <span class="font-medium text-ink">{{ $assessment->completed_at?->translatedFormat('j M Y') }}</span>
                                     @if ($assessment->risk_level)
                                         <x-status :risk="$assessment->risk_level" class="text-sm" />
                                     @endif

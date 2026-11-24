@@ -59,6 +59,7 @@
             <x-app-breadcrumbs :title="$title ?? null" class="flex-1" />
 
             <div class="flex shrink-0 items-center gap-1">
+                <x-language-switch />
                 <x-theme-switcher />
                 <x-user-menu />
             </div>

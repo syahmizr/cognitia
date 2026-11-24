@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ChildReportController;
+use App\Http\Controllers\LocaleController;
 use App\Livewire\Appointments\AppointmentIndex;
 use App\Livewire\Assessments\AssessmentIndex;
 use App\Livewire\Assessments\RecordFollowup;
@@ -25,6 +26,7 @@ Route::view('/', 'welcome')->name('home');
 
 Route::view('about-screening', 'about-screening')->name('about-screening');
 Route::view('help', 'help')->name('help');
+Route::post('locale', LocaleController::class)->name('locale.update');
 
 /*
 |--------------------------------------------------------------------------

@@ -35,7 +35,7 @@
                                     <span class="text-ink-soft">{{ mb_strtolower(mb_substr($event['label'], 0, 1)).mb_substr($event['label'], 1) }}</span>
                                 </p>
                                 <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-muted">
-                                    <time datetime="{{ $log->created_at->toIso8601String() }}" title="{{ $log->created_at->format('j M Y, g:i:s a') }}">{{ $log->created_at->format('g:i a') }}</time>
+                                    <time datetime="{{ $log->created_at->toIso8601String() }}" title="{{ $log->created_at->translatedFormat('j M Y, g:i:s a') }}">{{ $log->created_at->format('g:i a') }}</time>
                                     @if ($subject)
                                         <span>{{ $subject }}</span>
                                     @endif

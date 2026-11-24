@@ -70,7 +70,7 @@
                     </div>
                     <div class="min-w-48 flex-1">
                         <div class="flex flex-wrap items-center gap-2">
-                            <span class="flex items-center gap-1.5 font-semibold text-ink"><flux:icon.calendar variant="micro" class="size-4 text-ink-muted" aria-hidden="true" />{{ $assessment->completed_at?->format('j F Y') }}</span>
+                            <span class="flex items-center gap-1.5 font-semibold text-ink"><flux:icon.calendar variant="micro" class="size-4 text-ink-muted" aria-hidden="true" />{{ $assessment->completed_at?->translatedFormat('j F Y') }}</span>
                             @if ($assessment->risk_level)
                                 <x-status :risk="$assessment->risk_level" />
                             @endif

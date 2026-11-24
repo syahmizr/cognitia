@@ -48,7 +48,7 @@
                     @php($status = $pathway['status'])
                     <li wire:key="pathway-{{ $pathway['assessment']->id }}" class="c-card flex flex-col p-5">
                         <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-muted">
-                            <span>{{ __('Screening of :date', ['date' => $pathway['assessment']->completed_at?->format('j M Y')]) }}</span>
+                            <span>{{ __('Screening of :date', ['date' => $pathway['assessment']->completed_at?->translatedFormat('j M Y')]) }}</span>
                             @if ($pathway['assessment']->risk_level)
                                 <x-status :risk="$pathway['assessment']->risk_level" />
                             @endif
@@ -104,7 +104,7 @@
             </div>
             <ul class="mt-4 space-y-2 border-t border-line pt-3 text-sm">
                 @forelse ($byDay->flatten() as $appointment)
-                    <li class="flex gap-2"><span class="font-medium text-ink tabular-nums">{{ $appointment->scheduled_at->format('j M') }}</span><span class="text-ink-soft">{{ $appointment->type->label() }}</span></li>
+                    <li class="flex gap-2"><span class="font-medium text-ink tabular-nums">{{ $appointment->scheduled_at->translatedFormat('j M') }}</span><span class="text-ink-soft">{{ $appointment->type->label() }}</span></li>
                 @empty
                     <li class="text-ink-muted">{{ __('Nothing recorded this month.') }}</li>
                 @endforelse
@@ -175,7 +175,7 @@
                 <flux:select wire:model="assessment_id" :label="__('Related screening (optional)')">
                     <flux:select.option value="">{{ __('None') }}</flux:select.option>
                     @foreach ($assessments as $assessmentOption)
-                        <flux:select.option :value="$assessmentOption->id">{{ $assessmentOption->completed_at?->format('j M Y') }}, {{ $assessmentOption->risk_level?->label() }}</flux:select.option>
+                        <flux:select.option :value="$assessmentOption->id">{{ $assessmentOption->completed_at?->translatedFormat('j M Y') }}, {{ $assessmentOption->risk_level?->label() }}</flux:select.option>
                     @endforeach
                 </flux:select>
             @endif

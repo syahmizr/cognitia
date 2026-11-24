@@ -16,7 +16,7 @@
                 <h1 id="child-heading" class="text-3xl text-ink sm:text-5xl">{{ $child->display_name }}</h1>
                 <ul class="mt-3 flex flex-wrap gap-2">
                     <li><x-meta>{{ $ageLabel }}</x-meta></li>
-                    <li><x-meta>{{ __('Born :date', ['date' => $child->date_of_birth->format('j M Y')]) }}</x-meta></li>
+                    <li><x-meta>{{ __('Born :date', ['date' => $child->date_of_birth->translatedFormat('j M Y')]) }}</x-meta></li>
                     @if ($child->care_setting)
                         <li><x-meta>{{ $child->care_setting }}</x-meta></li>
                     @endif
@@ -39,7 +39,7 @@
                         {{ __(':done of :total answered', ['done' => $draft->responses_count, 'total' => $instrument?->items()->count() ?? 20]) }}
                     @elseif ($latest)
                         <x-status :risk="$latest->risk_level" class="text-sm" />
-                        <span>{{ $latest->completed_at?->format('j M Y') }}</span>
+                        <span>{{ $latest->completed_at?->translatedFormat('j M Y') }}</span>
                     @else
                         {{ $isEligible ? __('Not screened yet') : __('Not available at this age') }}
                     @endif
@@ -71,7 +71,7 @@
                 <span class="flex size-12 items-center justify-center rounded-2xl bg-child-soft sm:size-14"><x-illustration name="calendar" class="size-8 sm:size-9" /></span>
                 <span class="font-display text-lg text-ink">{{ __('Appointments') }}</span>
                 <span class="text-sm text-ink-soft">
-                    {{ $nextAppointment ? __('Next: :type, :date', ['type' => $nextAppointment->type->label(), 'date' => $nextAppointment->scheduled_at->format('j M')]) : __('Nothing booked') }}
+                    {{ $nextAppointment ? __('Next: :type, :date', ['type' => $nextAppointment->type->label(), 'date' => $nextAppointment->scheduled_at->translatedFormat('j M')]) : __('Nothing booked') }}
                 </span>
             </a>
         </div>
@@ -109,7 +109,7 @@
                 </div>
                 @if ($instrument && $window)
                     <p class="mt-1 text-sm text-ink-muted">
-                        {{ $isEligible ? __('M-CHAT-R eligible until :date', ['date' => $window['until']->format('j M Y')]) : __('M-CHAT-R window: :from to :until', ['from' => $window['from']->format('j M Y'), 'until' => $window['until']->format('j M Y')]) }}
+                        {{ $isEligible ? __('M-CHAT-R eligible until :date', ['date' => $window['until']->translatedFormat('j M Y')]) : __('M-CHAT-R window: :from to :until', ['from' => $window['from']->translatedFormat('j M Y'), 'until' => $window['until']->translatedFormat('j M Y')]) }}
                     </p>
                 @endif
                 @if ($assessments->isEmpty())
@@ -126,7 +126,7 @@
                                     <span class="w-16 shrink-0 font-display text-3xl text-ink tabular-nums">{{ $assessment->total_score }}<span class="text-sm text-ink-muted">/20</span></span>
                                     <span class="min-w-0 flex-1">
                                         <span class="flex flex-wrap items-center gap-x-3 gap-y-1">
-                                            <span class="font-medium text-ink">{{ $assessment->completed_at?->format('j F Y') }}</span>
+                                            <span class="font-medium text-ink">{{ $assessment->completed_at?->translatedFormat('j F Y') }}</span>
                                             @if ($assessment->risk_level)
                                                 <x-status :risk="$assessment->risk_level" class="text-sm" />
                                             @endif
@@ -206,7 +206,7 @@
                     <dl class="space-y-2">
                         @foreach ([
                             [__('Name'), $child->display_name],
-                            [__('Date of birth'), $child->date_of_birth->format('j F Y')],
+                            [__('Date of birth'), $child->date_of_birth->translatedFormat('j F Y')],
                             [__('Age'), $ageLabel],
                             [__('Sex'), $child->sex?->label() ?? __('Not stated')],
                             [__('Care setting'), $child->care_setting ?: __('Not stated')],

@@ -10,6 +10,14 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
+{{-- Apply the saved text size before the page paints, so it never jumps. --}}
+<script>
+    try {
+        const size = localStorage.getItem('cognitia.textSize');
+        if (size === 'large' || size === 'xlarge') { document.documentElement.dataset.textSize = size; }
+    } catch (error) {}
+</script>
+
 @fonts
 
 @vite(['resources/css/app.css', 'resources/js/app.js'])

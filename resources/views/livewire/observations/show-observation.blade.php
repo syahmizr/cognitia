@@ -20,9 +20,9 @@
                 </div>
             </div>
             <ul class="mt-4 flex flex-wrap gap-2">
-                <li><x-meta>{{ $report->observed_on->format('j M Y') }}</x-meta></li>
+                <li><x-meta>{{ $report->observed_on->translatedFormat('j M Y') }}</x-meta></li>
                 <li><x-meta>{{ $report->environment->label() }}@if ($report->environment_detail), {{ $report->environment_detail }}@endif</x-meta></li>
-                <li><x-meta>{{ __('Submitted :date', ['date' => $report->submitted_at->format('j M Y, g:i a')]) }}</x-meta></li>
+                <li><x-meta>{{ __('Submitted :date', ['date' => $report->submitted_at->translatedFormat('j M Y, g:i a')]) }}</x-meta></li>
             </ul>
         </header>
 
@@ -49,7 +49,7 @@
     @if ($report->supersedes)
         <p class="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl bg-surface-muted p-4 text-[0.9375rem] text-ink-soft">
             <flux:icon.arrow-uturn-left variant="mini" class="size-5 text-ink-muted" aria-hidden="true" />
-            {{ __('This is an amendment of an observation submitted on :date.', ['date' => $report->supersedes->submitted_at->format('j M Y')]) }}
+            {{ __('This is an amendment of an observation submitted on :date.', ['date' => $report->supersedes->submitted_at->translatedFormat('j M Y')]) }}
             <a href="{{ route('observations.show', $report->supersedes) }}" wire:navigate class="font-medium text-ink underline underline-offset-4">{{ __('View original') }}</a>
         </p>
     @endif
@@ -59,7 +59,7 @@
             <flux:icon.arrow-path variant="mini" class="size-5 text-watch-ink" aria-hidden="true" />
             {{ __('This observation has been amended.') }}
             @foreach ($report->amendments as $amendment)
-                <a href="{{ route('observations.show', $amendment) }}" wire:navigate class="font-medium text-ink underline underline-offset-4">{{ __('View amendment of :date', ['date' => $amendment->submitted_at->format('j M Y')]) }}</a>
+                <a href="{{ route('observations.show', $amendment) }}" wire:navigate class="font-medium text-ink underline underline-offset-4">{{ __('View amendment of :date', ['date' => $amendment->submitted_at->translatedFormat('j M Y')]) }}</a>
             @endforeach
         </p>
     @endif

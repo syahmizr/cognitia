@@ -80,6 +80,13 @@ return [
 
     'locale' => env('APP_LOCALE', 'en'),
 
+    /*
+    | The interface language for a visitor who has not chosen one and whose browser does not
+    | prefer English. Cognitia serves Malaysian families, so this is Bahasa Malaysia ("ms").
+    */
+
+    'interface_locale' => env('APP_INTERFACE_LOCALE', 'ms'),
+
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),

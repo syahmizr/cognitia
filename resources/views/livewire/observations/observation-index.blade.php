@@ -63,7 +63,7 @@
                 <a href="{{ route('observations.show', $report) }}" wire:navigate class="group relative flex gap-4 overflow-hidden rounded-[1.5rem] border border-line bg-surface p-5 ps-6 transition hover:-translate-y-px hover:border-line-strong hover:shadow-sm">
                     <span class="absolute inset-y-0 start-0 w-1.5 bg-obs" aria-hidden="true"></span>
                     <span class="flex w-14 shrink-0 flex-col items-center rounded-2xl bg-obs-soft py-2 text-center text-obs-ink max-sm:hidden">
-                        <span class="text-xs font-semibold">{{ $report->observed_on->format('M') }}</span>
+                        <span class="text-xs font-semibold">{{ $report->observed_on->translatedFormat('M') }}</span>
                         <span class="font-display text-2xl leading-tight text-ink tabular-nums">{{ $report->observed_on->format('j') }}</span>
                     </span>
                     <div class="min-w-0 flex-1">
@@ -76,7 +76,7 @@
                             @if ($report->supersedes_id)
                                 <x-meta>{{ __('Amendment') }}</x-meta>
                             @endif
-                            <time class="ms-auto text-sm text-ink-muted sm:hidden" datetime="{{ $report->observed_on->toDateString() }}">{{ $report->observed_on->format('j M Y') }}</time>
+                            <time class="ms-auto text-sm text-ink-muted sm:hidden" datetime="{{ $report->observed_on->toDateString() }}">{{ $report->observed_on->translatedFormat('j M Y') }}</time>
                         </div>
                         <p class="mt-1 flex items-center gap-1.5 text-sm text-ink-muted"><flux:icon :name="$report->environment->icon()" variant="micro" class="size-4" aria-hidden="true" />{{ $report->environment->label() }}@if ($report->environment_detail), {{ $report->environment_detail }}@endif</p>
                         <p class="mt-2 line-clamp-2 text-[0.9375rem] leading-relaxed text-ink-soft">{{ $report->responses->first()?->response ?? $report->content }}</p>

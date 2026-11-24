@@ -1,7 +1,12 @@
 <x-layouts::public :title="__('Understanding every child, together')">
     {{-- Hero --}}
     <section class="relative overflow-hidden">
-        <div class="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-10 pb-20 sm:px-6 lg:grid-cols-[1fr_1.05fr] lg:pt-16 lg:pb-28">
+        <div class="pointer-events-none absolute inset-0 hidden md:block" aria-hidden="true">
+            <div class="c-parallax absolute top-[12%] left-[46%]"><x-illustration name="sparkles" class="c-bob size-10" /></div>
+            <div class="c-parallax-slow absolute bottom-[14%] left-[4%]"><x-illustration name="balloon" class="c-bob size-16 [animation-delay:-2s]" /></div>
+            <div class="c-parallax absolute bottom-[6%] left-[40%]"><x-illustration name="heart" class="c-bob size-12 [animation-delay:-4s]" /></div>
+        </div>
+        <div class="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pt-10 pb-20 sm:px-6 lg:grid-cols-[1fr_1.05fr] lg:pt-16 lg:pb-28">
             <div>
                 <h1 class="text-[2.75rem] leading-[1.05] text-ink sm:text-6xl">{{ __('Understanding every child, together.') }}</h1>
                 <p class="mt-6 max-w-xl text-lg leading-relaxed text-ink-soft">
@@ -57,7 +62,7 @@
                     ['file-text', 'bg-obs-soft', __('Review and share'), __('See an explained result, the timeline and a report for professionals.')],
                 ] as [$art, $tint, $title, $text])
                     <li class="rounded-[1.75rem] bg-paper p-6 transition duration-300 hover:-translate-y-1 hover:shadow-lg">
-                        <span class="relative flex size-16 items-center justify-center rounded-2xl {{ $tint }}">
+                        <span class="c-parallax-slow relative flex size-16 items-center justify-center rounded-2xl {{ $tint }}">
                             <x-illustration :name="$art" class="size-10" />
                             <span class="absolute -end-2 -top-2 flex size-7 items-center justify-center rounded-full bg-primary font-display text-sm text-on-primary">{{ $loop->iteration }}</span>
                         </span>
@@ -156,7 +161,7 @@
                     ['file-text', 'bg-signal-soft', __('Professional report'), __('Download a formal PDF summary to bring to your clinic or specialist.')],
                 ] as [$art, $tint, $title, $text])
                     <li class="flex gap-4 rounded-[1.5rem] border border-line bg-surface p-6 transition duration-300 hover:-translate-y-1 hover:shadow-lg">
-                        <span class="flex size-14 shrink-0 items-center justify-center rounded-2xl {{ $tint }}"><x-illustration :name="$art" class="size-9" /></span>
+                        <span class="c-hop flex size-14 shrink-0 items-center justify-center rounded-2xl {{ $tint }}"><x-illustration :name="$art" class="size-9" /></span>
                         <div>
                             <h3 class="text-xl text-ink">{{ $title }}</h3>
                             <p class="mt-1.5 leading-relaxed text-ink-soft">{{ $text }}</p>
@@ -172,7 +177,7 @@
         <div class="mx-auto max-w-6xl overflow-hidden rounded-[2.5rem] bg-primary px-6 py-14 text-on-primary sm:px-12">
             <div class="grid gap-10 lg:grid-cols-[0.9fr_1.1fr]">
                 <div>
-                    <x-illustration name="shield-check" class="size-16" />
+                    <div class="c-parallax-slow w-fit"><x-illustration name="shield-check" class="c-bob size-16" /></div>
                     <h2 class="mt-4 text-3xl text-on-primary sm:text-4xl">{{ __('The parent decides who sees what') }}</h2>
                     <p class="mt-4 text-lg leading-relaxed text-on-primary/85">{{ __('Child information is sensitive. Cognitia is designed so that access is always deliberate, limited and visible.') }}</p>
                 </div>
@@ -233,7 +238,7 @@
                     <flux:button :href="route('about-screening')">{{ __('Learn about the screening') }}</flux:button>
                 </div>
             </div>
-            <img src="{{ asset('images/landing/bike.jpg') }}" width="900" height="1349" loading="lazy"
+            <img data-parallax-photo src="{{ asset('images/landing/bike.jpg') }}" width="900" height="1349" loading="lazy"
                 alt="{{ __('A mother gently pushing her toddler along on a small bike') }}"
                 class="h-72 w-full object-cover md:h-full md:max-h-[28rem]">
         </div>

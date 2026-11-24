@@ -132,7 +132,7 @@
                     <dl class="mt-4 grid grid-cols-3 gap-3 border-t border-line pt-3 text-sm">
                         <div>
                             <dt class="text-ink-muted">{{ __('Since') }}</dt>
-                            <dd class="font-medium text-ink">{{ $member->joined_at->format('j M Y') }}</dd>
+                            <dd class="font-medium text-ink">{{ $member->joined_at->translatedFormat('j M Y') }}</dd>
                         </div>
                         <div>
                             <dt class="text-ink-muted">{{ __('Notes') }}</dt>
@@ -207,8 +207,8 @@
                             </div>
                             <div class="mt-0.5 flex flex-wrap items-center gap-x-4 text-sm text-ink-muted">
                                 <span>{{ $invitation->role->label() }}@if ($invitation->relationship_label), {{ $invitation->relationship_label }}@endif</span>
-                                <span>{{ __('Sent :date', ['date' => $invitation->created_at?->format('j M Y')]) }}</span>
-                                <span>{{ $status === \App\Enums\InvitationStatus::Expired ? __('Expired :date', ['date' => $invitation->expires_at->format('j M Y')]) : __('Expires :date', ['date' => $invitation->expires_at->format('j M Y')]) }}</span>
+                                <span>{{ __('Sent :date', ['date' => $invitation->created_at?->translatedFormat('j M Y')]) }}</span>
+                                <span>{{ $status === \App\Enums\InvitationStatus::Expired ? __('Expired :date', ['date' => $invitation->expires_at->translatedFormat('j M Y')]) : __('Expires :date', ['date' => $invitation->expires_at->translatedFormat('j M Y')]) }}</span>
                             </div>
                         </div>
                         @if ($status === \App\Enums\InvitationStatus::Pending)
@@ -247,7 +247,7 @@
                             <div class="truncate font-medium text-ink-soft">{{ $member->user->name }}</div>
                             <div class="text-sm text-ink-muted">{{ $member->role->label() }}</div>
                         </div>
-                        <x-meta>{{ __('Access ended :date', ['date' => $member->revoked_at?->format('j M Y')]) }}</x-meta>
+                        <x-meta>{{ __('Access ended :date', ['date' => $member->revoked_at?->translatedFormat('j M Y')]) }}</x-meta>
                     </li>
                 @endforeach
             </ul>

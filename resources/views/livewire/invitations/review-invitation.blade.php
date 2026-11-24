@@ -33,7 +33,7 @@
                         <dd class="font-medium text-ink">{{ $invitation->relationship_label }}</dd>
                     @endif
                     <dt class="text-ink-muted">{{ __('Expires') }}</dt>
-                    <dd class="font-medium text-ink">{{ $invitation->expires_at->format('j M Y, g:i a') }}</dd>
+                    <dd class="font-medium text-ink">{{ $invitation->expires_at->translatedFormat('j M Y, g:i a') }}</dd>
                 </dl>
 
                 <x-privacy-acknowledgement />

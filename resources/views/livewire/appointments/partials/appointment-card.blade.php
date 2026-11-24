@@ -14,9 +14,9 @@
             'bg-child-soft text-child-ink' => ! $isOverdue,
             'bg-watch-soft text-watch-ink' => $isOverdue,
         ])>
-            <span class="text-xs font-semibold">{{ $appointment->scheduled_at->format('M') }}</span>
+            <span class="text-xs font-semibold">{{ $appointment->scheduled_at->translatedFormat('M') }}</span>
             <span class="font-display text-2xl leading-tight text-ink tabular-nums">{{ $appointment->scheduled_at->format('j') }}</span>
-            <span class="text-xs tabular-nums">{{ $appointment->scheduled_at->format('D') }}</span>
+            <span class="text-xs tabular-nums">{{ $appointment->scheduled_at->translatedFormat('D') }}</span>
         </div>
 
         <div class="min-w-0 flex-1">
@@ -28,7 +28,7 @@
                 @endif
             </div>
             <p class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.9375rem] text-ink-soft">
-                <span class="inline-flex items-center gap-1.5"><flux:icon.clock variant="micro" class="size-4 text-ink-muted" aria-hidden="true" />{{ $appointment->scheduled_at->format('g:i a, j M Y') }}</span>
+                <span class="inline-flex items-center gap-1.5"><flux:icon.clock variant="micro" class="size-4 text-ink-muted" aria-hidden="true" />{{ $appointment->scheduled_at->translatedFormat('g:i a, j M Y') }}</span>
                 @if ($appointment->provider)
                     <span class="inline-flex items-center gap-1.5"><flux:icon.user variant="micro" class="size-4 text-ink-muted" aria-hidden="true" />{{ $appointment->provider }}</span>
                 @endif
@@ -37,7 +37,7 @@
                 @endif
             </p>
             @if ($appointment->assessment)
-                <p class="mt-1 text-sm text-ink-muted">{{ __('For the screening of :date', ['date' => $appointment->assessment->completed_at?->format('j M Y')]) }}</p>
+                <p class="mt-1 text-sm text-ink-muted">{{ __('For the screening of :date', ['date' => $appointment->assessment->completed_at?->translatedFormat('j M Y')]) }}</p>
             @endif
             @if ($appointment->notes)
                 <p class="mt-2 text-[0.9375rem] text-ink-soft"><span class="font-medium text-ink">{{ __('Notes:') }}</span> {{ $appointment->notes }}</p>
@@ -67,7 +67,7 @@
                     <div class="space-y-6">
                         <div>
                             <flux:heading size="lg">{{ __('Delete this appointment?') }}</flux:heading>
-                            <flux:text class="mt-2">{{ __(':type on :date will be removed from the record.', ['type' => $appointment->type->label(), 'date' => $appointment->scheduled_at->format('j M Y')]) }}</flux:text>
+                            <flux:text class="mt-2">{{ __(':type on :date will be removed from the record.', ['type' => $appointment->type->label(), 'date' => $appointment->scheduled_at->translatedFormat('j M Y')]) }}</flux:text>
                         </div>
                         <div class="flex flex-wrap justify-end gap-2">
                             <flux:modal.close><flux:button variant="ghost">{{ __('Keep it') }}</flux:button></flux:modal.close>

@@ -128,7 +128,7 @@
             </div>
             @if ($activeRuleSet)
                 <p class="mt-4 text-sm font-medium text-ink">{{ $activeRuleSet->name }}</p>
-                <p class="mt-1 text-sm text-ink-muted">{{ __('Version :version · activated :date', ['version' => $activeRuleSet->version_label, 'date' => $activeRuleSet->activated_at?->format('j M Y')]) }}</p>
+                <p class="mt-1 text-sm text-ink-muted">{{ __('Version :version · activated :date', ['version' => $activeRuleSet->version_label, 'date' => $activeRuleSet->activated_at?->translatedFormat('j M Y')]) }}</p>
                 <flux:button :href="route('admin.rule-sets.show', $activeRuleSet)" size="sm" class="mt-4" icon-trailing="arrow-right" wire:navigate>{{ __('Rules & recommendations') }}</flux:button>
             @else
                 <p class="mt-4 text-sm text-ink-muted">{{ __('No active rule set.') }}</p>

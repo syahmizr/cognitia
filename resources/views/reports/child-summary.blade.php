@@ -91,7 +91,7 @@
                 <td style="width: 70%;">
                     {{ __('Preliminary screening support only. This report is not a diagnosis.') }}
                     @if ($instrument) {{ __('M-CHAT-R/F') }} {{ $instrument->copyright_notice }}.@endif
-                    <br>{{ __('Generated :date · Ref. :ref', ['date' => $generatedAt->format('j F Y, g:i a'), 'ref' => $reference]) }}
+                    <br>{{ __('Generated :date · Ref. :ref', ['date' => $generatedAt->translatedFormat('j F Y, g:i a'), 'ref' => $reference]) }}
                 </td>
                 {{-- "Page X of Y" is stamped here by ChildReportBuilder::pdf() --}}
                 <td style="width: 30%;"></td>
@@ -108,7 +108,7 @@
     <table class="particulars">
         <tr>
             <th>{{ __('Name') }}</th><td>{{ $child->display_name }}</td>
-            <th>{{ __('Date of birth') }}</th><td>{{ $child->date_of_birth->format('j F Y') }}</td>
+            <th>{{ __('Date of birth') }}</th><td>{{ $child->date_of_birth->translatedFormat('j F Y') }}</td>
         </tr>
         <tr>
             <th>{{ __('Age at report date') }}</th><td>{{ __(':age months', ['age' => $ageInMonths]) }}</td>
@@ -123,7 +123,7 @@
     <h2>{{ __('B. Report details') }}</h2>
     <table class="kv">
         <tr><th>{{ __('Reference number') }}</th><td>{{ $reference }}</td></tr>
-        <tr><th>{{ __('Date generated') }}</th><td>{{ $generatedAt->format('j F Y, g:i a') }}</td></tr>
+        <tr><th>{{ __('Date generated') }}</th><td>{{ $generatedAt->translatedFormat('j F Y, g:i a') }}</td></tr>
         <tr><th>{{ __('Prepared by') }}</th><td>{{ $generatedBy->name }} ({{ $relationship }}, {{ __('primary carer and account holder') }})</td></tr>
         <tr><th>{{ __('Screening instrument') }}</th><td>{{ $instrument ? $instrument->name.' · '.$instrument->version_label : __('Not available') }}</td></tr>
         <tr><th>{{ __('Observation period') }}</th><td>{{ $includeObservations ? $periodLabel : __('Observations not included') }}</td></tr>
@@ -158,7 +158,7 @@
             <tbody>
                 @foreach ($assessments as $assessment)
                     <tr>
-                        <td class="nowrap">{{ $assessment->completed_at?->format('j M Y') }}</td>
+                        <td class="nowrap">{{ $assessment->completed_at?->translatedFormat('j M Y') }}</td>
                         <td class="nowrap">{{ __(':age mo', ['age' => $assessment->child_age_months]) }}</td>
                         <td class="nowrap">{{ $assessment->total_score }} / 20</td>
                         <td><span class="label">{{ $assessment->risk_level?->label() }}</span></td>
@@ -179,7 +179,7 @@
             @php($snapshot = $assessment->result_snapshot)
             <div class="record long">
                 <div class="source"><strong>{{ __('Source:') }}</strong> {{ __('Official M-CHAT-R · parent report, completed by :name (parent)', ['name' => $assessment->completedBy?->name ?? __('former account')]) }}</div>
-                <div class="record-title">D{{ $loop->iteration }}. {{ __('Screening of :date (age :age months)', ['date' => $assessment->completed_at?->format('j F Y'), 'age' => $assessment->child_age_months]) }}</div>
+                <div class="record-title">D{{ $loop->iteration }}. {{ __('Screening of :date (age :age months)', ['date' => $assessment->completed_at?->translatedFormat('j F Y'), 'age' => $assessment->child_age_months]) }}</div>
 
                 <table class="kv compact">
                     <tr><th>{{ __('Total score') }}</th><td>{{ $assessment->total_score }} / 20 · <span class="label">{{ $assessment->risk_level?->label() }}</span></td></tr>
@@ -199,7 +199,7 @@
                     @php($followup = $assessment->followupResult)
                     <div class="source"><strong>{{ __('Source:') }}</strong> {{ __('M-CHAT-R/F Follow-Up interview conducted by a professional; results recorded by the parent') }}</div>
                     <table class="kv compact">
-                        <tr><th>{{ __('Interview date') }}</th><td>{{ $followup->interviewed_on->format('j F Y') }}@if ($followup->interviewer_name) · {{ __('Interviewer: :name', ['name' => $followup->interviewer_name]) }}@endif</td></tr>
+                        <tr><th>{{ __('Interview date') }}</th><td>{{ $followup->interviewed_on->translatedFormat('j F Y') }}@if ($followup->interviewer_name) · {{ __('Interviewer: :name', ['name' => $followup->interviewer_name]) }}@endif</td></tr>
                         <tr><th>{{ __('Item results') }}</th><td>
                             @foreach ($followup->itemResults->sortBy('checklistItem.item_number') as $itemResult)
                                 {{ __('Item :n', ['n' => $itemResult->checklistItem->item_number]) }}: {{ $itemResult->result->label() }} ({{ $itemResult->result->description() }})@if (! $loop->last); @endif
@@ -243,7 +243,7 @@
             <tbody>
                 @foreach ($appointments as $appointment)
                     <tr>
-                        <td class="nowrap">{{ $appointment->scheduled_at->format('j M Y, g:i a') }}</td>
+                        <td class="nowrap">{{ $appointment->scheduled_at->translatedFormat('j M Y, g:i a') }}</td>
                         <td>{{ $appointment->type->label() }}</td>
                         <td>{{ collect([$appointment->provider, $appointment->location])->filter()->implode(' · ') ?: '—' }}</td>
                         <td>{{ $appointment->status->label() }}</td>
@@ -262,7 +262,7 @@
         @forelse ($observations as $report)
             <div class="record">
                 <div class="source"><strong>{{ __('Source:') }}</strong> {{ $report->observer_role->label() }} · {{ $report->observer_name }}@if ($report->relationship_label) ({{ $report->relationship_label }})@endif</div>
-                <div class="record-title">F{{ $loop->iteration }}. {{ __('Observed :date · Setting: :setting', ['date' => $report->observed_on->format('j F Y'), 'setting' => $report->environment->label()]) }}@if ($report->environment_detail) ({{ $report->environment_detail }})@endif</div>
+                <div class="record-title">F{{ $loop->iteration }}. {{ __('Observed :date · Setting: :setting', ['date' => $report->observed_on->translatedFormat('j F Y'), 'setting' => $report->environment->label()]) }}@if ($report->environment_detail) ({{ $report->environment_detail }})@endif</div>
                 @if ($report->supersedes_id)<p class="muted" style="font-size: 7.5pt;">{{ __('This is an amendment of an earlier observation by the same observer.') }}</p>@endif
                 <table class="kv compact">
                     @foreach ($report->responses as $response)
@@ -272,7 +272,7 @@
                         <tr><th>{{ __('General notes') }}</th><td>{{ $report->content }}</td></tr>
                     @endif
                 </table>
-                <div class="muted" style="font-size: 7.2pt;">{{ __('Submitted :date', ['date' => $report->submitted_at->format('j F Y, g:i a')]) }}</div>
+                <div class="muted" style="font-size: 7.2pt;">{{ __('Submitted :date', ['date' => $report->submitted_at->translatedFormat('j F Y, g:i a')]) }}</div>
             </div>
         @empty
             <p class="muted">{{ __('No observations were recorded in this period.') }}</p>

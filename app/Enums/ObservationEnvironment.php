@@ -15,7 +15,7 @@ enum ObservationEnvironment: string
     public function label(): string
     {
         return match ($this) {
-            self::Home => __('Home'),
+            self::Home => __('At home'),
             self::ChildcareSchool => __('Childcare centre / school'),
             self::Community => __('Community (e.g. playground, shop)'),
             self::Other => __('Other'),

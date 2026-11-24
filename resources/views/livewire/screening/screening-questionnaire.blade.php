@@ -62,6 +62,10 @@
                 </span>
             </div>
 
+            @if (app()->getLocale() === 'en')
+                <p class="mt-3 flex items-center gap-2 text-sm text-ink-muted"><flux:icon.language variant="micro" class="size-4" aria-hidden="true" />{{ __('Questions are shown in the official Malay version.') }}</p>
+            @endif
+
             <p id="question-text" class="mt-4 text-xl leading-relaxed font-medium text-ink sm:text-[1.5rem] sm:leading-relaxed">{{ $current->question_text }}</p>
 
             @if ($current->example_text)

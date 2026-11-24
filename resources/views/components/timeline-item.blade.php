@@ -41,7 +41,7 @@
         <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <span class="font-semibold text-ink">{{ $entry['title'] }}</span>
-                <time datetime="{{ $entry['date']->toDateString() }}" class="shrink-0 text-sm text-ink-muted tabular-nums">{{ $entry['date']->format('j M Y') }}</time>
+                <time datetime="{{ $entry['date']->toDateString() }}" class="shrink-0 text-sm text-ink-muted tabular-nums">{{ $entry['date']->translatedFormat('j M Y') }}</time>
             </div>
             <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-ink-muted">
                 @if ($entry['kind'] === 'observation')

@@ -66,7 +66,7 @@
                                 <x-meta>{{ __('Unverified') }}</x-meta>
                             @endif
                         </flux:table.cell>
-                        <flux:table.cell>{{ $account->created_at?->format('j M Y') }}</flux:table.cell>
+                        <flux:table.cell>{{ $account->created_at?->translatedFormat('j M Y') }}</flux:table.cell>
                         <flux:table.cell>
                             @if ($account->isSuspended())
                                 <x-meta>{{ __('Suspended') }}</x-meta>

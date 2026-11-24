@@ -45,6 +45,7 @@
                     </a>
                     <div class="flex items-center gap-1">
                         <a href="{{ route('home') }}" class="hidden rounded-lg px-3 py-2 text-sm text-ink-muted transition hover:text-ink sm:block" wire:navigate>{{ __('Back to home') }}</a>
+                        <x-language-switch />
                         <x-theme-switcher />
                     </div>
                 </div>

@@ -84,6 +84,19 @@
                 {{ __('No answers match your search. Try a shorter word.') }}
             </p>
 
+            @auth
+                @if (auth()->user()->activeMembership?->isParent())
+                    <section class="flex flex-col items-start gap-4 rounded-[1.5rem] bg-child-soft p-6 sm:flex-row sm:items-center">
+                        <x-illustration name="map-pin" class="size-14 shrink-0" />
+                        <div class="min-w-0 flex-1">
+                            <h2 class="text-xl text-ink">{{ __('Take the short tour again') }}</h2>
+                            <p class="mt-1 text-ink-soft">{{ __('Four quick tips about your home page.') }}</p>
+                        </div>
+                        <flux:button :href="route('dashboard', ['tour' => 1])">{{ __('Start the tour') }}</flux:button>
+                    </section>
+                @endif
+            @endauth
+
             <section class="flex flex-col items-start gap-4 rounded-[1.5rem] bg-surface-muted p-6 sm:flex-row sm:items-center">
                 <x-illustration name="book-open" class="size-14 shrink-0" />
                 <div class="min-w-0 flex-1">
