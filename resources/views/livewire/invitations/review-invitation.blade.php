@@ -18,7 +18,7 @@
         </div>
     @else
         <div class="c-card overflow-hidden">
-            <div class="c-hero-gradient border-b border-line p-6 text-center">
+            <div class="bg-home-soft border-b border-line p-6 text-center">
                 <x-notice-icon tone="teal" icon="envelope-open" size="lg" class="mx-auto" />
                 <h1 class="mt-4 font-display text-2xl font-semibold tracking-tight text-ink">{{ __('You have been invited') }}</h1>
                 <p class="mt-2 text-ink-muted">{{ __(':parent invited you to contribute observations about :child.', ['parent' => $invitation->inviter->name, 'child' => $invitation->child->display_name]) }}</p>

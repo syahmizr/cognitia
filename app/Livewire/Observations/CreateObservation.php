@@ -55,6 +55,9 @@ class CreateObservation extends Component
             default => '',
         };
 
+        // A moment chosen on the observer's home page arrives as a suggested activity.
+        $this->environment_detail = mb_substr(request()->string('activity')->trim()->toString(), 0, 100);
+
         $amendsId = request()->integer('amend');
 
         if ($amendsId > 0) {

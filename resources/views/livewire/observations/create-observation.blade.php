@@ -1,91 +1,189 @@
-<div class="mx-auto w-full max-w-5xl animate-enter">
-    <x-page-header :eyebrow="__('Observation for :name', ['name' => $child->display_name])" :heading="$amendsId ? __('Amend observation') : __('New observation')" icon="pencil-square"
-        :subheading="__('Record what you observed about :name. Submitted observations cannot be edited; you can submit an amendment instead.', ['name' => $child->display_name])" />
+@php
+    $steps = [
+        ['label' => __('When'), 'icon' => 'calendar'],
+        ['label' => __('Where'), 'icon' => 'map-pin'],
+        ['label' => __('What you saw'), 'icon' => 'eye'],
+        ['label' => __('Anything else'), 'icon' => 'pencil-square'],
+        ['label' => __('Check & send'), 'icon' => 'paper-airplane'],
+    ];
+    // After a failed submit, open the wizard on the first step with an error.
+    $startStep = match (true) {
+        $errors->has('observed_on') => 1,
+        $errors->has('environment') || $errors->has('environment_detail') => 2,
+        $errors->has('responses.*') => 3,
+        $errors->has('content') => 4,
+        default => 1,
+    };
+    $environmentLabels = collect($environments)->mapWithKeys(fn ($environment) => [$environment->value => $environment->label()]);
+@endphp
 
-    <div class="grid gap-6 lg:grid-cols-[1fr_18rem] lg:items-start">
-        <form wire:submit="save" class="space-y-5">
-            @if ($amendsId)
-                <flux:callout icon="information-circle">
-                    <flux:callout.text>{{ __('This will be saved as a new observation linked to your original one. The original is kept unchanged.') }}</flux:callout.text>
-                </flux:callout>
-            @endif
-
-            <section class="c-card space-y-5 p-6">
-                <div class="flex items-center gap-3">
-                    <span class="flex size-7 items-center justify-center rounded-full bg-accent-soft text-xs font-semibold text-accent-content">1</span>
-                    <h2 class="font-display text-base font-semibold text-ink">{{ __('When and where') }}</h2>
-                </div>
-
-                <flux:input wire:model="observed_on" type="date" :label="__('Date observed')" required max="{{ now()->toDateString() }}" class="sm:max-w-56" />
-
-                <fieldset>
-                    <legend class="mb-2 text-sm font-medium text-ink">{{ __('Environment') }} <span class="text-danger" aria-hidden="true">*</span></legend>
-                    <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                        @foreach ($environments as $environment)
-                            <label class="flex cursor-pointer flex-col items-start gap-2 rounded-xl border border-line bg-surface p-3 transition hover:border-line-strong has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent/40">
-                                <input type="radio" wire:model="environment" value="{{ $environment->value }}" class="sr-only" />
-                                <flux:icon :name="$environment->icon()" variant="mini" class="text-accent-content" />
-                                <span class="text-sm font-medium leading-snug text-ink">{{ $environment->label() }}</span>
-                            </label>
-                        @endforeach
-                    </div>
-                    <flux:error name="environment" />
-                </fieldset>
-
-                <flux:input wire:model="environment_detail" :label="__('Activity or setting (optional)')" :placeholder="__('e.g. group play time, meal time, outdoor play')" />
-            </section>
-
-            <section class="c-card space-y-5 p-6">
-                <div class="flex items-start gap-3">
-                    <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-semibold text-accent-content">2</span>
-                    <div>
-                        <h2 class="font-display text-base font-semibold text-ink">{{ __('What did you observe?') }}</h2>
-                        <p class="mt-1 text-sm text-ink-muted">{{ __('Answer the areas that apply; leave the others blank. Describe what the child did rather than drawing conclusions. These observations add context for the parent and professionals and are not scored.') }}</p>
-                    </div>
-                </div>
-
-                @forelse ($prompts as $prompt)
-                    <div wire:key="prompt-{{ $prompt->id }}" class="rounded-xl border border-line bg-surface-muted p-4">
-                        <flux:textarea wire:model="responses.{{ $prompt->id }}" rows="3"
-                            :label="$prompt->area"
-                            :description="$prompt->prompt.($prompt->help_text ? ' '.$prompt->help_text : '')" />
-                        <flux:error name="responses.{{ $prompt->id }}" />
-                    </div>
-                @empty
-                    <p class="text-sm text-ink-muted">{{ __('No structured prompts are configured; use the general notes below.') }}</p>
-                @endforelse
-
-                <flux:textarea wire:model="content" :label="__('General notes (optional)')" rows="4" />
-                <flux:error name="content" />
-            </section>
-
-            <div class="flex flex-wrap items-center justify-end gap-2">
-                <flux:button :href="route('observations.index')" variant="ghost" wire:navigate>{{ __('Cancel') }}</flux:button>
-                <flux:button type="submit" variant="primary" icon="paper-airplane" wire:loading.attr="disabled">
-                    <span wire:loading.remove wire:target="save">{{ __('Submit observation') }}</span>
-                    <span wire:loading wire:target="save">{{ __('Submitting…') }}</span>
-                </flux:button>
+<div class="mx-auto w-full max-w-3xl space-y-6"
+    x-data="{
+        step: {{ $startStep }},
+        total: {{ count($steps) }},
+        go(to) { this.step = Math.min(Math.max(to, 1), this.total); this.$nextTick(() => this.$refs['step' + this.step]?.focus()); },
+        environments: @js($environmentLabels),
+    }">
+    {{-- Header --}}
+    <section x-data="tilt(3)" class="c-tilt relative overflow-hidden rounded-[2rem] bg-obs-soft px-5 py-6 sm:px-8 sm:py-8">
+        <x-illustration name="file-text" class="c-bob pointer-events-none absolute -end-2 -bottom-3 hidden size-24 rotate-6 sm:block" aria-hidden="true" />
+        <div class="relative flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:pe-24">
+            <x-child-avatar :child="$child" size="md" class="ring-4 ring-surface" />
+            <div class="min-w-0">
+                <h1 class="text-2xl text-ink sm:text-3xl">{{ $amendsId ? __('Amend observation') : __('New observation') }}</h1>
+                <p class="mt-1 text-ink-soft">{{ __('Record what you observed about :name. Submitted observations cannot be edited; you can submit an amendment instead.', ['name' => $child->display_name]) }}</p>
             </div>
-        </form>
+        </div>
+    </section>
 
-        <aside class="space-y-4 lg:sticky lg:top-20">
-            <div class="c-card p-5">
-                <h2 class="flex items-center gap-2 text-sm font-semibold text-ink"><flux:icon.light-bulb variant="mini" class="text-accent-content" />{{ __('Writing a useful observation') }}</h2>
-                <ul class="mt-3 space-y-2.5 text-sm text-ink-soft">
+    {{-- Step indicator --}}
+    <nav aria-label="{{ __('Observation steps') }}">
+        <ol class="grid grid-cols-5 gap-1.5 sm:gap-2">
+            @foreach ($steps as $index => $item)
+                @php($number = $index + 1)
+                <li>
+                    <button type="button" x-on:click="if ({{ $number }} < step) go({{ $number }})"
+                        x-bind:aria-current="step === {{ $number }} ? 'step' : null"
+                        x-bind:disabled="{{ $number }} > step"
+                        class="group flex w-full flex-col items-center gap-1.5 text-center disabled:cursor-default">
+                        <span class="h-2 w-full rounded-full transition-colors"
+                            x-bind:class="step >= {{ $number }} ? 'bg-obs' : 'bg-surface-sunken'"></span>
+                        <span class="flex items-center gap-1 text-xs font-medium sm:text-sm"
+                            x-bind:class="step === {{ $number }} ? 'text-ink' : (step > {{ $number }} ? 'text-ink-soft group-hover:text-ink' : 'text-ink-muted')">
+                            <span class="font-display tabular-nums">{{ $number }}</span><span class="max-sm:sr-only">{{ $item['label'] }}</span>
+                        </span>
+                    </button>
+                </li>
+            @endforeach
+        </ol>
+        <p class="mt-2 text-sm text-ink-muted sm:hidden" aria-live="polite">
+            @foreach ($steps as $index => $item)
+                <span x-show="step === {{ $index + 1 }}">{{ __('Step :n of :total: :label', ['n' => $index + 1, 'total' => count($steps), 'label' => $item['label']]) }}</span>
+            @endforeach
+        </p>
+    </nav>
+
+    @if ($amendsId)
+        <p class="flex gap-3 rounded-2xl bg-screen-soft p-4 text-[0.9375rem] text-ink-soft">
+            <flux:icon.information-circle variant="mini" class="mt-0.5 size-5 shrink-0 text-screen-ink" aria-hidden="true" />
+            {{ __('This will be saved as a new observation linked to your original one. The original is kept unchanged.') }}
+        </p>
+    @endif
+
+    <form wire:submit="save" class="rounded-[1.75rem] border border-line bg-surface p-5 sm:p-8"
+        x-on:keydown.enter="if (step < total && $event.target.tagName !== 'TEXTAREA') { $event.preventDefault(); go(step + 1); }">
+        @if ($errors->any())
+            <div x-init="go({{ $startStep }})" wire:key="errors-{{ md5(implode(',', $errors->keys())) }}" class="mb-5 flex gap-3 rounded-2xl bg-error-soft p-4 text-error-ink" role="alert">
+                <flux:icon.exclamation-circle variant="mini" class="mt-0.5 size-5 shrink-0" aria-hidden="true" />{{ __('Please check the highlighted answer before sending.') }}
+            </div>
+        @endif
+        {{-- 1. When --}}
+        <section x-show="step === 1" aria-labelledby="step1-heading" class="space-y-5">
+            <h2 id="step1-heading" x-ref="step1" tabindex="-1" class="text-xl text-ink focus:outline-none">{{ __('When did you see this?') }}</h2>
+            <flux:input wire:model="observed_on" type="date" :label="__('Date observed')" required max="{{ now()->toDateString() }}" class="sm:max-w-64" />
+            <p class="text-sm text-ink-muted">{{ __('Write it down soon after, while you still remember the details.') }}</p>
+        </section>
+
+        {{-- 2. Where --}}
+        <section x-show="step === 2" x-cloak aria-labelledby="step2-heading" class="space-y-5">
+            <h2 id="step2-heading" x-ref="step2" tabindex="-1" class="text-xl text-ink focus:outline-none">{{ __('Where were you?') }}</h2>
+            <fieldset>
+                <legend class="mb-3 font-medium text-ink">{{ __('Environment') }} <span class="text-error-ink" aria-hidden="true">*</span></legend>
+                <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    @foreach ($environments as $environment)
+                        <label class="flex min-h-24 cursor-pointer flex-col items-start justify-between gap-2 rounded-2xl border-2 border-line bg-surface p-3 transition-colors hover:border-line-strong has-checked:border-primary has-checked:bg-obs-soft has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus">
+                            <input type="radio" wire:model="environment" value="{{ $environment->value }}" class="sr-only" />
+                            <flux:icon :name="$environment->icon()" variant="solid" class="size-7 text-obs-ink" aria-hidden="true" />
+                            <span class="font-medium leading-snug text-ink">{{ $environment->label() }}</span>
+                        </label>
+                    @endforeach
+                </div>
+                <flux:error name="environment" />
+            </fieldset>
+            <flux:input wire:model="environment_detail" :label="__('Activity or setting (optional)')" :placeholder="__('e.g. group play time, meal time, outdoor play')" />
+        </section>
+
+        {{-- 3. What you saw --}}
+        <section x-show="step === 3" x-cloak aria-labelledby="step3-heading" class="space-y-5">
+            <div>
+                <h2 id="step3-heading" x-ref="step3" tabindex="-1" class="text-xl text-ink focus:outline-none">{{ __('What did you observe?') }}</h2>
+                <p class="mt-1 text-[0.9375rem] text-ink-soft">{{ __('Answer the areas that apply; leave the others blank. Describe what the child did rather than drawing conclusions. These observations add context for the parent and professionals and are not scored.') }}</p>
+            </div>
+
+            @forelse ($prompts as $prompt)
+                <div wire:key="prompt-{{ $prompt->id }}" class="rounded-2xl bg-surface-muted p-4">
+                    <flux:textarea wire:model="responses.{{ $prompt->id }}" rows="3"
+                        :label="$prompt->area"
+                        :description="$prompt->prompt.($prompt->help_text ? ' '.$prompt->help_text : '')" />
+                    <flux:error name="responses.{{ $prompt->id }}" />
+                </div>
+            @empty
+                <p class="text-ink-muted">{{ __('No structured prompts are configured; use the general notes below.') }}</p>
+            @endforelse
+        </section>
+
+        {{-- 4. Anything else --}}
+        <section x-show="step === 4" x-cloak aria-labelledby="step4-heading" class="space-y-5">
+            <h2 id="step4-heading" x-ref="step4" tabindex="-1" class="text-xl text-ink focus:outline-none">{{ __('Anything else to add?') }}</h2>
+            <flux:textarea wire:model="content" :label="__('General notes (optional)')" rows="5" />
+            <flux:error name="content" />
+
+            <div class="rounded-2xl bg-child-soft p-4">
+                <p class="flex items-center gap-2 font-medium text-ink"><x-illustration name="lightbulb" class="size-7" />{{ __('Writing a useful observation') }}</p>
+                <ul class="mt-2 space-y-1.5 text-[0.9375rem] text-ink-soft">
                     @foreach ([
                         __('Describe what you saw and heard, in the child\'s own actions.'),
                         __('Note the situation: who was there and what was happening.'),
                         __('Avoid labels or conclusions. Professionals will interpret.'),
                         __('Short and specific is better than long and general.'),
                     ] as $tip)
-                        <li class="flex gap-2"><flux:icon.check variant="micro" class="mt-0.5 shrink-0 text-accent-content" />{{ $tip }}</li>
+                        <li class="flex gap-2"><flux:icon.check variant="mini" class="mt-0.5 size-5 shrink-0 text-child-ink" aria-hidden="true" />{{ $tip }}</li>
                     @endforeach
                 </ul>
             </div>
-            <div class="rounded-xl border border-line bg-surface-muted p-4 text-xs leading-relaxed text-ink-muted">
-                <div class="mb-1 flex items-center gap-1.5 font-semibold text-ink-soft"><flux:icon.lock-closed variant="micro" />{{ __('Who will see this') }}</div>
+        </section>
+
+        {{-- 5. Check & send --}}
+        <section x-show="step === 5" x-cloak aria-labelledby="step5-heading" class="space-y-5">
+            <h2 id="step5-heading" x-ref="step5" tabindex="-1" class="text-xl text-ink focus:outline-none">{{ __('Check and send') }}</h2>
+            <dl class="divide-y divide-line rounded-2xl border border-line">
+                <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 p-4">
+                    <dt class="text-sm text-ink-muted">{{ __('Date observed') }}</dt>
+                    <dd class="font-medium text-ink" x-text="$wire.observed_on || '{{ __('Not set') }}'"></dd>
+                </div>
+                <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 p-4">
+                    <dt class="text-sm text-ink-muted">{{ __('Environment') }}</dt>
+                    <dd class="text-end font-medium text-ink"><span x-text="environments[$wire.environment] || '{{ __('Not chosen') }}'"></span><span x-show="$wire.environment_detail" class="block text-sm font-normal text-ink-soft" x-text="$wire.environment_detail"></span></dd>
+                </div>
+                @foreach ($prompts as $prompt)
+                    <div class="p-4" x-show="($wire.responses?.[{{ $prompt->id }}] || '').trim() !== ''" wire:key="review-{{ $prompt->id }}">
+                        <dt class="text-sm text-ink-muted">{{ $prompt->area }}</dt>
+                        <dd class="mt-1 whitespace-pre-line text-ink" x-text="$wire.responses?.[{{ $prompt->id }}]"></dd>
+                    </div>
+                @endforeach
+                <div class="p-4" x-show="($wire.content || '').trim() !== ''">
+                    <dt class="text-sm text-ink-muted">{{ __('General notes') }}</dt>
+                    <dd class="mt-1 whitespace-pre-line text-ink" x-text="$wire.content"></dd>
+                </div>
+            </dl>
+
+            <p class="flex gap-3 rounded-2xl bg-surface-muted p-4 text-[0.9375rem] text-ink-soft">
+                <flux:icon.lock-closed variant="mini" class="mt-0.5 size-5 shrink-0 text-ink-muted" aria-hidden="true" />
                 {{ __('The child\'s parent can read every observation. Other observers cannot see yours. Once submitted, an observation cannot be changed.') }}
+            </p>
+        </section>
+
+        {{-- Navigation --}}
+        <div class="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
+            <div>
+                <flux:button x-show="step === 1" :href="route('observations.index')" variant="ghost" wire:navigate>{{ __('Cancel') }}</flux:button>
+                <flux:button x-show="step > 1" x-cloak type="button" variant="ghost" icon="chevron-left" x-on:click="go(step - 1)">{{ __('Back') }}</flux:button>
             </div>
-        </aside>
-    </div>
+            <flux:button x-show="step < total" type="button" variant="primary" icon-trailing="chevron-right" x-on:click="go(step + 1)">{{ __('Continue') }}</flux:button>
+            <flux:button x-show="step === total" x-cloak type="submit" variant="primary" icon="paper-airplane" wire:loading.attr="disabled">
+                <span wire:loading.remove wire:target="save">{{ __('Submit observation') }}</span>
+                <span wire:loading wire:target="save">{{ __('Submitting…') }}</span>
+            </flux:button>
+        </div>
+    </form>
 </div>

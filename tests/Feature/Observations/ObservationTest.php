@@ -154,3 +154,12 @@ test('an observer cannot amend someone else\'s observation', function () {
         ->get(route('observations.create', ['amend' => $original->id]))
         ->assertForbidden();
 });
+
+test('a moment chosen on the observer home page fills in the activity', function () {
+    [, $child] = parentWithChild();
+
+    Livewire::actingAs(observerOf($child, ChildMemberRole::Caregiver))
+        ->withQueryParams(['activity' => 'Meal times'])
+        ->test(CreateObservation::class)
+        ->assertSet('environment_detail', 'Meal times');
+});

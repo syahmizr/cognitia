@@ -72,7 +72,7 @@
                         <div class="flex flex-wrap items-center gap-2">
                             <span class="flex items-center gap-1.5 font-semibold text-ink"><flux:icon.calendar variant="micro" class="size-4 text-ink-muted" aria-hidden="true" />{{ $assessment->completed_at?->format('j F Y') }}</span>
                             @if ($assessment->risk_level)
-                                <flux:badge size="sm" :color="$assessment->risk_level->color()" :icon="$assessment->risk_level->icon()">{{ $assessment->risk_level->label() }}</flux:badge>
+                                <x-status :risk="$assessment->risk_level" />
                             @endif
                         </div>
                         <div class="mt-1 text-sm text-ink-soft">{{ $assessment->finalOutcome()?->label() }}</div>
