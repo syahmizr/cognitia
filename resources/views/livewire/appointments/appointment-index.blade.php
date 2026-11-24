@@ -1,63 +1,155 @@
-<div class="mx-auto w-full max-w-5xl animate-enter">
-    <x-page-header :eyebrow="__('Follow-up management')" :heading="__('Appointments & follow-up')"
-        :subheading="__('Keep track of professional appointments for :name and what each screening still needs.', ['name' => $child->display_name])">
-        <x-slot:actions>
-            <flux:button wire:click="create" variant="primary" icon="plus">{{ __('Add appointment') }}</flux:button>
-        </x-slot:actions>
-    </x-page-header>
+@php
+    $toneToStatus = fn (string $tone): ?string => match ($tone) {
+        'green' => 'low',
+        'amber' => 'med',
+        'red' => 'high',
+        default => null,
+    };
 
-    <flux:error name="appointment" class="mb-4" />
+    // A small month calendar: the month of the next appointment, or this month.
+    $everything = $upcoming->concat($needsUpdate)->concat($past);
+    $monthStart = ($upcoming->first()?->scheduled_at ?? now())->copy()->startOfMonth();
+    $byDay = $everything->filter(fn ($appointment) => $appointment->scheduled_at->isSameMonth($monthStart))
+        ->groupBy(fn ($appointment) => $appointment->scheduled_at->day);
+    $leadingBlanks = $monthStart->dayOfWeekIso - 1;
+    $daysInMonth = $monthStart->daysInMonth;
+@endphp
 
-    {{-- Follow-up pathway per recent screening --}}
+<div class="mx-auto w-full max-w-5xl space-y-10">
+    {{-- Header --}}
+    <section x-data="tilt(3)" aria-labelledby="appointments-heading" class="c-tilt relative overflow-hidden rounded-[2rem] bg-child-soft px-5 py-7 sm:px-10 sm:py-10">
+        <x-illustration name="calendar-clock" class="c-bob pointer-events-none absolute -end-3 -bottom-4 hidden size-32 rotate-6 sm:block" aria-hidden="true" />
+        <div class="relative max-w-2xl">
+            <h1 id="appointments-heading" class="text-3xl text-ink sm:text-4xl">{{ __('Appointments') }}</h1>
+            <p class="mt-3 text-ink-soft">{{ __('Keep track of professional appointments for :name and what each screening still needs.', ['name' => $child->display_name]) }}</p>
+            <div class="mt-5 flex flex-wrap items-center gap-3">
+                <flux:button wire:click="create" variant="primary" icon="plus">{{ __('Add appointment') }}</flux:button>
+            </div>
+        </div>
+    </section>
+
+    {{-- Cognitia only records; it never books --}}
+    <div class="flex items-start gap-4 rounded-[1.5rem] border border-line bg-surface p-4 sm:p-5" role="note">
+        <x-icon-circle icon="information-circle" tone="screening" />
+        <div class="min-w-0 text-[0.9375rem] text-ink-soft">
+            <p class="font-medium text-ink">{{ __('You add these yourself') }}</p>
+            <p class="mt-1">{{ __('Cognitia does not book clinic, hospital or government appointments. Contact the clinic to book, then record the date here so you get reminders and a place for the results.') }}</p>
+        </div>
+    </div>
+
+    <flux:error name="appointment" />
+
+    {{-- What each recent screening still needs --}}
     @if ($pathways->isNotEmpty())
-        <div class="mb-8 grid gap-3 md:grid-cols-3">
-            @foreach ($pathways as $pathway)
-                @php($status = $pathway['status'])
-                <div wire:key="pathway-{{ $pathway['assessment']->id }}" class="c-card p-4">
-                    <div class="text-sm font-semibold text-ink">{{ __('Screening of :date, :risk', ['date' => $pathway['assessment']->completed_at?->format('j M Y'), 'risk' => $pathway['assessment']->risk_level?->label()]) }}</div>
-                    <div class="mt-2"><flux:badge size="sm" :color="$status['tone']">{{ $status['label'] }}</flux:badge></div>
-                    <p class="mt-2 text-sm text-ink-muted">{{ $status['description'] }}</p>
-                    @if ($status['type'] && ! $status['appointment'])
-                        <flux:button size="sm" class="mt-3" icon="plus" wire:click="create('{{ $status['type']->value }}', {{ $pathway['assessment']->id }})">{{ __('Book :type', ['type' => mb_strtolower($status['type']->label())]) }}</flux:button>
-                    @endif
-                </div>
-            @endforeach
-        </div>
+        <section aria-labelledby="pathway-heading">
+            <h2 id="pathway-heading" class="text-xl text-ink">{{ __('What each screening needs') }}</h2>
+            <ul class="mt-4 grid gap-4 md:grid-cols-3">
+                @foreach ($pathways as $pathway)
+                    @php($status = $pathway['status'])
+                    <li wire:key="pathway-{{ $pathway['assessment']->id }}" class="c-card flex flex-col p-5">
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-muted">
+                            <span>{{ __('Screening of :date', ['date' => $pathway['assessment']->completed_at?->format('j M Y')]) }}</span>
+                            @if ($pathway['assessment']->risk_level)
+                                <x-status :risk="$pathway['assessment']->risk_level" />
+                            @endif
+                        </div>
+                        <p class="mt-3 font-medium text-ink">
+                            <x-status :tone="$toneToStatus($status['tone'])" :label="$status['label']" />
+                        </p>
+                        <p class="mt-1 text-[0.9375rem] text-ink-soft">{{ str_replace(' · ', ', ', $status['description']) }}</p>
+                        @if ($status['type'] && ! $status['appointment'])
+                            <div class="mt-auto pt-4">
+                                <flux:button size="sm" icon="plus" wire:click="create('{{ $status['type']->value }}', {{ $pathway['assessment']->id }})">{{ __('Record :type', ['type' => mb_strtolower($status['type']->label())]) }}</flux:button>
+                            </div>
+                        @endif
+                    </li>
+                @endforeach
+            </ul>
+        </section>
     @endif
 
+    {{-- Past dates still marked as scheduled --}}
     @if ($needsUpdate->isNotEmpty())
-        <flux:callout variant="warning" icon="exclamation-triangle" class="mb-6">
-            <flux:callout.heading>{{ __('Please update these appointments') }}</flux:callout.heading>
-            <flux:callout.text>{{ __('Their date has passed but they are still marked as scheduled.') }}</flux:callout.text>
-        </flux:callout>
-        <div class="mb-8 space-y-3">
-            @foreach ($needsUpdate as $appointment)
-                @include('livewire.appointments.partials.appointment-card', ['appointment' => $appointment, 'showQuickStatus' => true])
-            @endforeach
-        </div>
+        <section aria-labelledby="update-heading" class="rounded-[1.5rem] bg-watch-soft p-4 sm:p-6">
+            <h2 id="update-heading" class="flex items-center gap-2 text-xl text-ink"><flux:icon.exclamation-triangle variant="mini" class="size-5 text-watch-ink" aria-hidden="true" />{{ __('Please update these appointments') }}</h2>
+            <p class="mt-1 text-ink-soft">{{ __('Their date has passed but they are still marked as scheduled.') }}</p>
+            <ul class="mt-4 space-y-3">
+                @foreach ($needsUpdate as $appointment)
+                    @include('livewire.appointments.partials.appointment-card', ['appointment' => $appointment, 'showQuickStatus' => true])
+                @endforeach
+            </ul>
+        </section>
     @endif
 
-    <div class="mb-4 inline-flex rounded-xl border border-line bg-surface p-1" role="tablist" aria-label="{{ __('Appointments') }}">
-        @foreach (['upcoming' => __('Upcoming (:n)', ['n' => $upcoming->count()]), 'past' => __('Past (:n)', ['n' => $past->count()])] as $key => $label)
-            <button type="button" role="tab" wire:click="$set('tab', '{{ $key }}')" aria-selected="{{ $tab === $key ? 'true' : 'false' }}"
-                @class(['rounded-lg px-4 py-1.5 text-sm font-medium transition', 'bg-accent text-accent-foreground shadow-sm' => $tab === $key, 'text-ink-muted hover:text-ink' => $tab !== $key])>{{ $label }}</button>
-        @endforeach
+    <div class="grid gap-8 lg:grid-cols-[18rem_minmax(0,1fr)] lg:items-start">
+        {{-- Month calendar --}}
+        <section aria-labelledby="calendar-heading" class="c-card p-5 lg:sticky lg:top-24">
+            <h2 id="calendar-heading" class="font-display text-lg text-ink">{{ $monthStart->translatedFormat('F Y') }}</h2>
+            <div class="mt-3 grid grid-cols-7 gap-1 text-center text-xs text-ink-muted" aria-hidden="true">
+                @foreach (['M', 'T', 'W', 'T', 'F', 'S', 'S'] as $weekday)
+                    <span class="py-1 font-medium">{{ $weekday }}</span>
+                @endforeach
+                @for ($blank = 0; $blank < $leadingBlanks; $blank++)
+                    <span></span>
+                @endfor
+                @for ($day = 1; $day <= $daysInMonth; $day++)
+                    @php($isToday = $monthStart->copy()->day($day)->isToday())
+                    <span @class([
+                        'relative flex aspect-square items-center justify-center rounded-full text-sm tabular-nums',
+                        'bg-child font-semibold text-ink' => $byDay->has($day),
+                        'text-ink-soft' => ! $byDay->has($day),
+                        'ring-2 ring-primary' => $isToday,
+                    ])>{{ $day }}</span>
+                @endfor
+            </div>
+            <ul class="mt-4 space-y-2 border-t border-line pt-3 text-sm">
+                @forelse ($byDay->flatten() as $appointment)
+                    <li class="flex gap-2"><span class="font-medium text-ink tabular-nums">{{ $appointment->scheduled_at->format('j M') }}</span><span class="text-ink-soft">{{ $appointment->type->label() }}</span></li>
+                @empty
+                    <li class="text-ink-muted">{{ __('Nothing recorded this month.') }}</li>
+                @endforelse
+            </ul>
+            <p class="mt-3 flex items-center gap-2 text-xs text-ink-muted"><span class="size-3 rounded-full bg-child" aria-hidden="true"></span>{{ __('Has an appointment') }}</p>
+        </section>
+
+        {{-- Agenda --}}
+        <section aria-labelledby="agenda-heading" class="min-w-0">
+            <h2 id="agenda-heading" class="sr-only">{{ __('Appointment list') }}</h2>
+            <div class="flex flex-wrap gap-2" role="tablist" aria-label="{{ __('Appointments') }}">
+                @foreach (['upcoming' => __('Upcoming (:n)', ['n' => $upcoming->count()]), 'past' => __('Past (:n)', ['n' => $past->count()])] as $key => $label)
+                    <button type="button" role="tab" wire:click="$set('tab', '{{ $key }}')" aria-selected="{{ $tab === $key ? 'true' : 'false' }}"
+                        @class([
+                            'inline-flex min-h-11 items-center rounded-full border px-5 text-[0.9375rem] font-medium transition-colors',
+                            'border-transparent bg-primary text-on-primary' => $tab === $key,
+                            'border-line bg-surface text-ink-soft hover:border-line-strong' => $tab !== $key,
+                        ])>{{ $label }}</button>
+                @endforeach
+            </div>
+
+            <ul class="mt-4 space-y-3" wire:loading.class="opacity-60">
+                @forelse ($tab === 'past' ? $past : $upcoming as $appointment)
+                    @include('livewire.appointments.partials.appointment-card', ['appointment' => $appointment, 'showQuickStatus' => false])
+                @empty
+                    <li>
+                        <x-empty-state illustration="calendar" :heading="$tab === 'past' ? __('No past appointments') : __('No upcoming appointments')"
+                            :description="__('Record Follow-Up interviews, evaluations and developmental checks to keep everything in one place and get reminders.')">
+                            <flux:button wire:click="create" size="sm" icon="plus">{{ __('Add appointment') }}</flux:button>
+                        </x-empty-state>
+                    </li>
+                @endforelse
+            </ul>
+        </section>
     </div>
 
-    <div class="space-y-3">
-        @forelse ($tab === 'past' ? $past : $upcoming as $appointment)
-            @include('livewire.appointments.partials.appointment-card', ['appointment' => $appointment, 'showQuickStatus' => false])
-        @empty
-            <x-empty-state icon="calendar" :heading="$tab === 'past' ? __('No past appointments') : __('No upcoming appointments')"
-                :description="__('Record Follow-Up interviews, evaluations and developmental checks to keep everything in one place and get reminders.')">
-                <flux:button wire:click="create" size="sm" variant="primary" icon="plus">{{ __('Add appointment') }}</flux:button>
-            </x-empty-state>
-        @endforelse
-    </div>
-
-    <flux:modal name="appointment-form" class="w-full md:w-[34rem]">
+    <flux:modal name="appointment-form" class="w-full md:w-[36rem]">
         <form wire:submit="save" class="space-y-5">
-            <flux:heading size="lg">{{ $editingId ? __('Edit appointment') : __('Add appointment') }}</flux:heading>
+            <div class="flex items-start gap-4">
+                <span class="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-child-soft"><x-illustration name="calendar" class="size-9" /></span>
+                <div>
+                    <flux:heading size="lg">{{ $editingId ? __('Edit appointment') : __('Add appointment') }}</flux:heading>
+                    <flux:text class="mt-1">{{ __('Record an appointment you have already booked with the clinic.') }}</flux:text>
+                </div>
+            </div>
 
             <flux:select wire:model.live="type" :label="__('Type')" :placeholder="__('Choose a type')" required>
                 @foreach ($types as $typeOption)
@@ -93,17 +185,17 @@
             <flux:error name="assessment_id" />
 
             @if ($formType)
-                <div class="rounded-xl bg-accent-soft p-3 text-sm text-ink-soft">
-                    <p class="font-semibold text-ink">{{ __('How to prepare') }}</p>
-                    <ul class="mt-1 list-disc space-y-0.5 ps-5">
+                <div class="rounded-2xl bg-child-soft p-4 text-[0.9375rem] text-ink-soft">
+                    <p class="font-medium text-ink">{{ __('How to prepare') }}</p>
+                    <ul class="mt-2 space-y-1.5">
                         @foreach ($formType->preparation() as $tip)
-                            <li>{{ $tip }}</li>
+                            <li class="flex gap-2"><flux:icon.check variant="mini" class="mt-0.5 size-5 shrink-0 text-child-ink" aria-hidden="true" />{{ $tip }}</li>
                         @endforeach
                     </ul>
                 </div>
             @endif
 
-            <div class="flex justify-end gap-2">
+            <div class="flex flex-wrap justify-end gap-2 border-t border-line pt-5">
                 <flux:modal.close><flux:button variant="ghost">{{ __('Cancel') }}</flux:button></flux:modal.close>
                 <flux:button type="submit" variant="primary" wire:loading.attr="disabled">{{ __('Save') }}</flux:button>
             </div>

@@ -1,43 +1,60 @@
-<div wire:key="appointment-{{ $appointment->id }}" class="c-card p-4 sm:p-5">
+@php
+    $statusTone = match ($appointment->status) {
+        \App\Enums\AppointmentStatus::Attended => 'low',
+        \App\Enums\AppointmentStatus::Missed => 'med',
+        default => null,
+    };
+    $isOverdue = $appointment->status === \App\Enums\AppointmentStatus::Scheduled && $appointment->scheduled_at->isPast();
+@endphp
+
+<li wire:key="appointment-{{ $appointment->id }}" @class(['c-card p-4 sm:p-5', 'border-watch' => $isOverdue])>
     <div class="flex flex-wrap items-start gap-4">
-        <div class="flex w-16 shrink-0 flex-col items-center overflow-hidden rounded-xl border border-line text-center">
-            <span class="w-full bg-ink py-0.5 text-xs font-semibold text-canvas">{{ $appointment->scheduled_at->format('M') }}</span>
-            <span class="pt-1 font-display text-2xl leading-tight font-bold text-ink tabular-nums">{{ $appointment->scheduled_at->format('j') }}</span>
-            <span class="pb-1 text-xs text-ink-muted tabular-nums">{{ $appointment->scheduled_at->format('Y') }}</span>
+        <div @class([
+            'flex w-16 shrink-0 flex-col items-center rounded-2xl py-2 text-center',
+            'bg-child-soft text-child-ink' => ! $isOverdue,
+            'bg-watch-soft text-watch-ink' => $isOverdue,
+        ])>
+            <span class="text-xs font-semibold">{{ $appointment->scheduled_at->format('M') }}</span>
+            <span class="font-display text-2xl leading-tight text-ink tabular-nums">{{ $appointment->scheduled_at->format('j') }}</span>
+            <span class="text-xs tabular-nums">{{ $appointment->scheduled_at->format('D') }}</span>
         </div>
 
         <div class="min-w-0 flex-1">
-            <div class="flex flex-wrap items-center gap-2">
-                <flux:icon :name="$appointment->type->icon()" variant="mini" class="text-accent-content" />
-                <span class="font-medium text-ink">{{ $appointment->type->label() }}</span>
-                <flux:badge size="sm" :color="$appointment->status->color()">{{ $appointment->status->label() }}</flux:badge>
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <h3 class="font-medium text-ink">{{ $appointment->type->label() }}</h3>
+                <x-status :tone="$statusTone" :label="$appointment->status->label()" class="text-sm" />
                 @if ($appointment->status === \App\Enums\AppointmentStatus::Scheduled && ! $appointment->scheduled_at->isPast())
-                    <span class="text-xs text-ink-muted">{{ $appointment->scheduled_at->diffForHumans() }}</span>
+                    <x-meta soft>{{ $appointment->scheduled_at->diffForHumans() }}</x-meta>
                 @endif
             </div>
-            <p class="mt-1 text-sm text-ink-soft">
-                {{ collect([$appointment->scheduled_at->format('l, g:i a'), $appointment->provider, $appointment->location])->filter()->implode(', ') }}
+            <p class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.9375rem] text-ink-soft">
+                <span class="inline-flex items-center gap-1.5"><flux:icon.clock variant="micro" class="size-4 text-ink-muted" aria-hidden="true" />{{ $appointment->scheduled_at->format('g:i a, j M Y') }}</span>
+                @if ($appointment->provider)
+                    <span class="inline-flex items-center gap-1.5"><flux:icon.user variant="micro" class="size-4 text-ink-muted" aria-hidden="true" />{{ $appointment->provider }}</span>
+                @endif
+                @if ($appointment->location)
+                    <span class="inline-flex items-center gap-1.5"><flux:icon.map-pin variant="micro" class="size-4 text-ink-muted" aria-hidden="true" />{{ $appointment->location }}</span>
+                @endif
             </p>
             @if ($appointment->assessment)
-                <p class="mt-0.5 text-xs text-ink-muted">{{ __('For the screening of :date', ['date' => $appointment->assessment->completed_at?->format('j M Y')]) }}</p>
+                <p class="mt-1 text-sm text-ink-muted">{{ __('For the screening of :date', ['date' => $appointment->assessment->completed_at?->format('j M Y')]) }}</p>
             @endif
             @if ($appointment->notes)
-                <p class="mt-2 text-sm text-ink-soft"><span class="font-medium text-ink">{{ __('Notes:') }}</span> {{ $appointment->notes }}</p>
+                <p class="mt-2 text-[0.9375rem] text-ink-soft"><span class="font-medium text-ink">{{ __('Notes:') }}</span> {{ $appointment->notes }}</p>
             @endif
             @if ($appointment->outcome_notes)
-                <p class="mt-1 text-sm text-ink-soft"><span class="font-medium text-ink">{{ __('Outcome:') }}</span> {{ $appointment->outcome_notes }}</p>
+                <p class="mt-1 text-[0.9375rem] text-ink-soft"><span class="font-medium text-ink">{{ __('Outcome:') }}</span> {{ $appointment->outcome_notes }}</p>
             @endif
         </div>
 
-        <div class="flex flex-wrap items-center gap-1">
+        <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
             @if ($showQuickStatus)
+                <span class="w-full text-sm text-ink-muted sm:sr-only">{{ __('What happened?') }}</span>
                 <flux:button size="sm" variant="primary" icon="check" wire:click="setStatus({{ $appointment->id }}, 'attended')">{{ __('Attended') }}</flux:button>
                 <flux:button size="sm" wire:click="setStatus({{ $appointment->id }}, 'missed')">{{ __('Missed') }}</flux:button>
                 <flux:button size="sm" variant="ghost" wire:click="setStatus({{ $appointment->id }}, 'cancelled')">{{ __('Cancelled') }}</flux:button>
             @else
-                <flux:tooltip :content="__('How to prepare')">
-                    <flux:button size="sm" variant="ghost" icon="light-bulb" wire:click="toggleGuide({{ $appointment->id }})" :aria-label="__('How to prepare')" />
-                </flux:tooltip>
+                <flux:button size="sm" variant="ghost" icon="light-bulb" wire:click="toggleGuide({{ $appointment->id }})" aria-expanded="{{ $guideFor === $appointment->id ? 'true' : 'false' }}">{{ __('Prepare') }}</flux:button>
                 <flux:tooltip :content="__('Edit')">
                     <flux:button size="sm" variant="ghost" icon="pencil" wire:click="edit({{ $appointment->id }})" :aria-label="__('Edit')" />
                 </flux:tooltip>
@@ -52,7 +69,7 @@
                             <flux:heading size="lg">{{ __('Delete this appointment?') }}</flux:heading>
                             <flux:text class="mt-2">{{ __(':type on :date will be removed from the record.', ['type' => $appointment->type->label(), 'date' => $appointment->scheduled_at->format('j M Y')]) }}</flux:text>
                         </div>
-                        <div class="flex justify-end gap-2">
+                        <div class="flex flex-wrap justify-end gap-2">
                             <flux:modal.close><flux:button variant="ghost">{{ __('Keep it') }}</flux:button></flux:modal.close>
                             <flux:button variant="danger" wire:click="delete({{ $appointment->id }})">{{ __('Delete') }}</flux:button>
                         </div>
@@ -63,16 +80,16 @@
     </div>
 
     @if ($guideFor === $appointment->id)
-        <div class="mt-4 animate-fade-in rounded-xl border border-line bg-accent-soft p-4 text-sm text-ink-soft">
-            <p class="flex items-center gap-2 font-semibold text-ink"><flux:icon.light-bulb variant="mini" class="text-accent-content" />{{ __('How to prepare for this appointment') }}</p>
-            <ul class="mt-2 space-y-1.5">
+        <div class="mt-4 rounded-2xl bg-child-soft p-4 text-[0.9375rem] text-ink-soft sm:p-5">
+            <p class="flex items-center gap-2 font-medium text-ink"><x-illustration name="lightbulb" class="size-7" />{{ __('How to prepare for this appointment') }}</p>
+            <ul class="mt-3 space-y-2">
                 @foreach ($appointment->type->preparation() as $tip)
-                    <li class="flex gap-2"><flux:icon.check variant="micro" class="mt-0.5 shrink-0 text-accent-content" />{{ $tip }}</li>
+                    <li class="flex gap-2"><flux:icon.check variant="mini" class="mt-0.5 size-5 shrink-0 text-child-ink" aria-hidden="true" />{{ $tip }}</li>
                 @endforeach
             </ul>
-            <div class="mt-3">
+            <div class="mt-4">
                 <flux:button size="sm" :href="route('child.report')" icon="document-arrow-down" wire:navigate>{{ __('Prepare the report') }}</flux:button>
             </div>
         </div>
     @endif
-</div>
+</li>

@@ -16,7 +16,7 @@ use App\Models\User;
  * header notification centre. Every notice is derived from the user's current records;
  * nothing is stored and nothing is invented.
  *
- * @phpstan-type Notice array{icon: string, tone: string, text: string, action: string|null, url: string|null}
+ * @phpstan-type Notice array{key: string, icon: string, tone: string, text: string, action: string|null, url: string|null}
  */
 class NextStepNotices
 {
@@ -73,59 +73,59 @@ class NextStepNotices
         $notifications = [];
 
         foreach ($child->appointments()->scheduled()->whereBetween('scheduled_at', [now(), now()->addDays(7)])->oldest('scheduled_at')->get() as $appointment) {
-            $notifications[] = ['icon' => 'calendar', 'tone' => 'teal', 'text' => __(':type :when (:date). See how to prepare.', ['type' => $appointment->type->label(), 'when' => $appointment->scheduled_at->diffForHumans(), 'date' => $appointment->scheduled_at->format('j M, g:i a')]), 'action' => __('Prepare'), 'url' => route('appointments.index')];
+            $notifications[] = ['key' => 'appointment-soon', 'icon' => 'calendar', 'tone' => 'teal', 'text' => __(':type :when (:date). See how to prepare.', ['type' => $appointment->type->label(), 'when' => $appointment->scheduled_at->diffForHumans(), 'date' => $appointment->scheduled_at->format('j M, g:i a')]), 'action' => __('Prepare'), 'url' => route('appointments.index')];
         }
 
         $overdue = $child->appointments()->scheduled()->where('scheduled_at', '<', now())->count();
 
         if ($overdue > 0) {
-            $notifications[] = ['icon' => 'exclamation-triangle', 'tone' => 'amber', 'text' => trans_choice(':count past appointment still needs its status updated.|:count past appointments still need their status updated.', $overdue), 'action' => __('Update'), 'url' => route('appointments.index')];
+            $notifications[] = ['key' => 'appointment-overdue', 'icon' => 'exclamation-triangle', 'tone' => 'amber', 'text' => trans_choice(':count past appointment still needs its status updated.|:count past appointments still need their status updated.', $overdue), 'action' => __('Update'), 'url' => route('appointments.index')];
         }
 
         if ($latest !== null && $latest->finalOutcome()?->isReferral() && ! $child->appointments()->where('created_at', '>=', $latest->completed_at)->exists()) {
-            $notifications[] = ['icon' => 'calendar', 'tone' => 'rose', 'text' => __('No appointment has been recorded since the last screening recommended an evaluation.'), 'action' => __('Add appointment'), 'url' => route('appointments.index', ['type' => 'diagnostic_evaluation', 'assessment' => $latest->id])];
+            $notifications[] = ['key' => 'evaluation-missing', 'icon' => 'calendar', 'tone' => 'rose', 'text' => __('No appointment has been recorded since the last screening recommended an evaluation.'), 'action' => __('Add appointment'), 'url' => route('appointments.index', ['type' => 'diagnostic_evaluation', 'assessment' => $latest->id])];
         }
 
         if ($instrument !== null && $draft === null && $instrument->acceptsAge($ageInMonths) && $ageInMonths >= $instrument->max_age_months - 2) {
             $screenedInWindow = $child->assessments()->completed()->where('child_age_months', '>=', $instrument->min_age_months)->exists();
 
             if (! $screenedInWindow) {
-                $notifications[] = ['icon' => 'clock', 'tone' => 'amber', 'text' => __('The M-CHAT-R can only be used until :date (:max months). :name has not been screened yet.', ['date' => $instrument->eligibilityWindowFor($child)['until']->format('j M Y'), 'max' => $instrument->max_age_months, 'name' => $child->display_name]), 'action' => __('Start screening'), 'url' => route('screening.create')];
+                $notifications[] = ['key' => 'window-closing', 'icon' => 'clock', 'tone' => 'amber', 'text' => __('The M-CHAT-R can only be used until :date (:max months). :name has not been screened yet.', ['date' => $instrument->eligibilityWindowFor($child)['until']->format('j M Y'), 'max' => $instrument->max_age_months, 'name' => $child->display_name]), 'action' => __('Start screening'), 'url' => route('screening.create')];
             }
         }
 
         if ($draft !== null) {
-            $notifications[] = ['icon' => 'pause-circle', 'tone' => 'amber', 'text' => __('You have an unfinished screening (:done answered). Your answers are saved.', ['done' => $draft->responses_count]), 'action' => __('Continue'), 'url' => route('screening.show', $draft)];
+            $notifications[] = ['key' => 'draft', 'icon' => 'pause-circle', 'tone' => 'amber', 'text' => __('You have an unfinished screening (:done answered). Your answers are saved.', ['done' => $draft->responses_count]), 'action' => __('Continue'), 'url' => route('screening.show', $draft)];
         }
 
         if ($latest?->awaitsFollowup()) {
-            $notifications[] = ['icon' => 'clipboard-document-list', 'tone' => 'amber', 'text' => __('The last screening needs the M-CHAT-R/F Follow-Up interview with a professional. Record the results once it is done.'), 'action' => __('Record results'), 'url' => route('assessments.followup', $latest)];
+            $notifications[] = ['key' => 'followup', 'icon' => 'clipboard-document-list', 'tone' => 'amber', 'text' => __('The last screening needs the M-CHAT-R/F Follow-Up interview with a professional. Record the results once it is done.'), 'action' => __('Record results'), 'url' => route('assessments.followup', $latest)];
         }
 
         if ($latest !== null && $latest->finalOutcome()?->isReferral()) {
-            $notifications[] = ['icon' => 'user-circle', 'tone' => 'rose', 'text' => __('The last screening recommends a diagnostic evaluation with a qualified professional. See where to go and prepare the report.'), 'action' => __('View result'), 'url' => route('assessments.show', $latest)];
+            $notifications[] = ['key' => 'referral', 'icon' => 'user-circle', 'tone' => 'rose', 'text' => __('The last screening recommends a diagnostic evaluation with a qualified professional. See where to go and prepare the report.'), 'action' => __('View result'), 'url' => route('assessments.show', $latest)];
         }
 
         if ($latest?->outcome === ScreeningOutcome::RescreenAfter24Months && $draft === null) {
             $dueDate = $child->date_of_birth->copy()->addMonths(24);
 
             $notifications[] = $ageInMonths >= 24
-                ? ['icon' => 'arrow-path', 'tone' => 'teal', 'text' => __(':name is now 24 months or older. The M-CHAT-R algorithm recommends screening again.', ['name' => $child->display_name]), 'action' => __('Screen again'), 'url' => route('screening.create')]
-                : ['icon' => 'calendar', 'tone' => 'zinc', 'text' => __('A repeat screening is recommended after :name turns 24 months (:date).', ['name' => $child->display_name, 'date' => $dueDate->format('j M Y')]), 'action' => null, 'url' => null];
+                ? ['key' => 'rescreen', 'icon' => 'arrow-path', 'tone' => 'teal', 'text' => __(':name is now 24 months or older. The M-CHAT-R algorithm recommends screening again.', ['name' => $child->display_name]), 'action' => __('Screen again'), 'url' => route('screening.create')]
+                : ['key' => 'rescreen-later', 'icon' => 'calendar', 'tone' => 'zinc', 'text' => __('A repeat screening is recommended after :name turns 24 months (:date).', ['name' => $child->display_name, 'date' => $dueDate->format('j M Y')]), 'action' => null, 'url' => null];
         }
 
         if ($latest === null && $draft === null && $instrument !== null) {
             $notifications[] = $instrument->acceptsAge($ageInMonths)
-                ? ['icon' => 'clipboard-document-check', 'tone' => 'teal', 'text' => __(':name is in the M-CHAT-R age range. You can complete the first screening now.', ['name' => $child->display_name]), 'action' => __('Start screening'), 'url' => route('screening.create')]
-                : ['icon' => 'information-circle', 'tone' => 'zinc', 'text' => __('The M-CHAT-R is for children aged :min–:max months; :name is :age months old. You can still record observations.', ['min' => $instrument->min_age_months, 'max' => $instrument->max_age_months, 'name' => $child->display_name, 'age' => $ageInMonths]), 'action' => null, 'url' => null];
+                ? ['key' => 'first-screening', 'icon' => 'clipboard-document-check', 'tone' => 'teal', 'text' => __(':name is in the M-CHAT-R age range. You can complete the first screening now.', ['name' => $child->display_name]), 'action' => __('Start screening'), 'url' => route('screening.create')]
+                : ['key' => 'not-eligible', 'icon' => 'information-circle', 'tone' => 'zinc', 'text' => __('The M-CHAT-R is for children aged :min–:max months; :name is :age months old. You can still record observations.', ['min' => $instrument->min_age_months, 'max' => $instrument->max_age_months, 'name' => $child->display_name, 'age' => $ageInMonths]), 'action' => null, 'url' => null];
         }
 
         if ($newObservations > 0) {
-            $notifications[] = ['icon' => 'document-text', 'tone' => 'teal', 'text' => trans_choice(':count new observation from your observers this week.|:count new observations from your observers this week.', $newObservations), 'action' => __('Review'), 'url' => route('observations.index')];
+            $notifications[] = ['key' => 'new-observations', 'icon' => 'document-text', 'tone' => 'teal', 'text' => trans_choice(':count new observation from your observers this week.|:count new observations from your observers this week.', $newObservations), 'action' => __('Review'), 'url' => route('observations.index')];
         }
 
         if ($pendingInvitations > 0) {
-            $notifications[] = ['icon' => 'envelope', 'tone' => 'zinc', 'text' => trans_choice(':count invitation is waiting to be accepted.|:count invitations are waiting to be accepted.', $pendingInvitations), 'action' => __('Manage'), 'url' => route('child.members')];
+            $notifications[] = ['key' => 'invitations', 'icon' => 'envelope', 'tone' => 'zinc', 'text' => trans_choice(':count invitation is waiting to be accepted.|:count invitations are waiting to be accepted.', $pendingInvitations), 'action' => __('Manage'), 'url' => route('child.members')];
         }
 
         return $notifications;
@@ -139,11 +139,11 @@ class NextStepNotices
     public function forObserver(ChildProfile $child, ?ObservationReport $lastReport): array
     {
         if ($lastReport === null) {
-            return [['icon' => 'pencil-square', 'tone' => 'teal', 'text' => __('Record your first observation of :name.', ['name' => $child->display_name]), 'action' => __('New observation'), 'url' => route('observations.create')]];
+            return [['key' => 'first-observation', 'icon' => 'pencil-square', 'tone' => 'teal', 'text' => __('Record your first observation of :name.', ['name' => $child->display_name]), 'action' => __('New observation'), 'url' => route('observations.create')]];
         }
 
         if ($lastReport->submitted_at->lt(now()->subDays(30))) {
-            return [['icon' => 'clock', 'tone' => 'zinc', 'text' => __('Your last observation was :time. A new observation helps the parent see changes over time.', ['time' => $lastReport->submitted_at->diffForHumans()]), 'action' => __('New observation'), 'url' => route('observations.create')]];
+            return [['key' => 'observation-due', 'icon' => 'clock', 'tone' => 'zinc', 'text' => __('Your last observation was :time. A new observation helps the parent see changes over time.', ['time' => $lastReport->submitted_at->diffForHumans()]), 'action' => __('New observation'), 'url' => route('observations.create')]];
         }
 
         return [];
@@ -163,9 +163,9 @@ class NextStepNotices
             ->count();
 
         if ($invitations > 0) {
-            return [['icon' => 'envelope-open', 'tone' => 'teal', 'text' => trans_choice('You have :count invitation to observe a child.|You have :count invitations to observe a child.', $invitations), 'action' => __('Review'), 'url' => route('dashboard')]];
+            return [['key' => 'invitation-received', 'icon' => 'envelope-open', 'tone' => 'teal', 'text' => trans_choice('You have :count invitation to observe a child.|You have :count invitations to observe a child.', $invitations), 'action' => __('Review'), 'url' => route('dashboard')]];
         }
 
-        return [['icon' => 'user-plus', 'tone' => 'zinc', 'text' => __('Your account is not linked to a child yet. Create your child\'s profile, or ask a parent to invite you.'), 'action' => __('Get started'), 'url' => route('dashboard')]];
+        return [['key' => 'not-linked', 'icon' => 'user-plus', 'tone' => 'zinc', 'text' => __('Your account is not linked to a child yet. Create your child\'s profile, or ask a parent to invite you.'), 'action' => __('Get started'), 'url' => route('dashboard')]];
     }
 }

@@ -11,10 +11,11 @@ use App\Models\ChildInvitation;
 use App\Models\ChildMember;
 use App\Models\ChildProfile;
 use App\Models\InstrumentVersion;
+use App\Models\ObservationReport;
 use App\Models\User;
 use App\Services\History\DevelopmentalTimeline;
+use App\Services\Home\NextStep;
 use App\Services\Notifications\NextStepNotices;
-use App\Services\Screening\FollowupTracker;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Title;
@@ -103,7 +104,8 @@ class Dashboard extends Component
     }
 
     /**
-     * Gather the parent's dashboard information.
+     * Gather the parent's home page: one next step, the latest three moments of the child's
+     * journey and the other tasks that are genuinely waiting.
      *
      * @return array<string, mixed>
      */
@@ -114,18 +116,20 @@ class Dashboard extends Component
         $draft = $child->assessments()->inProgress()->withCount('responses')->first();
         $pendingInvitations = $child->invitations()->where('status', InvitationStatus::Pending)->where('expires_at', '>', now())->count();
 
-        $observers = $child->activeMembers()->with('user')->where('role', '!=', ChildMemberRole::Parent)->get();
+        $nextStep = app(NextStep::class)->for($child, $instrument, $ageInMonths, $latest, $draft, $instrument?->items()->count() ?? 20);
+
+        $waiting = collect($notices->forParent($child, $instrument, $ageInMonths, $latest, $draft, $pendingInvitations, $notices->newObservationCount($child, $user)))
+            ->reject(fn (array $notice): bool => in_array($notice['key'], $nextStep['replaces'], true))
+            ->values()
+            ->all();
 
         return [
-            'latestAssessment' => $latest,
-            'draft' => $draft,
-            'itemCount' => $instrument?->items()->count() ?? 20,
-            'observers' => $observers,
-            'pendingInvitationCount' => $pendingInvitations,
-            'timeline' => app(DevelopmentalTimeline::class)->for($child)->take(8),
-            'followupStatus' => $latest !== null ? app(FollowupTracker::class)->statusFor($latest) : null,
-            'eligibilityWindow' => $instrument?->eligibilityWindowFor($child),
-            'notifications' => $notices->forParent($child, $instrument, $ageInMonths, $latest, $draft, $pendingInvitations, $notices->newObservationCount($child, $user)),
+            'nextStep' => $nextStep,
+            // Shown only beside an unfinished screening, clearly as the earlier result.
+            'previousAssessment' => $draft !== null ? $latest : null,
+            // Screenings, Follow-Up results, observations and appointments; the profile entry stays on the full timeline.
+            'journey' => app(DevelopmentalTimeline::class)->for($child)->reject(fn (array $entry): bool => $entry['kind'] === 'profile')->take(3)->values(),
+            'notifications' => $waiting,
         ];
     }
 
@@ -141,6 +145,10 @@ class Dashboard extends Component
 
         return [
             'recentObservations' => (clone $ownReports)->latest('submitted_at')->limit(5)->get(),
+            'ownCount' => (clone $ownReports)->count(),
+            'lastReport' => $lastReport,
+            'ownEnvironments' => (clone $ownReports)->get(['environment'])->map(fn (ObservationReport $report): string => $report->environment->value)->unique()->values()->all(),
+            'isEducator' => $membership->role === ChildMemberRole::Educator,
             'environmentHint' => $membership->role === ChildMemberRole::Educator
                 ? __('As an educator, your observations from childcare or school show how :name behaves with other children and in group routines.', ['name' => $child->display_name])
                 : __('As a caregiver, your observations from daily routines show how :name communicates, plays and responds at home or in care.', ['name' => $child->display_name]),

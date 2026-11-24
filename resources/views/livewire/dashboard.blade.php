@@ -76,431 +76,389 @@
                 <p class="mt-auto flex items-center gap-2 pt-6 text-sm text-ink-muted"><flux:icon.bell variant="micro" aria-hidden="true" />{{ __('Invitations sent to this address appear on this page automatically.') }}</p>
             </div>
         </section>
-    @else
-        {{-- ─── Greeting ─── --}}
-        <header class="flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
-            <div class="flex min-w-0 items-center gap-5">
-                <flux:avatar size="xl" circle :name="$child->display_name" class="max-sm:hidden" />
-                <div class="min-w-0">
-                    <h1 class="font-display text-3xl font-bold tracking-[-0.03em] text-ink sm:text-4xl">{{ $greeting }}, {{ $firstName }}</h1>
-                    <p class="mt-2 max-w-xl text-lg leading-relaxed text-ink-soft">
-                        {{ $membership->isParent() ? __('Here is an overview of :name\'s screening and observations.', ['name' => $child->display_name]) : __('Thank you for helping :name\'s family see the bigger picture.', ['name' => $child->display_name]) }}
-                    </p>
+    @elseif ($membership->isParent())
+        @php
+            $fieldClass = match ($nextStep['tone']) {
+                'observation' => 'bg-obs-soft',
+                'child' => 'bg-child-soft',
+                default => 'bg-screen-soft',
+            };
+            $isScreeningStep = in_array($nextStep['kind'], ['continue', 'start', 'rescreen', 'book-followup', 'followup-booked', 'record-followup', 'book-evaluation', 'evaluation-booked', 'update-evaluation'], true);
+            $markerTone = fn (array $entry): string => match ($entry['kind']) {
+                'screening', 'followup' => 'bg-screen-soft text-screen-ink',
+                'observation' => 'bg-obs-soft text-obs-ink',
+                'appointment' => 'bg-child-soft text-child-ink',
+                default => 'bg-home-soft text-home-ink',
+            };
+        @endphp
+
+        <div class="space-y-10 sm:space-y-12">
+            {{-- 1. Welcome --}}
+            <section x-data="tilt(3)" aria-labelledby="welcome-heading" class="c-tilt relative overflow-hidden rounded-[2rem] bg-child-soft px-5 py-5 sm:px-10 sm:py-10">
+                <div class="pointer-events-none absolute -end-2 -bottom-4 hidden items-end gap-2 md:flex" aria-hidden="true">
+                    <x-illustration name="blocks" class="c-bob size-24 -rotate-6" />
+                    <x-illustration name="balloon" class="c-bob mb-12 size-20" />
+                    <x-illustration name="sprout" class="c-bob size-16" />
                 </div>
-            </div>
-            @if ($membership->isParent())
-                <flux:button :href="route('observations.create')" icon="pencil-square" wire:navigate>{{ __('New observation') }}</flux:button>
-            @endif
-        </header>
+                <div class="relative flex items-center gap-4 sm:gap-6">
+                    <x-child-avatar :child="$child" size="xl" class="ring-4 ring-surface max-sm:hidden" />
+                    <x-child-avatar :child="$child" size="md" class="ring-4 ring-surface sm:hidden" />
+                    <div class="min-w-0">
+                        <h1 id="welcome-heading" class="text-2xl text-ink sm:text-4xl">{{ $greeting }}, {{ $firstName }}</h1>
+                        <p class="mt-1 text-base text-ink-soft sm:mt-1.5 sm:text-lg">{{ __('Here is what is happening with :name, :age months old.', ['name' => $child->display_name, 'age' => $ageInMonths]) }}</p>
+                        <a href="{{ route('child.show') }}" wire:navigate class="mt-1 inline-flex min-h-11 items-center gap-1 font-medium text-child-ink underline decoration-2 underline-offset-4 hover:decoration-transparent sm:mt-3">
+                            {{ __('View :name\'s profile', ['name' => $child->display_name]) }}
+                            <flux:icon.chevron-right variant="micro" class="size-4" aria-hidden="true" />
+                        </a>
+                    </div>
+                </div>
+            </section>
 
-        @if ($membership->isParent())
-            @php
-                // The unfinished-screening notice repeats the card below it; every other notice stays.
-                $draftUrl = $draft !== null ? route('screening.show', $draft) : null;
-                $otherNotices = collect($notifications)->reject(fn (array $notice): bool => $draftUrl !== null && $notice['url'] === $draftUrl)->values();
+            <div class="grid gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-8">
+                {{-- 2. Your next step --}}
+                <section aria-labelledby="next-heading" class="rounded-[2rem] {{ $fieldClass }} p-6 sm:p-8">
+                    <h2 id="next-heading" class="text-xl text-ink">{{ __('Your next step') }}</h2>
 
-                $journey = [
-                    ['label' => __('Child profile'), 'detail' => __(':name, :age months old', ['name' => $child->display_name, 'age' => $ageInMonths]), 'icon' => 'user', 'state' => 'done', 'url' => route('child.show')],
-                    match (true) {
-                        $draft !== null => ['label' => __('M-CHAT-R screening'), 'detail' => __(':done of :total answered', ['done' => $draft->responses_count, 'total' => $itemCount]), 'icon' => 'clipboard-document-check', 'state' => 'current', 'url' => route('screening.show', $draft)],
-                        $latestAssessment !== null => ['label' => __('M-CHAT-R screening'), 'detail' => __('Completed :date', ['date' => $latestAssessment->completed_at?->format('j M Y')]), 'icon' => 'clipboard-document-check', 'state' => 'done', 'url' => route('assessments.index')],
-                        $isEligible => ['label' => __('M-CHAT-R screening'), 'detail' => __('Ready to start. It takes about 5 minutes.'), 'icon' => 'clipboard-document-check', 'state' => 'current', 'url' => route('screening.create')],
-                        default => ['label' => __('M-CHAT-R screening'), 'detail' => __('Not available at this age'), 'icon' => 'clipboard-document-check', 'state' => 'upcoming', 'url' => route('screening.create')],
-                    },
-                    $latestAssessment !== null
-                        ? ['label' => __('Result'), 'detail' => $latestAssessment->risk_level?->label() ?? (string) $latestAssessment->finalOutcome()?->label(), 'icon' => 'chart-bar', 'state' => 'done', 'url' => route('assessments.show', $latestAssessment)]
-                        : ['label' => __('Result'), 'detail' => __('Shown as soon as the screening is finished'), 'icon' => 'chart-bar', 'state' => 'upcoming', 'url' => null],
-                    $followupStatus !== null
-                        ? ['label' => __('Follow-up'), 'detail' => $followupStatus['label'], 'icon' => 'calendar-days', 'state' => match ($followupStatus['tone']) { 'green' => 'done', 'amber' => 'attention', default => 'current' }, 'url' => route('appointments.index')]
-                        : ['label' => __('Follow-up'), 'detail' => __('Depends on the result'), 'icon' => 'calendar-days', 'state' => 'upcoming', 'url' => null],
-                ];
-
-                $storyKinds = $timeline->groupBy(fn (array $entry): string => in_array($entry['kind'], ['screening', 'followup'], true) ? 'screening' : $entry['kind'])->map->count();
-            @endphp
-
-            <x-journey :steps="$journey" :heading="__(':name\'s screening journey', ['name' => $child->display_name])" class="mt-10" />
-
-            <div class="mt-12 grid gap-x-12 gap-y-12 lg:grid-cols-[minmax(0,1fr)_20rem]">
-                <div class="min-w-0 space-y-12">
-                    {{-- ─── The one next step ─── --}}
-                    <section class="rounded-xl border border-line bg-surface-muted p-6 sm:p-8" aria-labelledby="next-step-heading">
-                        @if ($draft)
-                            <div class="flex flex-col gap-6 sm:flex-row sm:items-center">
-                                <x-progress-ring :value="$draft->responses_count" :max="$itemCount" :label="__(':done of :total answered', ['done' => $draft->responses_count, 'total' => $itemCount])">
-                                    <span class="font-display text-2xl font-bold text-ink tabular-nums">{{ $draft->responses_count }}</span>
-                                    <span class="text-xs text-ink-muted">{{ __('of :total', ['total' => $itemCount]) }}</span>
-                                </x-progress-ring>
-                                <div class="min-w-0">
-                                    <h2 id="next-step-heading" class="font-display text-2xl font-bold tracking-[-0.02em] text-ink">{!! __('Continue the :name screening', ['name' => '<span class="whitespace-nowrap">M-CHAT-R</span>']) !!}</h2>
-                                    <p class="mt-2 max-w-prose text-base leading-relaxed text-ink-soft">{{ __('Your answers are saved. Pick up exactly where you left off.') }}</p>
-                                    <div class="mt-5">
-                                        <flux:button :href="route('screening.show', $draft)" variant="primary" icon="play" wire:navigate>{{ __('Continue screening') }}</flux:button>
-                                    </div>
-                                </div>
-                            </div>
-                        @elseif ($latestAssessment)
-                            <div class="flex flex-wrap items-start justify-between gap-4">
-                                <h2 id="next-step-heading" class="flex items-center gap-3 font-display text-2xl font-bold tracking-[-0.02em] text-ink">
-                                    <x-icon-circle icon="chart-bar" tone="teal" />{{ __('Latest screening result') }}
-                                </h2>
-                                <span class="flex items-center gap-1.5 pt-2 text-sm text-ink-muted"><flux:icon.calendar variant="micro" aria-hidden="true" />{{ $latestAssessment->completed_at?->format('j M Y') }}</span>
-                            </div>
-                            <div class="mt-6 flex flex-wrap items-end gap-x-6 gap-y-3">
-                                <p class="font-display text-6xl leading-none font-bold tracking-[-0.03em] text-ink tabular-nums">{{ $latestAssessment->total_score }}<span class="ms-1 text-xl font-normal tracking-normal text-ink-muted">/ 20</span></p>
-                                @if ($latestAssessment->risk_level)
-                                    <span @class(['c-tag mb-1 px-3 py-1 text-sm', 'c-tag-in' => $latestAssessment->risk_level === \App\Enums\RiskLevel::Low, 'c-tag-out' => $latestAssessment->risk_level === \App\Enums\RiskLevel::Medium, 'c-tag-alert' => $latestAssessment->risk_level === \App\Enums\RiskLevel::High])>
-                                        <flux:icon :name="$latestAssessment->risk_level->icon()" variant="micro" class="size-4" aria-hidden="true" />{{ $latestAssessment->risk_level->label() }}
-                                    </span>
-                                @endif
-                            </div>
-                            <x-score-gauge :score="$latestAssessment->total_score" class="mt-6 max-w-xl" />
-                            @if ($latestAssessment->finalOutcome())
-                                <div class="mt-6 flex gap-3 rounded-lg bg-surface p-4">
-                                    <flux:icon.light-bulb variant="mini" class="mt-0.5 size-5 shrink-0 text-ink" aria-hidden="true" />
-                                    <div>
-                                        <p class="font-semibold text-ink">{{ $latestAssessment->finalOutcome()->label() }}</p>
-                                        <p class="mt-1 max-w-prose text-base leading-relaxed text-ink-soft">{{ $latestAssessment->finalOutcome()->plainExplanation() }}</p>
-                                    </div>
-                                </div>
-                            @endif
-                            <div class="mt-6 flex flex-wrap gap-2">
-                                <flux:button :href="route('assessments.show', $latestAssessment)" variant="primary" icon="eye" wire:navigate>{{ __('View result') }}</flux:button>
-                                <flux:button :href="route('screening.create')" icon="arrow-path" wire:navigate>{{ __('Start new screening') }}</flux:button>
-                            </div>
+                    <div class="mt-4 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-5 gap-y-4 sm:mt-5 sm:gap-x-6">
+                        @if ($nextStep['progress'])
+                            <x-progress-ring :value="$nextStep['progress']['done']" :max="$nextStep['progress']['total']" size="size-24 sm:size-32 sm:row-span-2"
+                                :label="__(':done of :total answered', ['done' => $nextStep['progress']['done'], 'total' => $nextStep['progress']['total']])">
+                                <span class="font-display text-3xl leading-none text-screen-ink tabular-nums sm:text-4xl">{{ $nextStep['progress']['done'] }}</span>
+                                <span class="mt-1 text-xs text-ink-muted sm:text-sm">{{ __('of :total', ['total' => $nextStep['progress']['total']]) }}</span>
+                            </x-progress-ring>
                         @else
-                            <div class="flex flex-col gap-6 sm:flex-row sm:items-center">
-                                <x-icon-circle icon="clipboard-document-check" tone="teal" size="xl" />
-                                <div class="min-w-0">
-                                    <h2 id="next-step-heading" class="font-display text-2xl font-bold tracking-[-0.02em] text-ink">{{ __('Not yet screened') }}</h2>
-                                    <p class="mt-2 max-w-prose text-base leading-relaxed text-ink-soft">
-                                        {{ $isEligible ? __('The M-CHAT-R takes about 5 minutes: 20 yes-or-no questions about everyday behaviour.') : __('The M-CHAT-R is not available at this age. You can still record observations.') }}
-                                    </p>
-                                    <div class="mt-5">
-                                        <flux:button :href="route('screening.create')" :variant="$isEligible ? 'primary' : 'outline'" :icon="$isEligible ? 'play' : 'book-open'" wire:navigate>{{ $isEligible ? __('Begin screening') : __('About screening') }}</flux:button>
-                                    </div>
-                                </div>
-                            </div>
+                            <span class="flex size-20 shrink-0 items-center justify-center rounded-full bg-surface sm:row-span-2 sm:size-28">
+                                <x-illustration :name="$nextStep['illustration']" class="size-12 sm:size-16" />
+                            </span>
                         @endif
 
-                        @if ($instrument && $eligibilityWindow)
-                            @php($position = max(0, min(100, ($ageInMonths - $instrument->min_age_months) / max(1, $instrument->max_age_months - $instrument->min_age_months) * 100)))
-                            <div class="mt-8 border-t border-line pt-6">
-                                <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-                                    <span class="flex items-center gap-2 font-semibold text-ink">
-                                        <x-icon-circle icon="cake" :tone="$isEligible ? 'teal' : 'paper'" size="sm" />
-                                        {{ $isEligible ? __('M-CHAT-R eligible') : __('Outside M-CHAT-R age range') }}
+                        <h3 class="text-2xl text-ink sm:self-end sm:text-3xl">{{ $nextStep['title'] }}</h3>
+
+                        <div class="col-span-2 min-w-0 sm:col-span-1 sm:col-start-2 sm:self-start">
+                            @if ($nextStep['text'] !== '')
+                                <p class="max-w-[46ch] text-ink-soft">{{ $nextStep['text'] }}</p>
+                            @endif
+                            <flux:button :href="$nextStep['url']" variant="primary" icon-trailing="chevron-right" wire:navigate class="mt-4 max-sm:w-full sm:mt-5">{{ $nextStep['action'] }}</flux:button>
+                        </div>
+                    </div>
+
+                    @if ($nextStep['steps'] !== [])
+                        <ol class="mt-8 grid grid-cols-3 gap-2 border-t border-ink/10 pt-6" aria-label="{{ __('Progress of this screening') }}">
+                            @foreach ($nextStep['steps'] as $step)
+                                <li @if ($step['state'] === 'current' || $step['state'] === 'attention') aria-current="step" @endif class="relative flex flex-col items-center text-center">
+                                    @unless ($loop->last)
+                                        <span @class(['absolute top-4 start-1/2 h-0.5 w-full', 'bg-signal' => $step['state'] === 'done', 'bg-ink/15' => $step['state'] !== 'done']) aria-hidden="true"></span>
+                                    @endunless
+                                    <span @class([
+                                        'relative flex size-8 items-center justify-center rounded-full',
+                                        'bg-signal text-white' => $step['state'] === 'done',
+                                        'bg-primary text-on-primary' => $step['state'] === 'current',
+                                        'bg-watch-soft text-watch-ink ring-2 ring-watch' => $step['state'] === 'attention',
+                                        'bg-surface text-ink-muted' => $step['state'] === 'upcoming',
+                                    ]) aria-hidden="true">
+                                        @if ($step['state'] === 'done')
+                                            <flux:icon.check variant="micro" class="size-4" />
+                                        @else
+                                            <span class="text-sm font-medium">{{ $loop->iteration }}</span>
+                                        @endif
                                     </span>
-                                    <span class="flex items-center gap-1.5 text-sm text-ink-muted"><flux:icon.calendar-days variant="micro" aria-hidden="true" />{{ __('Screening window: :from to :until', ['from' => $eligibilityWindow['from']->format('j M Y'), 'until' => $eligibilityWindow['until']->format('j M Y')]) }}</span>
-                                </div>
-                                <div class="relative mt-8 h-2 rounded-full bg-line" role="img" aria-label="{{ __('Age :age months within the :min to :max month screening window', ['age' => $ageInMonths, 'min' => $instrument->min_age_months, 'max' => $instrument->max_age_months]) }}">
-                                    <div class="h-2 rounded-full bg-signal/60" style="width: {{ round($position, 1) }}%"></div>
-                                    <span class="c-marker-in absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-surface-muted bg-ink" style="left: {{ round($position, 1) }}%"></span>
-                                    <span class="absolute bottom-full mb-2 -translate-x-1/2 rounded-md bg-ink px-2 py-0.5 text-xs font-semibold whitespace-nowrap text-canvas" style="left: {{ round($position, 1) }}%">{{ __(':age months', ['age' => $ageInMonths]) }}</span>
-                                </div>
-                                <div class="mt-2 flex justify-between text-sm text-ink-muted tabular-nums">
-                                    <span>{{ __(':months months', ['months' => $instrument->min_age_months]) }}</span>
-                                    <span>{{ __(':months months', ['months' => $instrument->max_age_months]) }}</span>
-                                </div>
-                            </div>
-                        @endif
-                    </section>
-
-                    {{-- ─── Everything else that is waiting ─── --}}
-                    @if ($otherNotices->isNotEmpty())
-                        <section aria-labelledby="waiting-heading">
-                            <h2 id="waiting-heading" class="flex items-center gap-3 font-display text-xl font-bold text-ink">
-                                <x-icon-circle icon="bell-alert" tone="sand" size="sm" />{{ __('Also waiting for you') }}
-                                <span class="c-tag c-tag-on tabular-nums">{{ $otherNotices->count() }}</span>
-                            </h2>
-                            <div class="c-ruled mt-4">
-                                @foreach ($otherNotices as $notice)
-                                    <x-notice :notice="$notice" wire:key="notice-{{ $loop->index }}" />
-                                @endforeach
-                            </div>
-                        </section>
+                                    <span class="mt-2 text-sm font-medium text-ink">{{ $step['label'] }}</span>
+                                    <span class="text-xs text-ink-muted">{{ $step['detail'] }}</span>
+                                </li>
+                            @endforeach
+                        </ol>
                     @endif
 
-                    {{-- ─── The child's story ─── --}}
-                    <section aria-labelledby="story-heading" x-data="{ kind: 'all' }">
-                        <div class="flex flex-wrap items-baseline justify-between gap-4">
-                            <h2 id="story-heading" class="flex items-center gap-3 font-display text-xl font-bold text-ink">
-                                <x-icon-circle icon="clock" tone="sky" size="sm" />{{ __(':name\'s story so far', ['name' => $child->display_name]) }}
-                            </h2>
-                            <a href="{{ route('child.history') }}" wire:navigate class="shrink-0 text-sm font-semibold text-ink underline underline-offset-4">{{ __('Full timeline') }}</a>
-                        </div>
+                    @if ($previousAssessment)
+                        <p class="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-ink/10 pt-5 text-sm text-ink-soft">
+                            <span>{{ __('Previous screening') }}</span>
+                            <x-meta>{{ $previousAssessment->completed_at?->format('j M Y') }}</x-meta>
+                            @if ($previousAssessment->risk_level)
+                                <x-status :risk="$previousAssessment->risk_level" class="text-sm" />
+                            @endif
+                            <a href="{{ route('assessments.show', $previousAssessment) }}" wire:navigate class="font-medium text-ink underline underline-offset-4">{{ __('View result') }}</a>
+                        </p>
+                    @endif
 
-                        @if ($timeline->isEmpty())
-                            <x-empty-state class="mt-4" icon="clock" :heading="__('Nothing here yet')" :description="__('Screenings, observations and appointments will appear here.')" />
-                        @else
-                            <div class="mt-4 flex flex-wrap gap-2" role="group" aria-label="{{ __('Show') }}">
-                                @foreach ([
-                                    'all' => [__('All'), 'squares-2x2', $timeline->count()],
-                                    'screening' => [__('Screenings'), 'clipboard-document-check', $storyKinds['screening'] ?? 0],
-                                    'observation' => [__('Observations'), 'document-text', $storyKinds['observation'] ?? 0],
-                                    'appointment' => [__('Appointments'), 'calendar-days', $storyKinds['appointment'] ?? 0],
-                                ] as $key => [$label, $icon, $count])
-                                    @if ($count > 0)
-                                        <button type="button" x-on:click="kind = '{{ $key }}'" x-bind:aria-pressed="kind === '{{ $key }}' ? 'true' : 'false'"
-                                            class="inline-flex min-h-10 items-center gap-2 rounded-full border border-line px-3.5 text-sm font-semibold text-ink-soft transition-colors"
-                                            x-bind:class="kind === '{{ $key }}' ? '!border-ink bg-ink !text-canvas' : 'bg-surface hover:border-line-strong hover:text-ink'">
-                                            <flux:icon :name="$icon" variant="micro" class="size-4" aria-hidden="true" />{{ $label }}
-                                            <span class="tabular-nums opacity-70">{{ $count }}</span>
-                                        </button>
-                                    @endif
-                                @endforeach
-                            </div>
+                    @if ($isScreeningStep)
+                        <p class="mt-5 flex items-center gap-2 text-sm text-ink-muted">
+                            <flux:icon.information-circle variant="micro" class="size-4 shrink-0" aria-hidden="true" />
+                            {{ __('Screening support only, not a diagnosis.') }}
+                        </p>
+                    @endif
+                </section>
 
-                            <ol class="c-ruled mt-4">
-                                @foreach ($timeline as $entry)
-                                    @php($group = in_array($entry['kind'], ['screening', 'followup'], true) ? 'screening' : $entry['kind'])
-                                    <x-timeline-item :entry="$entry" compact x-show="kind === 'all' || kind === '{{ $group }}'" wire:key="tl-{{ $loop->index }}" />
-                                @endforeach
-                            </ol>
-                        @endif
-                    </section>
+                {{-- 3. The child's journey: the latest three moments, newest first --}}
+                <section aria-labelledby="journey-heading" class="lg:pt-2">
+                    <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+                        <h2 id="journey-heading" class="text-xl text-ink">{{ __(':name\'s Journey', ['name' => $child->display_name]) }}</h2>
+                        <a href="{{ route('child.history') }}" wire:navigate class="inline-flex min-h-11 items-center gap-1 font-medium text-ink underline underline-offset-4 hover:decoration-transparent">
+                            {{ __('See the full journey') }}<flux:icon.chevron-right variant="micro" class="size-4" aria-hidden="true" />
+                        </a>
+                    </div>
 
-                    {{-- ─── Plain-language help ─── --}}
-                    <section aria-labelledby="help-heading">
-                        <h2 id="help-heading" class="flex items-center gap-3 font-display text-xl font-bold text-ink">
-                            <x-icon-circle icon="question-mark-circle" tone="sky" size="sm" />{{ __('Questions parents often ask') }}
-                        </h2>
-                        <div class="mt-4 space-y-3">
-                            <x-help :title="__('What is the M-CHAT-R?')" icon="clipboard-document-check" tone="teal">
-                                <p>{{ __('Cognitia uses the Modified Checklist for Autism in Toddlers, Revised, with Follow-Up (M-CHAT-R/F), developed by Diana L. Robins, Deborah Fein and Marianne Barton (© 2009). It is a parent-report screening tool for children aged 16 to 30 months, with 20 Yes/No questions about the child\'s usual behaviour.') }}</p>
-                                <p>{{ __('The M-CHAT-R takes about 5 minutes: 20 yes-or-no questions about everyday behaviour.') }}</p>
-                            </x-help>
-                            <x-help :title="__('What do the scores mean?')" icon="chart-bar" tone="sand">
-                                <ul class="space-y-3">
-                                    <li class="flex gap-3"><span class="c-tag c-tag-in mt-0.5 shrink-0 self-start tabular-nums">0 to 2</span><span>{{ __('No further action unless surveillance indicates risk. If the child is younger than 24 months, screen again after 24 months.') }}</span></li>
-                                    <li class="flex gap-3"><span class="c-tag c-tag-out mt-0.5 shrink-0 self-start tabular-nums">3 to 7</span><span>{{ __('The M-CHAT-R/F Follow-Up interview is required. If 2 or more items are still failed, the child screens positive and should be referred for evaluation.') }}</span></li>
-                                    <li class="flex gap-3"><span class="c-tag c-tag-alert mt-0.5 shrink-0 self-start tabular-nums">8 to 20</span><span>{{ __('Refer immediately for diagnostic evaluation and early-intervention eligibility. The Follow-Up may be bypassed.') }}</span></li>
-                                </ul>
-                                <p class="text-sm text-ink-muted">{{ __('Source: M-CHAT-R/F scoring algorithm (Robins, Fein & Barton, 2009).') }}</p>
-                            </x-help>
-                            <x-help :title="__('Who can see my child\'s information?')" icon="lock-closed" tone="paper">
-                                <p>{{ __('Only you, the parent, can see and edit this profile.') }}</p>
-                                <p>{{ __('Observers can only see the child\'s name and age, and only their own observations. They cannot see the screening results, your notes, or other observers\' reports.') }}</p>
-                            </x-help>
-                        </div>
-                    </section>
-                </div>
-
-                {{-- ─── Shortcuts, the child and the people helping ─── --}}
-                <aside class="min-w-0 space-y-12">
-                    <section aria-labelledby="actions-heading">
-                        <h2 id="actions-heading" class="font-display text-xl font-bold text-ink">{{ __('Things you can do') }}</h2>
-                        <ul class="mt-4 space-y-2">
-                            @foreach ([
-                                [route('observations.create'), 'pencil-square', 'sand', __('New observation'), __('Write down something you noticed')],
-                                [route('assessments.index'), 'chart-bar', 'teal', __('Results'), __('See every screening result')],
-                                [route('appointments.index'), 'calendar-days', 'sky', __('Appointments'), __('Keep track of visits to professionals')],
-                                [route('child.members'), 'user-plus', 'paper', __('Invite observer'), __('Ask a carer or teacher to add notes')],
-                                [route('child.report'), 'document-arrow-down', 'paper', __('Report (PDF)'), __('A summary to show a doctor')],
-                            ] as [$url, $icon, $tone, $title, $hint])
-                                <li>
-                                    <a href="{{ $url }}" wire:navigate class="group flex min-h-16 items-center gap-3 rounded-xl border border-line bg-surface px-3 py-2.5 transition-colors hover:border-line-strong hover:bg-surface-muted">
-                                        <x-icon-circle :icon="$icon" :tone="$tone" />
-                                        <span class="min-w-0 flex-1">
-                                            <span class="block font-semibold text-ink">{{ $title }}</span>
-                                            <span class="block text-sm leading-snug text-ink-muted">{{ $hint }}</span>
+                    @if ($journey->isEmpty())
+                        <x-empty-state class="mt-5" illustration="sprout" :heading="__('The journey starts here')" :description="__('Screenings, notes from home and childcare, and appointments will appear here as they happen.')" />
+                    @else
+                        <ol class="mt-6 space-y-6">
+                            @foreach ($journey as $entry)
+                                @php
+                                    $role = \App\Enums\ChildMemberRole::tryFrom((string) $entry['role']);
+                                @endphp
+                                <li class="relative" wire:key="journey-{{ $loop->index }}">
+                                    @unless ($loop->last)
+                                        <span class="absolute start-7 top-14 -bottom-6 w-0.5 rounded-full bg-line-strong" aria-hidden="true"></span>
+                                    @endunless
+                                    <{{ $entry['url'] ? 'a' : 'div' }} @if ($entry['url']) href="{{ $entry['url'] }}" wire:navigate @endif
+                                        class="group flex gap-4">
+                                        <span class="relative flex size-14 shrink-0 items-center justify-center rounded-full ring-4 ring-canvas {{ $markerTone($entry) }}" aria-hidden="true">
+                                            <flux:icon :name="$entry['icon']" variant="solid" class="size-6" />
                                         </span>
-                                        <flux:icon.chevron-right variant="mini" class="size-5 shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                                        <span class="min-w-0 pt-1">
+                                            <time datetime="{{ $entry['date']->toDateString() }}" class="text-sm text-ink-muted">{{ $entry['date']->format('j M Y') }}</time>
+                                            <span class="block font-medium text-ink group-hover:underline group-hover:underline-offset-4">{{ $entry['title'] }}</span>
+                                            @if ($entry['kind'] === 'observation' && $role)
+                                                <x-source-badge :role="$role" :label="\Illuminate\Support\Str::before($entry['source'], ' · ')" class="mt-1 text-sm" />
+                                            @endif
+                                        </span>
+                                    </{{ $entry['url'] ? 'a' : 'div' }}>
+                                </li>
+                            @endforeach
+                        </ol>
+                    @endif
+                </section>
+            </div>
+
+            {{-- 4. Waiting for you: only genuine pending tasks --}}
+            <section aria-labelledby="waiting-heading">
+                <h2 id="waiting-heading" class="flex items-center gap-2.5 text-xl text-ink">
+                    {{ __('Waiting for you') }}
+                    @if ($notifications !== [])
+                        <x-meta soft class="tabular-nums">{{ count($notifications) }}</x-meta>
+                    @endif
+                </h2>
+
+                @if ($notifications === [])
+                    <div class="mt-4 flex items-center gap-4 rounded-[1.5rem] bg-surface-muted p-5">
+                        <x-illustration name="smile" class="size-12" />
+                        <div>
+                            <p class="font-medium text-ink">{{ __('You\'re all caught up') }}</p>
+                            <p class="text-sm text-ink-muted">{{ __('New tasks appear here when something needs you.') }}</p>
+                        </div>
+                    </div>
+                @else
+                    <ul class="mt-4 grid gap-3 md:grid-cols-2">
+                        @foreach ($notifications as $notice)
+                            <li class="flex gap-3.5 rounded-[1.5rem] border border-line bg-surface p-4 sm:p-5" wire:key="waiting-{{ $notice['key'] }}">
+                                <x-icon-circle :icon="$notice['icon']" :tone="$notice['tone']" />
+                                <div class="min-w-0 flex-1">
+                                    <p class="text-[0.9375rem] leading-snug text-ink">{{ $notice['text'] }}</p>
+                                    @if ($notice['url'])
+                                        <a href="{{ $notice['url'] }}" wire:navigate class="mt-2 inline-flex min-h-9 items-center gap-1 text-sm font-medium text-ink underline underline-offset-4 hover:decoration-transparent">
+                                            {{ $notice['action'] }}<flux:icon.chevron-right variant="micro" class="size-4" aria-hidden="true" />
+                                        </a>
+                                    @endif
+                                </div>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+            </section>
+        </div>
+    @else
+        @php
+            // Caregivers watch daily life at home; educators watch group routines. Each home speaks to that setting.
+            $theme = $isEducator
+                ? [
+                    'field' => 'bg-screen-soft', 'ink' => 'text-screen-ink', 'tile' => 'bg-screen-soft', 'tone' => 'screening',
+                    'art' => ['graduation-cap', 'blocks'],
+                    'lead' => __('Thank you for sharing what you see at school or childcare. Your notes show :name\'s family how :name gets on in a group.', ['name' => $child->display_name]),
+                    'momentsHeading' => __('Moments to watch in class'),
+                    'moments' => [
+                        ['users', __('Circle or group time'), __('Does :name join in, look at the teacher, follow along?', ['name' => $child->display_name])],
+                        ['squares-2x2', __('Free play with other children'), __('Who does :name play with, and how?', ['name' => $child->display_name])],
+                        ['arrows-right-left', __('Moving between activities'), __('How does :name handle changes in the routine?', ['name' => $child->display_name])],
+                        ['chat-bubble-left-ellipsis', __('Asking for help or things'), __('How does :name let you know what they need?', ['name' => $child->display_name])],
+                    ],
+                ]
+                : [
+                    'field' => 'bg-obs-soft', 'ink' => 'text-obs-ink', 'tile' => 'bg-obs-soft', 'tone' => 'obs',
+                    'art' => ['heart', 'home'],
+                    'lead' => __('Thank you for helping :name\'s family see the bigger picture. Everyday moments at home or in care matter most.', ['name' => $child->display_name]),
+                    'momentsHeading' => __('Everyday moments to watch'),
+                    'moments' => [
+                        ['cake', __('Meal times'), __('How does :name show what they want to eat or drink?', ['name' => $child->display_name])],
+                        ['sparkles', __('Playing'), __('What does :name like to play with, and does :name share it with you?', ['name' => $child->display_name])],
+                        ['bell', __('Hearing their name'), __('Does :name look up when you call them?', ['name' => $child->display_name])],
+                        ['map-pin', __('Out and about'), __('How does :name react to new places, sounds and people?', ['name' => $child->display_name])],
+                    ],
+                ];
+            $settingCount = count($ownEnvironments);
+        @endphp
+
+        {{-- Welcome --}}
+        <section aria-labelledby="observer-heading" class="relative overflow-hidden rounded-[2rem] {{ $theme['field'] }} px-5 py-7 sm:px-10 sm:py-10">
+            <div class="pointer-events-none absolute -end-2 -bottom-4 hidden items-end gap-2 md:flex" aria-hidden="true">
+                <x-illustration :name="$theme['art'][0]" class="c-bob size-20 -rotate-6" />
+                <x-illustration :name="$theme['art'][1]" class="c-bob size-24" />
+            </div>
+            <div class="relative flex flex-col items-start gap-5 sm:flex-row sm:items-center md:pe-48">
+                <x-child-avatar :child="$child" size="lg" class="ring-4 ring-surface" />
+                <div class="min-w-0">
+                    <p class="flex items-center gap-2 text-sm font-medium {{ $theme['ink'] }}">
+                        <x-source-badge :role="$membership->role" />
+                        @if ($membership->relationship_label)
+                            <span>({{ $membership->relationship_label }})</span>
+                        @endif
+                    </p>
+                    <h1 id="observer-heading" class="mt-1 text-3xl text-ink sm:text-4xl">{{ $greeting }}, {{ $firstName }}</h1>
+                    <p class="mt-2 max-w-xl text-ink-soft">{{ $theme['lead'] }}</p>
+                    <div class="mt-5">
+                        <flux:button :href="route('observations.create')" variant="primary" icon="pencil-square" wire:navigate>{{ __('New observation') }}</flux:button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="mt-10 grid gap-x-12 gap-y-12 lg:grid-cols-[minmax(0,1fr)_20rem]">
+            <div class="min-w-0 space-y-12">
+                {{-- Your notes so far --}}
+                <section aria-labelledby="so-far-heading">
+                    <h2 id="so-far-heading" class="text-xl text-ink">{{ __('Your notes about :name', ['name' => $child->display_name]) }}</h2>
+                    <dl class="mt-4 grid grid-cols-3 gap-3">
+                        <div class="rounded-2xl bg-surface-muted p-4">
+                            <dt class="text-sm text-ink-muted">{{ __('Observations') }}</dt>
+                            <dd class="mt-1 font-display text-3xl text-ink tabular-nums">{{ $ownCount }}</dd>
+                        </div>
+                        <div class="rounded-2xl bg-surface-muted p-4">
+                            <dt class="text-sm text-ink-muted">{{ __('Settings') }}</dt>
+                            <dd class="mt-1 font-display text-3xl text-ink tabular-nums">{{ $settingCount }}</dd>
+                        </div>
+                        <div class="rounded-2xl bg-surface-muted p-4">
+                            <dt class="text-sm text-ink-muted">{{ __('Last one') }}</dt>
+                            <dd class="mt-1 font-medium text-ink">{{ $lastReport ? $lastReport->observed_on->format('j M') : __('None yet') }}</dd>
+                        </div>
+                    </dl>
+                </section>
+
+                {{-- Moments to watch --}}
+                <section aria-labelledby="moments-heading">
+                    <h2 id="moments-heading" class="text-xl text-ink">{{ $theme['momentsHeading'] }}</h2>
+                    <p class="mt-1 text-ink-soft">{{ $environmentHint }}</p>
+                    <ul class="mt-4 grid gap-3 sm:grid-cols-2">
+                        @foreach ($theme['moments'] as [$icon, $title, $question])
+                            <li>
+                                <a href="{{ route('observations.create', ['activity' => $title]) }}" wire:navigate class="c-card-link flex h-full gap-4 p-4">
+                                    <x-icon-circle :icon="$icon" :tone="$theme['tone']" size="lg" />
+                                    <span class="min-w-0">
+                                        <span class="block font-medium text-ink">{{ $title }}</span>
+                                        <span class="mt-0.5 block text-[0.9375rem] text-ink-soft">{{ $question }}</span>
+                                    </span>
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
+                    <p class="mt-3 text-sm text-ink-muted">{{ __('Pick a moment to start a note about it. Describe what happened; there is nothing to score.') }}</p>
+                </section>
+
+                @if ($notifications !== [])
+                    <section aria-labelledby="waiting-heading">
+                        <h2 id="waiting-heading" class="text-xl text-ink">{{ __('Waiting for you') }}</h2>
+                        <div class="c-ruled mt-4">
+                            @foreach ($notifications as $notice)
+                                <x-notice :notice="$notice" wire:key="notice-{{ $loop->index }}" />
+                            @endforeach
+                        </div>
+                    </section>
+                @endif
+
+                {{-- Recent notes --}}
+                <section aria-labelledby="mine-heading">
+                    <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+                        <h2 id="mine-heading" class="text-xl text-ink">{{ __('My recent observations') }}</h2>
+                        <a href="{{ route('observations.index') }}" wire:navigate class="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4 hover:decoration-transparent">{{ __('View all') }}</a>
+                    </div>
+
+                    @if ($recentObservations->isEmpty())
+                        <x-empty-state class="mt-4" illustration="file-text" :heading="__('No observations yet')" :description="__('Describe what you see in everyday routines. Your notes help the parent and any professional they consult.')">
+                            <flux:button :href="route('observations.create')" size="sm" icon="plus" wire:navigate>{{ __('Record an observation') }}</flux:button>
+                        </x-empty-state>
+                    @else
+                        <ul class="c-ruled mt-3">
+                            @foreach ($recentObservations as $report)
+                                <li wire:key="obs-{{ $report->id }}">
+                                    <a href="{{ route('observations.show', $report) }}" wire:navigate class="group/row -mx-2 flex items-center gap-4 rounded-xl px-2 py-4 transition-colors hover:bg-surface-muted">
+                                        <x-icon-circle :icon="$report->environment->icon()" :tone="$theme['tone']" />
+                                        <span class="min-w-0 flex-1">
+                                            <span class="block font-medium text-ink">{{ $report->environment->label() }}</span>
+                                            @if ($report->environment_detail)
+                                                <span class="block text-sm text-ink-muted">{{ $report->environment_detail }}</span>
+                                            @endif
+                                        </span>
+                                        <time datetime="{{ $report->observed_on->toDateString() }}" class="shrink-0 text-sm text-ink-muted tabular-nums">{{ $report->observed_on->format('j M Y') }}</time>
+                                        <flux:icon.chevron-right variant="mini" class="size-5 shrink-0 text-ink-muted transition-transform group-hover/row:translate-x-0.5" aria-hidden="true" />
                                     </a>
                                 </li>
                             @endforeach
                         </ul>
-                    </section>
-
-                    <section aria-labelledby="child-heading">
-                        <div class="flex items-center gap-4">
-                            <flux:avatar size="lg" circle :name="$child->display_name" />
-                            <div class="min-w-0">
-                                <h2 id="child-heading" class="font-display text-xl font-bold text-ink">{{ $child->display_name }}</h2>
-                                <a href="{{ route('child.show') }}" wire:navigate class="text-sm font-semibold text-ink underline underline-offset-4">{{ __('View profile') }}</a>
-                            </div>
-                        </div>
-                        <dl class="c-ruled mt-5 text-base">
-                            @foreach (array_filter([
-                                ['cake', __('Age'), __(':age months old', ['age' => $ageInMonths])],
-                                ['calendar', __('Date of birth'), $child->date_of_birth->format('j M Y')],
-                                $child->care_setting ? ['building-library', __('Care setting'), $child->care_setting] : null,
-                            ]) as [$icon, $term, $value])
-                                <div class="flex items-center justify-between gap-4 py-2.5">
-                                    <dt class="flex items-center gap-2 text-ink-muted"><flux:icon :name="$icon" variant="micro" class="size-4" aria-hidden="true" />{{ $term }}</dt>
-                                    <dd class="text-end font-semibold text-ink">{{ $value }}</dd>
-                                </div>
-                            @endforeach
-                        </dl>
-                    </section>
-
-                    <section aria-labelledby="people-heading">
-                        <h2 id="people-heading" class="font-display text-xl font-bold text-ink">{{ __('Observers') }}</h2>
-                        <p class="mt-1 text-sm text-ink-muted">{{ __('People you have invited to contribute') }}</p>
-                        <ul class="c-ruled mt-4">
-                            @forelse ($observers as $observer)
-                                <li class="flex items-center gap-3 py-3" wire:key="observer-{{ $observer->id }}">
-                                    <flux:avatar size="sm" circle :name="$observer->user->name" :initials="$observer->user->initials()" />
-                                    <div class="min-w-0 flex-1">
-                                        <div class="truncate font-semibold text-ink">{{ $observer->user->name }}</div>
-                                        @if ($observer->relationship_label)
-                                            <div class="truncate text-sm text-ink-muted">{{ $observer->relationship_label }}</div>
-                                        @endif
-                                    </div>
-                                    <x-source-badge :role="$observer->role" />
-                                </li>
-                            @empty
-                                <li class="py-3 text-sm text-ink-muted">{{ __('No observers yet. Invite a caregiver or educator to add observations from other settings.') }}</li>
-                            @endforelse
-                        </ul>
-                        <p class="mt-3 flex items-center gap-2 text-sm text-ink-muted">
-                            <flux:icon.shield-check variant="micro" aria-hidden="true" />
-                            @if ($pendingInvitationCount > 0)
-                                {{ trans_choice(':count pending invitation|:count pending invitations', $pendingInvitationCount) }}
-                            @else
-                                {{ __('You control who has access.') }}
-                            @endif
-                        </p>
-                    </section>
-                </aside>
-            </div>
-        @else
-            {{-- ─── Caregiver / educator ─── --}}
-            <div class="mt-10 grid gap-x-12 gap-y-12 lg:grid-cols-[minmax(0,1fr)_20rem]">
-                <div class="min-w-0 space-y-12">
-                    <section class="rounded-xl border border-line bg-surface-muted p-6 sm:p-8" aria-labelledby="observe-heading">
-                        <div class="flex flex-col gap-6 sm:flex-row sm:items-center">
-                            <x-icon-circle icon="pencil-square" tone="sand" size="xl" />
-                            <div class="min-w-0">
-                                <h2 id="observe-heading" class="font-display text-2xl font-bold tracking-[-0.02em] text-ink">{{ __('Record what you see') }}</h2>
-                                <p class="mt-2 max-w-prose text-base leading-relaxed text-ink-soft">{{ $environmentHint }}</p>
-                                <div class="mt-5">
-                                    <flux:button :href="route('observations.create')" variant="primary" icon="pencil-square" wire:navigate>{{ __('New observation') }}</flux:button>
-                                </div>
-                            </div>
-                        </div>
-                    </section>
-
-                    <section aria-labelledby="tips-heading">
-                        <h2 id="tips-heading" class="flex items-center gap-3 font-display text-xl font-bold text-ink">
-                            <x-icon-circle icon="light-bulb" tone="sand" size="sm" />{{ __('Writing a useful observation') }}
-                        </h2>
-                        <ol class="mt-4 grid gap-3 sm:grid-cols-2">
-                            @foreach ([
-                                ['eye', __('Describe what you saw and heard, in the child\'s own actions.')],
-                                ['users', __('Note the situation: who was there and what was happening.')],
-                                ['scale', __('Avoid labels or conclusions. Professionals will interpret.')],
-                                ['pencil', __('Short and specific is better than long and general.')],
-                            ] as [$icon, $tip])
-                                <li class="flex gap-3 rounded-xl border border-line bg-surface p-4">
-                                    <x-icon-circle :icon="$icon" tone="sand" size="sm" />
-                                    <span class="text-base leading-snug text-ink-soft"><span class="sr-only">{{ __('Tip :number:', ['number' => $loop->iteration]) }} </span>{{ $tip }}</span>
-                                </li>
-                            @endforeach
-                        </ol>
-                    </section>
-
-                    @if ($notifications !== [])
-                        <section aria-labelledby="waiting-heading">
-                            <h2 id="waiting-heading" class="flex items-center gap-3 font-display text-xl font-bold text-ink">
-                                <x-icon-circle icon="bell-alert" tone="sand" size="sm" />{{ __('Waiting for you') }}
-                            </h2>
-                            <div class="c-ruled mt-4">
-                                @foreach ($notifications as $notice)
-                                    <x-notice :notice="$notice" wire:key="notice-{{ $loop->index }}" />
-                                @endforeach
-                            </div>
-                        </section>
                     @endif
-
-                    <section aria-labelledby="mine-heading">
-                        <div class="flex items-baseline justify-between gap-4">
-                            <h2 id="mine-heading" class="flex items-center gap-3 font-display text-xl font-bold text-ink">
-                                <x-icon-circle icon="document-text" tone="sand" size="sm" />{{ __('My recent observations') }}
-                            </h2>
-                            <a href="{{ route('observations.index') }}" wire:navigate class="shrink-0 text-sm font-semibold text-ink underline underline-offset-4">{{ __('View all') }}</a>
-                        </div>
-
-                        @if ($recentObservations->isEmpty())
-                            <x-empty-state class="mt-4" icon="pencil-square" :heading="__('No observations yet')" :description="__('Describe what you see in everyday routines. Your notes help the parent and any professional they consult.')">
-                                <flux:button :href="route('observations.create')" size="sm" icon="plus" wire:navigate>{{ __('Record an observation') }}</flux:button>
-                            </x-empty-state>
-                        @else
-                            <ul class="c-ruled mt-4">
-                                @foreach ($recentObservations as $report)
-                                    <li wire:key="obs-{{ $report->id }}">
-                                        <a href="{{ route('observations.show', $report) }}" wire:navigate class="group/row -mx-2 flex items-center gap-4 rounded-lg px-2 py-4 transition-colors hover:bg-surface-muted">
-                                            <x-icon-circle :icon="$report->environment->icon()" tone="sand" />
-                                            <span class="min-w-0 flex-1">
-                                                <span class="block font-semibold text-ink">{{ $report->environment->label() }}</span>
-                                                @if ($report->environment_detail)
-                                                    <span class="block text-sm text-ink-muted">{{ $report->environment_detail }}</span>
-                                                @endif
-                                            </span>
-                                            <time datetime="{{ $report->observed_on->toDateString() }}" class="shrink-0 text-sm text-ink-muted tabular-nums">{{ $report->observed_on->format('j M Y') }}</time>
-                                            <flux:icon.chevron-right variant="mini" class="size-5 shrink-0 text-ink-muted transition-transform group-hover/row:translate-x-0.5" aria-hidden="true" />
-                                        </a>
-                                    </li>
-                                @endforeach
-                            </ul>
-                        @endif
-                    </section>
-                </div>
-
-                <aside class="min-w-0 space-y-12">
-                    <section aria-labelledby="child-heading">
-                        <div class="flex items-center gap-4">
-                            <flux:avatar size="lg" circle :name="$child->display_name" />
-                            <div class="min-w-0">
-                                <h2 id="child-heading" class="font-display text-xl font-bold text-ink">{{ $child->display_name }}</h2>
-                                <p class="flex items-center gap-1.5 text-sm text-ink-muted"><flux:icon.cake variant="micro" aria-hidden="true" />{{ __(':age months old', ['age' => $ageInMonths]) }}</p>
-                            </div>
-                        </div>
-                        <dl class="c-ruled mt-5 text-base">
-                            <div class="flex items-center justify-between gap-4 py-2.5">
-                                <dt class="flex items-center gap-2 text-ink-muted"><flux:icon.identification variant="micro" class="size-4" aria-hidden="true" />{{ __('Your role') }}</dt>
-                                <dd><x-source-badge :role="$membership->role" /></dd>
-                            </div>
-                            @if ($membership->relationship_label)
-                                <div class="flex justify-between gap-4 py-2.5">
-                                    <dt class="flex items-center gap-2 text-ink-muted"><flux:icon.heart variant="micro" class="size-4" aria-hidden="true" />{{ __('Relationship') }}</dt>
-                                    <dd class="text-end font-semibold text-ink">{{ $membership->relationship_label }}</dd>
-                                </div>
-                            @endif
-                            <div class="flex items-center justify-between gap-4 py-2.5">
-                                <dt class="flex items-center gap-2 text-ink-muted"><flux:icon.key variant="micro" class="size-4" aria-hidden="true" />{{ __('Access status') }}</dt>
-                                <dd><span class="c-tag c-tag-in"><flux:icon.check-circle variant="micro" class="size-3.5" aria-hidden="true" />{{ __('Active') }}</span></dd>
-                            </div>
-                        </dl>
-                    </section>
-
-                    <section aria-labelledby="privacy-heading">
-                        <h2 id="privacy-heading" class="font-display text-xl font-bold text-ink">{{ __('What you can see') }}</h2>
-                        <ul class="mt-4 space-y-3 text-base text-ink-soft">
-                            <li class="flex gap-3"><x-icon-circle icon="eye" tone="teal" size="sm" /><span>{{ __('You can see :name\'s name and age, and your own observations.', ['name' => $child->display_name]) }}</span></li>
-                            <li class="flex gap-3"><x-icon-circle icon="eye-slash" tone="paper" size="sm" /><span>{{ __('Screening results, the full profile and other observers\' notes stay private to the parent.') }}</span></li>
-                        </ul>
-                        <div class="mt-5">
-                            <flux:modal.trigger name="leave-child">
-                                <flux:button size="sm" variant="ghost" icon="arrow-left-start-on-rectangle">{{ __('Leave this child') }}</flux:button>
-                            </flux:modal.trigger>
-                        </div>
-                    </section>
-                </aside>
+                </section>
             </div>
 
-            <flux:modal name="leave-child" class="md:w-96">
-                <div class="space-y-6">
-                    <div>
-                        <flux:heading size="lg">{{ __('Leave :name?', ['name' => $child->display_name]) }}</flux:heading>
-                        <flux:text class="mt-2">{{ __('You will lose access immediately. Your submitted observations stay in the parent\'s record. You would need a new invitation to regain access.') }}</flux:text>
+            <aside class="min-w-0 space-y-10">
+                <section aria-labelledby="child-heading" class="rounded-[1.5rem] border border-line bg-surface p-5">
+                    <div class="flex items-center gap-4">
+                        <x-child-avatar :child="$child" size="md" />
+                        <div class="min-w-0">
+                            <h2 id="child-heading" class="text-xl text-ink">{{ $child->display_name }}</h2>
+                            <p class="text-sm text-ink-muted">{{ __(':age months old', ['age' => $ageInMonths]) }}</p>
+                        </div>
                     </div>
-                    <div class="flex justify-end gap-2">
-                        <flux:modal.close><flux:button variant="ghost">{{ __('Cancel') }}</flux:button></flux:modal.close>
-                        <flux:button wire:click="leaveChild" variant="danger">{{ __('Leave') }}</flux:button>
+                    <dl class="c-ruled mt-4">
+                        <div class="flex items-center justify-between gap-4 py-2.5">
+                            <dt class="text-ink-muted">{{ __('Your role') }}</dt>
+                            <dd><x-source-badge :role="$membership->role" /></dd>
+                        </div>
+                        @if ($membership->relationship_label)
+                            <div class="flex justify-between gap-4 py-2.5">
+                                <dt class="text-ink-muted">{{ __('Relationship') }}</dt>
+                                <dd class="text-end font-medium text-ink">{{ $membership->relationship_label }}</dd>
+                            </div>
+                        @endif
+                        <div class="flex items-center justify-between gap-4 py-2.5">
+                            <dt class="text-ink-muted">{{ __('Access status') }}</dt>
+                            <dd><x-status tone="low" :label="__('Active')" /></dd>
+                        </div>
+                    </dl>
+                </section>
+
+                <section aria-labelledby="privacy-heading">
+                    <h2 id="privacy-heading" class="text-xl text-ink">{{ __('What you can see') }}</h2>
+                    <ul class="mt-4 space-y-3 text-ink-soft">
+                        <li class="flex gap-3"><x-icon-circle icon="eye" tone="done" size="sm" /><span>{{ __('You can see :name\'s name and age, and your own observations.', ['name' => $child->display_name]) }}</span></li>
+                        <li class="flex gap-3"><x-icon-circle icon="eye-slash" tone="paper" size="sm" /><span>{{ __('Screening results, the full profile and other observers\' notes stay private to the parent.') }}</span></li>
+                    </ul>
+                    <div class="mt-5">
+                        <flux:modal.trigger name="leave-child">
+                            <flux:button size="sm" variant="ghost" icon="arrow-left-start-on-rectangle">{{ __('Leave this child') }}</flux:button>
+                        </flux:modal.trigger>
                     </div>
+                </section>
+            </aside>
+        </div>
+
+        <flux:modal name="leave-child" class="md:w-96">
+            <div class="space-y-6">
+                <div>
+                    <flux:heading size="lg">{{ __('Leave :name?', ['name' => $child->display_name]) }}</flux:heading>
+                    <flux:text class="mt-2">{{ __('You will lose access immediately. Your submitted observations stay in the parent\'s record. You would need a new invitation to regain access.') }}</flux:text>
                 </div>
-            </flux:modal>
-        @endif
+                <div class="flex flex-wrap justify-end gap-2">
+                    <flux:modal.close><flux:button variant="ghost">{{ __('Cancel') }}</flux:button></flux:modal.close>
+                    <flux:button wire:click="leaveChild" variant="danger">{{ __('Leave') }}</flux:button>
+                </div>
+            </div>
+        </flux:modal>
 
         <x-screening-disclaimer class="mt-16" />
     @endif

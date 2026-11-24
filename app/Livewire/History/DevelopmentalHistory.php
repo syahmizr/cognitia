@@ -12,7 +12,7 @@ use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
-#[Title('Developmental history')]
+#[Title('Journey')]
 class DevelopmentalHistory extends Component
 {
     use ParsesDateFilters;
@@ -76,7 +76,8 @@ class DevelopmentalHistory extends Component
 
         return view('livewire.history.developmental-history', [
             'child' => $child,
-            'entriesByYear' => $entries->groupBy(fn (array $entry) => $entry['date']->format('Y')),
+            'entriesByMonth' => $entries->groupBy(fn (array $entry) => $entry['date']->format('Y-m')),
+            'kindCounts' => $entries->countBy('kind')->all(),
             'count' => $entries->count(),
             'roleCounts' => $entries->where('kind', 'observation')->countBy('role')->all(),
             'isFiltered' => count($kinds) !== count(DevelopmentalTimeline::KINDS) || $role !== null || $environment !== null || $from !== null || $to !== null,

@@ -65,6 +65,7 @@ class ShowChild extends Component
             'pendingInvitations' => $child->invitations()->where('status', InvitationStatus::Pending)->where('expires_at', '>', now())->count(),
             'observationsByRole' => $child->observationReports()->selectRaw('observer_role, count(*) as total')->groupBy('observer_role')->pluck('total', 'observer_role'),
             'observationCount' => $child->observationReports()->count(),
+            'nextAppointment' => $child->appointments()->scheduled()->where('scheduled_at', '>=', now())->oldest('scheduled_at')->first(),
             'timeline' => $timeline->for($child)->take(6),
             'activity' => $this->groupRepeats(AuditLog::query()
                 ->with('actor')
