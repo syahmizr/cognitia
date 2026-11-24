@@ -39,6 +39,15 @@
         scrollbar-color: var(--color-rule-strong) var(--color-paper);
     }
 
+    /* Text size chosen in Settings: everything is sized in rem, so the root scales the whole page. */
+    html[data-text-size='large'] {
+        font-size: 112.5%;
+    }
+
+    html[data-text-size='xlarge'] {
+        font-size: 125%;
+    }
+
     body {
         background-color: var(--color-canvas);
         color: var(--color-ink);
@@ -521,5 +530,101 @@ html[data-motion='on'] .c-reveal.is-in {
     html[data-motion='on'] .c-reveal {
         opacity: 1;
         transform: none;
+    }
+}
+
+/* The guided tour lifts the element it is talking about. */
+.c-tour-focus {
+    position: relative;
+    z-index: 40;
+    border-radius: 1rem;
+    outline: 4px solid var(--color-child);
+    outline-offset: 6px;
+    transition: outline-color 0.3s ease;
+}
+
+/* Page-to-page transition for wire:navigate (Livewire's wire:transition.navigate uses the View Transitions API). */
+::view-transition-old(livewire-navigate) {
+    animation: c-page-out 0.18s ease-in both;
+}
+
+::view-transition-new(livewire-navigate) {
+    animation: c-page-in 0.34s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes c-page-out {
+    to { opacity: 0; transform: translate3d(0, -6px, 0); }
+}
+
+@keyframes c-page-in {
+    from { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.995); }
+}
+
+/* Icons and stickers answer the pointer: a small hop on hover or tap. */
+@media (hover: hover) {
+    a:hover > [data-flux-icon], button:hover > [data-flux-icon],
+    a:hover > svg[data-flux-icon], button:hover > svg[data-flux-icon],
+    .c-card-link:hover svg, .c-hop:hover > svg {
+        animation: c-hop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+    }
+}
+
+a:active > svg, button:active > svg {
+    transform: scale(0.9);
+}
+
+@keyframes c-hop {
+    40% { transform: translate3d(0, -3px, 0) rotate(-6deg) scale(1.08); }
+}
+
+/* Landing page depth: layers drift at different speeds as the page scrolls (desktop only). */
+@supports (animation-timeline: view()) {
+    @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+        .c-parallax {
+            animation: c-parallax linear both;
+            animation-timeline: view();
+        }
+
+        .c-parallax-slow {
+            animation: c-parallax-slow linear both;
+            animation-timeline: view();
+        }
+    }
+}
+
+@keyframes c-parallax {
+    from { transform: translate3d(0, 60px, 0); }
+    to { transform: translate3d(0, -60px, 0); }
+}
+
+@keyframes c-parallax-slow {
+    from { transform: translate3d(0, 24px, 0); }
+    to { transform: translate3d(0, -24px, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(livewire-navigate),
+    ::view-transition-new(livewire-navigate) {
+        animation: none;
+    }
+}
+
+/* Celebration confetti: each piece flies out from the message and falls away. */
+.c-confetti {
+    opacity: 0;
+    animation: c-confetti 1.3s cubic-bezier(0.15, 0.7, 0.3, 1) forwards;
+}
+
+@keyframes c-confetti {
+    0% { opacity: 1; transform: translate3d(-50%, -50%, 0) rotate(0deg); }
+    70% { opacity: 1; }
+    100% { opacity: 0; transform: translate3d(calc(-50% + var(--x)), calc(-50% + var(--y) + 260px), 0) rotate(var(--r)); }
+}
+
+/* Hover hops also play when a whole tile or card is hovered. */
+@media (hover: hover) {
+    li:hover > .c-hop > svg,
+    a:hover .c-hop > svg {
+        animation: c-hop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
     }
 }

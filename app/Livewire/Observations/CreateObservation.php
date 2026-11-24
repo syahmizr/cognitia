@@ -5,11 +5,11 @@ namespace App\Livewire\Observations;
 use App\Actions\Observations\SubmitObservation;
 use App\Enums\ChildMemberRole;
 use App\Enums\ObservationEnvironment;
+use App\Livewire\Concerns\Celebrates;
 use App\Livewire\Concerns\ResolvesLinkedChild;
 use App\Models\ObservationPrompt;
 use App\Models\ObservationReport;
 use App\Models\ObservationResponse;
-use Flux\Flux;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
@@ -19,6 +19,7 @@ use Livewire\Component;
 #[Title('New observation')]
 class CreateObservation extends Component
 {
+    use Celebrates;
     use ResolvesLinkedChild;
 
     public string $observed_on = '';
@@ -106,7 +107,7 @@ class CreateObservation extends Component
             'content' => $this->content,
         ], $this->responses, $original);
 
-        Flux::toast(variant: 'success', text: __('Observation submitted.'));
+        $this->celebrate(__('Saved. Your note is now part of :name\'s Journey.', ['name' => $report->child->display_name]), redirecting: true);
 
         $this->redirectRoute('observations.show', $report, navigate: true);
     }

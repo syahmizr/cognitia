@@ -24,28 +24,47 @@
     <section x-data="tilt(3)" aria-labelledby="official-result" class="c-tilt overflow-hidden rounded-[2rem] bg-screen-soft">
         <div class="px-5 pt-6 sm:px-10 sm:pt-9">
             <h1 id="official-result" class="text-3xl text-ink sm:text-4xl">{{ __('Screening result') }}</h1>
-            <p class="mt-2 text-ink-soft">{{ __(':name, :age months, completed :date.', ['name' => $assessment->child->display_name, 'age' => $assessment->child_age_months, 'date' => $assessment->completed_at?->format('j M Y')]) }}</p>
+            <p class="mt-2 text-ink-soft">{{ __(':name, :age months, completed :date.', ['name' => $assessment->child->display_name, 'age' => $assessment->child_age_months, 'date' => $assessment->completed_at?->translatedFormat('j M Y')]) }}</p>
         </div>
 
-        <div class="mt-6 grid gap-6 bg-surface p-5 sm:grid-cols-[auto_1fr] sm:items-center sm:p-8 m-2 rounded-[1.6rem] sm:m-3">
-            <div class="text-center sm:border-e sm:border-line sm:pe-8">
-                <div class="font-display text-7xl leading-none text-ink tabular-nums">{{ $score }}<span class="text-2xl text-ink-muted">/20</span></div>
-                <div class="mt-2 text-sm text-ink-muted">{{ __('M-CHAT-R total score') }}</div>
+        {{-- Meaning first: what the result says and what to do, before any number. --}}
+        <div class="mx-2 mt-6 rounded-[1.6rem] bg-surface p-5 sm:mx-3 sm:p-8">
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+                @if ($assessment->risk_level)
+                    <x-status :risk="$assessment->risk_level" class="text-lg" />
+                @endif
+                @if ($followup)
+                    <x-status :tone="$followup->outcome->isReferral() ? 'high' : 'low'" :label="$followup->outcome->label()" />
+                @endif
+            </div>
+            <h2 class="mt-3 font-display text-2xl text-ink sm:text-3xl">{{ $finalOutcome?->label() }}</h2>
+            <p class="mt-1 text-sm font-medium text-ink-muted">{{ __('What this result means') }}</p>
+            <p class="mt-2 max-w-prose text-lg leading-relaxed text-ink">{{ $finalOutcome?->plainExplanation() }}</p>
+        </div>
+
+        {{-- Then the official score, smaller and with its context. --}}
+        <div class="grid gap-6 px-5 py-6 sm:grid-cols-[auto_1fr] sm:items-center sm:px-10 sm:py-8">
+            <div class="flex items-baseline gap-3 sm:block sm:border-e sm:border-screen/30 sm:pe-8 sm:text-center">
+                <div class="font-display text-5xl leading-none text-ink tabular-nums">{{ $score }}<span class="text-xl text-ink-muted">/20</span></div>
+                <div class="text-sm text-ink-muted sm:mt-2">{{ __('M-CHAT-R total score') }}</div>
             </div>
 
             <div class="min-w-0 space-y-4">
-                <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-                    @if ($assessment->risk_level)
-                        <x-status :risk="$assessment->risk_level" class="text-lg" />
-                    @endif
-                    @if ($followup)
-                        <x-status :tone="$followup->outcome->isReferral() ? 'high' : 'low'" :label="$followup->outcome->label()" />
-                    @endif
-                    <span class="text-ink-soft">{{ $finalOutcome?->label() }}</span>
-                </div>
-
                 {{-- Score gauge with the published bands (0 to 2, 3 to 7, 8 to 20) --}}
                 <x-score-gauge :score="$score" />
+
+                <div>
+                    <h2 class="text-sm font-medium text-ink">{{ __('Questions with an at-risk answer') }}</h2>
+                    @if ($snapshot['failed_items'] === [])
+                        <p class="mt-1 text-[0.9375rem] text-ink-soft">{{ __('none') }}</p>
+                    @else
+                        <ul class="mt-2 flex flex-wrap gap-1.5">
+                            @foreach ($snapshot['failed_items'] as $item)
+                                <li><x-meta>{{ __('Question :n', ['n' => $item]) }}</x-meta></li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </div>
 
                 <p class="flex items-center gap-2 text-sm text-ink-muted">
                     <flux:icon.clipboard-document-check variant="micro" class="size-4" aria-hidden="true" />
@@ -54,30 +73,11 @@
             </div>
         </div>
 
-        <div class="grid gap-4 px-5 pt-3 pb-6 sm:grid-cols-2 sm:px-10 sm:pb-9">
-            <div>
-                <h2 class="font-medium text-ink">{{ __('What this result means') }}</h2>
-                <p class="mt-1.5 text-[0.9375rem] leading-relaxed text-ink-soft">{{ $finalOutcome?->plainExplanation() }}</p>
-            </div>
-            <div>
-                <h2 class="font-medium text-ink">{{ __('Questions with an at-risk answer') }}</h2>
-                @if ($snapshot['failed_items'] === [])
-                    <p class="mt-1.5 text-[0.9375rem] text-ink-soft">{{ __('none') }}</p>
-                @else
-                    <ul class="mt-2 flex flex-wrap gap-1.5">
-                        @foreach ($snapshot['failed_items'] as $item)
-                            <li><x-meta>{{ __('Question :n', ['n' => $item]) }}</x-meta></li>
-                        @endforeach
-                    </ul>
-                @endif
-            </div>
-        </div>
-
         @if ($followup)
             <div class="border-t border-screen/30 px-5 py-5 sm:px-10">
                 <h2 class="font-medium text-ink">{{ __('M-CHAT-R/F Follow-Up interview') }}</h2>
                 <p class="mt-1 text-[0.9375rem] text-ink-soft">
-                    {{ __('Interview on :date:interviewer. Items still failed: :count.', ['date' => $followup->interviewed_on->format('j M Y'), 'interviewer' => $followup->interviewer_name ? ' '.__('by :name', ['name' => $followup->interviewer_name]) : '', 'count' => $followup->fail_count]) }}
+                    {{ __('Interview on :date:interviewer. Items still failed: :count.', ['date' => $followup->interviewed_on->translatedFormat('j M Y'), 'interviewer' => $followup->interviewer_name ? ' '.__('by :name', ['name' => $followup->interviewer_name]) : '', 'count' => $followup->fail_count]) }}
                 </p>
                 <ul class="mt-3 flex flex-wrap gap-x-5 gap-y-2">
                     @foreach ($followup->itemResults->sortBy('checklistItem.item_number') as $itemResult)
@@ -139,7 +139,7 @@
             <p class="text-sm text-ink-muted">{{ __('Follow-Up status') }}</p>
             <p class="mt-1 font-medium text-ink">
                 @if ($followup)
-                    {{ __('Recorded :date', ['date' => $followup->interviewed_on->format('j M Y')]) }}
+                    {{ __('Recorded :date', ['date' => $followup->interviewed_on->translatedFormat('j M Y')]) }}
                 @elseif ($assessment->outcome === \App\Enums\ScreeningOutcome::FollowupRequired)
                     {{ __('Awaiting Follow-Up') }}
                 @else
@@ -156,7 +156,7 @@
                     <flux:icon :name="$difference === 0 ? 'minus' : ($difference > 0 ? 'arrow-trending-up' : 'arrow-trending-down')" variant="mini" class="size-5 text-ink-muted" aria-hidden="true" />
                     {{ $difference === 0 ? __('Same score') : ($difference > 0 ? __(':n higher', ['n' => $difference]) : __(':n lower', ['n' => abs($difference)])) }}
                 </p>
-                <a href="{{ route('assessments.show', $previous) }}" wire:navigate class="text-sm text-ink underline underline-offset-4 hover:decoration-transparent">{{ __('Previous: :score/20 on :date', ['score' => $previous->total_score, 'date' => $previous->completed_at?->format('j M Y')]) }}</a>
+                <a href="{{ route('assessments.show', $previous) }}" wire:navigate class="text-sm text-ink underline underline-offset-4 hover:decoration-transparent">{{ __('Previous: :score/20 on :date', ['score' => $previous->total_score, 'date' => $previous->completed_at?->translatedFormat('j M Y')]) }}</a>
             @else
                 <p class="mt-1 font-medium text-ink">{{ __('First screening') }}</p>
             @endif
@@ -177,7 +177,7 @@
                     <a href="{{ route('observations.show', $report) }}" wire:navigate class="group -mx-2 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl px-2 py-3.5 transition-colors hover:bg-surface-muted">
                         <x-source-badge :role="$report->observer_role" />
                         <span class="font-medium text-ink">{{ $report->observer_name }}</span>
-                        <span class="text-sm text-ink-muted">{{ $report->environment->label() }}, {{ $report->observed_on->format('j M Y') }}</span>
+                        <span class="text-sm text-ink-muted">{{ $report->environment->label() }}, {{ $report->observed_on->translatedFormat('j M Y') }}</span>
                         <flux:icon.chevron-right variant="mini" class="ms-auto size-5 text-ink-muted" aria-hidden="true" />
                     </a>
                 </li>

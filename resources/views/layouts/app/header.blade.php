@@ -59,6 +59,7 @@
     </head>
     <body class="isolate min-h-screen bg-canvas text-ink">
         <x-ambient />
+        <x-celebration />
         <a href="#main" class="sr-only z-50 rounded-full bg-primary px-5 py-2.5 font-medium text-on-primary focus:not-sr-only focus:fixed focus:start-4 focus:top-4">{{ __('Skip to content') }}</a>
 
         <header data-app-chrome class="sticky top-0 z-30 border-b border-line bg-canvas/90 backdrop-blur-md">
@@ -66,7 +67,7 @@
                 <x-app-logo href="{{ route('dashboard') }}" wire:navigate :aria-label="__('Cognitia home')" />
 
                 @if (count($sections) > 1)
-                    <nav aria-label="{{ __('Main') }}" class="hidden items-center gap-1 lg:flex">
+                    <nav data-tour="nav" aria-label="{{ __('Main') }}" class="hidden items-center gap-1 lg:flex">
                         @foreach ($sections as $section)
                             <a href="{{ $section['url'] }}" wire:navigate @if ($section['active']) aria-current="page" @endif
                                 @class([
@@ -83,6 +84,7 @@
 
                 <div class="ms-auto flex items-center gap-1">
                     <livewire:notification-centre />
+                    <x-language-switch data-tour="language" />
                     <x-theme-switcher />
                     <x-user-menu />
                 </div>
@@ -110,7 +112,7 @@
             @endif
         </header>
 
-        <main id="main" class="mx-auto w-full max-w-6xl px-4 pt-8 pb-16 sm:px-6 sm:pt-10 lg:px-8">
+        <main id="main" wire:transition.navigate class="mx-auto w-full max-w-6xl px-4 pt-8 pb-16 sm:px-6 sm:pt-10 lg:px-8">
             {{ $slot }}
         </main>
 
@@ -134,7 +136,7 @@
         </footer>
 
         @if (count($sections) > 1)
-            <nav data-app-chrome aria-label="{{ __('Main') }}" class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
+            <nav data-app-chrome data-tour="nav" aria-label="{{ __('Main') }}" class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
                 <div @class(['mx-auto grid max-w-lg gap-1 px-2 pt-1.5 pb-2', 'grid-cols-4' => count($sections) === 4, 'grid-cols-2' => count($sections) !== 4])>
                     @foreach ($sections as $section)
                         <a href="{{ $section['url'] }}" wire:navigate @if ($section['active']) aria-current="page" @endif

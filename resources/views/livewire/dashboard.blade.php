@@ -32,7 +32,7 @@
                                 <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-ink-muted">
                                     <x-source-badge :role="$invitation->role" />
                                     @if ($invitation->relationship_label)<span>{{ $invitation->relationship_label }}</span>@endif
-                                    <span class="flex items-center gap-1.5"><flux:icon.clock variant="micro" aria-hidden="true" />{{ __('Expires :date', ['date' => $invitation->expires_at->format('j M Y')]) }}</span>
+                                    <span class="flex items-center gap-1.5"><flux:icon.clock variant="micro" aria-hidden="true" />{{ __('Expires :date', ['date' => $invitation->expires_at->translatedFormat('j M Y')]) }}</span>
                                 </div>
                             </div>
 
@@ -172,7 +172,7 @@
                     @if ($previousAssessment)
                         <p class="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-ink/10 pt-5 text-sm text-ink-soft">
                             <span>{{ __('Previous screening') }}</span>
-                            <x-meta>{{ $previousAssessment->completed_at?->format('j M Y') }}</x-meta>
+                            <x-meta>{{ $previousAssessment->completed_at?->translatedFormat('j M Y') }}</x-meta>
                             @if ($previousAssessment->risk_level)
                                 <x-status :risk="$previousAssessment->risk_level" class="text-sm" />
                             @endif
@@ -215,7 +215,7 @@
                                             <flux:icon :name="$entry['icon']" variant="solid" class="size-6" />
                                         </span>
                                         <span class="min-w-0 pt-1">
-                                            <time datetime="{{ $entry['date']->toDateString() }}" class="text-sm text-ink-muted">{{ $entry['date']->format('j M Y') }}</time>
+                                            <time datetime="{{ $entry['date']->toDateString() }}" class="text-sm text-ink-muted">{{ $entry['date']->translatedFormat('j M Y') }}</time>
                                             <span class="block font-medium text-ink group-hover:underline group-hover:underline-offset-4">{{ $entry['title'] }}</span>
                                             @if ($entry['kind'] === 'observation' && $role)
                                                 <x-source-badge :role="$role" :label="\Illuminate\Support\Str::before($entry['source'], ' · ')" class="mt-1 text-sm" />
@@ -228,6 +228,8 @@
                     @endif
                 </section>
             </div>
+
+            <x-parent-tour />
 
             {{-- 4. Waiting for you: only genuine pending tasks --}}
             <section aria-labelledby="waiting-heading">
@@ -336,7 +338,7 @@
                         </div>
                         <div class="rounded-2xl bg-surface-muted p-4">
                             <dt class="text-sm text-ink-muted">{{ __('Last one') }}</dt>
-                            <dd class="mt-1 font-medium text-ink">{{ $lastReport ? $lastReport->observed_on->format('j M') : __('None yet') }}</dd>
+                            <dd class="mt-1 font-medium text-ink">{{ $lastReport ? $lastReport->observed_on->translatedFormat('j M') : __('None yet') }}</dd>
                         </div>
                     </dl>
                 </section>
@@ -395,7 +397,7 @@
                                                 <span class="block text-sm text-ink-muted">{{ $report->environment_detail }}</span>
                                             @endif
                                         </span>
-                                        <time datetime="{{ $report->observed_on->toDateString() }}" class="shrink-0 text-sm text-ink-muted tabular-nums">{{ $report->observed_on->format('j M Y') }}</time>
+                                        <time datetime="{{ $report->observed_on->toDateString() }}" class="shrink-0 text-sm text-ink-muted tabular-nums">{{ $report->observed_on->translatedFormat('j M Y') }}</time>
                                         <flux:icon.chevron-right variant="mini" class="size-5 shrink-0 text-ink-muted transition-transform group-hover/row:translate-x-0.5" aria-hidden="true" />
                                     </a>
                                 </li>

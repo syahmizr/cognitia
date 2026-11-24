@@ -4,8 +4,8 @@ namespace App\Livewire\Child;
 
 use App\Actions\Children\CreateChildProfile;
 use App\Enums\ChildSex;
+use App\Livewire\Concerns\Celebrates;
 use App\Livewire\Concerns\ResolvesLinkedChild;
-use Flux\Flux;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Title;
@@ -14,6 +14,7 @@ use Livewire\Component;
 #[Title('Create child profile')]
 class CreateChild extends Component
 {
+    use Celebrates;
     use ResolvesLinkedChild;
 
     public string $display_name = '';
@@ -62,7 +63,7 @@ class CreateChild extends Component
             'developmental_notes' => $this->developmental_notes ?: null,
         ]);
 
-        Flux::toast(variant: 'success', text: __('Child profile created.'));
+        $this->celebrate(__('Welcome! :name\'s profile is ready.', ['name' => $this->display_name]), redirecting: true);
 
         $this->redirectRoute('dashboard', navigate: true);
     }

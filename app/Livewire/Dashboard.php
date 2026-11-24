@@ -6,6 +6,7 @@ use App\Actions\Invitations\AcceptInvitation;
 use App\Actions\Members\RevokeMembership;
 use App\Enums\ChildMemberRole;
 use App\Enums\InvitationStatus;
+use App\Livewire\Concerns\Celebrates;
 use App\Livewire\Concerns\ResolvesLinkedChild;
 use App\Models\ChildInvitation;
 use App\Models\ChildMember;
@@ -24,6 +25,7 @@ use Livewire\Component;
 #[Title('Dashboard')]
 class Dashboard extends Component
 {
+    use Celebrates;
     use ResolvesLinkedChild;
 
     public bool $acknowledged = false;
@@ -43,7 +45,7 @@ class Dashboard extends Component
 
         $acceptInvitation->handle($this->user(), $invitation);
 
-        Flux::toast(variant: 'success', text: __('Invitation accepted.'));
+        $this->celebrate(__('You\'re in! Thank you for helping this family.'), redirecting: true);
 
         $this->redirectRoute('dashboard', navigate: true);
     }

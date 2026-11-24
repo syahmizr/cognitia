@@ -7,6 +7,7 @@ use App\Actions\Invitations\InviteObserver;
 use App\Actions\Members\RevokeMembership;
 use App\Enums\ChildMemberRole;
 use App\Enums\MembershipStatus;
+use App\Livewire\Concerns\Celebrates;
 use App\Livewire\Concerns\ResolvesLinkedChild;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
@@ -17,6 +18,7 @@ use Livewire\Component;
 #[Title('Manage access')]
 class ManageMembers extends Component
 {
+    use Celebrates;
     use ResolvesLinkedChild;
 
     public string $email = '';
@@ -59,7 +61,7 @@ class ManageMembers extends Component
         $this->reset('email', 'role', 'relationship_label');
 
         Flux::modal('invite-observer')->close();
-        Flux::toast(variant: 'success', text: __('Invitation sent.'));
+        $this->celebrate(__('Invitation sent. We will let you know when they join.'));
     }
 
     /**

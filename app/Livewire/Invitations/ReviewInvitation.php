@@ -3,9 +3,9 @@
 namespace App\Livewire\Invitations;
 
 use App\Actions\Invitations\AcceptInvitation;
+use App\Livewire\Concerns\Celebrates;
 use App\Livewire\Concerns\ResolvesLinkedChild;
 use App\Models\ChildInvitation;
-use Flux\Flux;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
@@ -14,6 +14,7 @@ use Livewire\Component;
 #[Title('Invitation')]
 class ReviewInvitation extends Component
 {
+    use Celebrates;
     use ResolvesLinkedChild;
 
     #[Locked]
@@ -40,7 +41,7 @@ class ReviewInvitation extends Component
 
         $acceptInvitation->handle($this->user(), $this->invitation() ?? abort(404));
 
-        Flux::toast(variant: 'success', text: __('Invitation accepted.'));
+        $this->celebrate(__('You\'re in! Thank you for helping this family.'), redirecting: true);
 
         $this->redirectRoute('dashboard', navigate: true);
     }

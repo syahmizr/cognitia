@@ -5,6 +5,7 @@ namespace App\Livewire\Appointments;
 use App\Actions\Appointments\SaveAppointment;
 use App\Enums\AppointmentStatus;
 use App\Enums\AppointmentType;
+use App\Livewire\Concerns\Celebrates;
 use App\Livewire\Concerns\ResolvesLinkedChild;
 use App\Models\AuditLog;
 use App\Services\Screening\FollowupTracker;
@@ -18,6 +19,7 @@ use Livewire\Component;
 #[Title('Appointments & follow-up')]
 class AppointmentIndex extends Component
 {
+    use Celebrates;
     use ResolvesLinkedChild;
 
     #[Url]
@@ -123,7 +125,7 @@ class AppointmentIndex extends Component
         ], $appointment);
 
         Flux::modal('appointment-form')->close();
-        Flux::toast(variant: 'success', text: __('Appointment saved.'));
+        $this->celebrate(__('Appointment saved. You will get a reminder before it.'));
         $this->resetForm();
     }
 
