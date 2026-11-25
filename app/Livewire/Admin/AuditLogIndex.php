@@ -32,6 +32,7 @@ class AuditLogIndex extends Component
         'instrument' => 'Instruments',
         'rule_set' => 'Rule sets',
         'observation_prompt' => 'Observation prompts',
+        'support_provider' => 'Support directory',
         'user' => 'User accounts',
         'account' => 'Account deletion',
     ];

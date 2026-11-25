@@ -7,6 +7,7 @@ use App\Livewire\Admin\ObservationPromptIndex;
 use App\Livewire\Admin\RuleSetIndex;
 use App\Livewire\Admin\ShowInstrument;
 use App\Livewire\Admin\ShowRuleSet;
+use App\Livewire\Admin\SupportProviderIndex;
 use App\Livewire\Admin\UserIndex;
 use Illuminate\Support\Facades\Route;
 
@@ -33,4 +34,5 @@ Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->name('admin.'
     Route::livewire('rule-sets/{ruleSet}', ShowRuleSet::class)->name('rule-sets.show');
 
     Route::livewire('observation-prompts', ObservationPromptIndex::class)->name('observation-prompts');
+    Route::livewire('support-directory', SupportProviderIndex::class)->name('support-providers');
 });

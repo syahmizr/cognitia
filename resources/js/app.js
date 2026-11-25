@@ -35,6 +35,96 @@ document.addEventListener('alpine:init', () => {
     }));
 
     /**
+     * The Find professional support map. Leaflet and OpenStreetMap tiles load only when the
+     * parent opens the map, so no map request is made otherwise. Only the listed places (and,
+     * if shared, an approximate starting point) are drawn; nothing is sent to the tile server
+     * except the map area being viewed.
+     * Usage: <div x-data="supportMap(points, origin, tiles)">…<div x-ref="map"></div></div>
+     */
+    window.Alpine.data('supportMap', (points = [], origin = null, tiles = {}) => ({
+        open: false,
+        map: null,
+        async show() {
+            this.open = true;
+
+            if (this.map) {
+                return;
+            }
+
+            const [{ default: L }] = await Promise.all([import('leaflet'), import('leaflet/dist/leaflet.css')]);
+            await this.$nextTick();
+
+            this.map = L.map(this.$refs.map, { scrollWheelZoom: false });
+            L.tileLayer(tiles.url, { maxZoom: 18, attribution: tiles.attribution }).addTo(this.map);
+
+            const style = getComputedStyle(document.documentElement);
+            const marker = style.getPropertyValue('--color-screen').trim() || '#5AA9E6';
+            const ink = style.getPropertyValue('--color-primary').trim() || '#2E2A4F';
+            const bounds = [];
+
+            points.forEach((point) => {
+                const label = document.createElement('div');
+                label.textContent = `${point.name} (${point.distance} km)`;
+
+                L.circleMarker([point.lat, point.lng], { radius: 9, color: ink, weight: 2, fillColor: marker, fillOpacity: 0.9 })
+                    .bindPopup(label)
+                    .addTo(this.map);
+                bounds.push([point.lat, point.lng]);
+            });
+
+            if (origin) {
+                L.circleMarker([origin.latitude, origin.longitude], { radius: 7, color: ink, weight: 3, fillColor: '#ffffff', fillOpacity: 1 })
+                    .bindTooltip(origin.label)
+                    .addTo(this.map);
+                bounds.push([origin.latitude, origin.longitude]);
+            }
+
+            if (bounds.length) {
+                this.map.fitBounds(bounds, { padding: [32, 32], maxZoom: 14 });
+            } else {
+                this.map.setView([4.2, 108.0], 5);
+            }
+        },
+        hide() {
+            this.open = false;
+        },
+    }));
+
+    /**
+     * Ask the browser for the device location (only after the parent presses the button),
+     * round it to about one kilometre, and pass it to the page. Nothing else is sent.
+     */
+    window.Alpine.data('nearMe', () => ({
+        busy: false,
+        error: '',
+        locate() {
+            if (! ('geolocation' in navigator)) {
+                this.error = 'unsupported';
+
+                return;
+            }
+
+            this.busy = true;
+            this.error = '';
+
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    this.busy = false;
+                    this.$wire.useLocation(
+                        Math.round(position.coords.latitude * 100) / 100,
+                        Math.round(position.coords.longitude * 100) / 100,
+                    );
+                },
+                () => {
+                    this.busy = false;
+                    this.error = 'denied';
+                },
+                { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 },
+            );
+        },
+    }));
+
+    /**
      * Mark an element as arrived once it scrolls into view (pairs with .c-reveal).
      * Usage: <section x-data="reveal" class="c-reveal">…</section>
      */

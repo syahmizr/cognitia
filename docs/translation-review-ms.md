@@ -171,3 +171,23 @@ How to use: tick each row once checked. To change a translation, edit the value 
 | [ ] | Your child's details, the official screening results, recorded appointments and, if you choose, observations and screening answers. Each part is labelled with where it came from. It is meant to be given to a doctor or therapist. | Butiran anak anda, keputusan saringan rasmi, temu janji yang direkodkan dan, jika anda pilih, pemerhatian serta jawapan saringan. Setiap bahagian dilabel dengan sumbernya. Ia bertujuan untuk diberikan kepada doktor atau ahli terapi. |
 | [ ] | Your own observations about :name. Other observers cannot see them, and you cannot see theirs. | Pemerhatian anda sendiri tentang :name. Pemerhati lain tidak boleh melihatnya, dan anda tidak boleh melihat pemerhatian mereka. |
 | [ ] | medium risk → Follow-Up interview | risiko sederhana → temu bual Susulan |
+
+## Find professional support
+
+| OK | English | Bahasa Malaysia (draft) |
+|---|---|---|
+| [ ] | Contact the provider to confirm which services are available, fees, waiting times and whether you need a referral. Not every clinic offers developmental screening, and not every paediatrician carries out developmental or autism assessments. | Hubungi penyedia untuk mengesahkan perkhidmatan yang ada, bayaran, tempoh menunggu dan sama ada anda memerlukan surat rujukan. Bukan semua klinik menawarkan saringan perkembangan, dan bukan semua pakar pediatrik menjalankan penilaian perkembangan atau autisme. |
+| [ ] | The MoH dataset does not list services. Ask whether developmental screening or a referral is available. | Set data KKM tidak menyenaraikan perkhidmatan. Tanya sama ada saringan perkembangan atau surat rujukan boleh didapati. |
+| [ ] | Places and professionals near you that families contact about a child's development. Cognitia lists them; it does not recommend, assess or book them. | Tempat dan profesional berhampiran anda yang dihubungi oleh keluarga tentang perkembangan anak. Cognitia hanya menyenaraikannya; Cognitia tidak mengesyorkan, menilai atau menempahnya. |
+| [ ] | Community listing: not verified | Senarai komuniti: belum disahkan |
+| [ ] | Checked on an official register | Disemak dalam daftar rasmi |
+| [ ] | Only used for this search, rounded to about 1 km, and never saved. | Digunakan untuk carian ini sahaja, dibundarkan kepada kira-kira 1 km, dan tidak pernah disimpan. |
+| [ ] | Map loaded from OpenStreetMap only after you opened it. Your search details are not sent to the map. | Peta dimuatkan daripada OpenStreetMap hanya selepas anda membukanya. Butiran carian anda tidak dihantar ke peta. |
+| [ ] | Assessment by a specialist. This usually needs a referral from a doctor. | Penilaian oleh pakar. Biasanya memerlukan surat rujukan daripada doktor. |
+| [ ] | A usual first stop for developmental concerns, such as your child's health clinic. | Tempat pertama yang biasa dikunjungi untuk kebimbangan perkembangan, seperti klinik kesihatan anak anda. |
+| [ ] | A developmental paediatrician or child psychiatrist assesses your child. Only a specialist can diagnose autism. | Pakar pediatrik perkembangan atau pakar psikiatri kanak-kanak menilai anak anda. Hanya pakar boleh mendiagnosis autisme. |
+| [ ] | A children's doctor who specialises in development. Can carry out a developmental assessment and diagnose autism. | Doktor kanak-kanak yang pakar dalam perkembangan. Boleh menjalankan penilaian perkembangan dan mendiagnosis autisme. |
+| [ ] | A doctor for children's mental health and behaviour. Can assess for autism and related conditions. | Doktor bagi kesihatan mental dan tingkah laku kanak-kanak. Boleh menilai autisme dan keadaan berkaitan. |
+| [ ] | Programmes for young children and families. Support can start before or alongside a diagnosis. | Program untuk kanak-kanak kecil dan keluarga. Sokongan boleh bermula sebelum atau seiring dengan diagnosis. |
+| [ ] | Your Klinik Kesihatan or family doctor can check your child and, if needed, write a referral letter. Bring your Cognitia report. | Klinik Kesihatan atau doktor keluarga anda boleh memeriksa anak anda dan, jika perlu, menulis surat rujukan. Bawa laporan Cognitia anda. |
+| [ ] | Start with your child's clinic doctor (Klinik Kesihatan or family doctor) and ask for a developmental check or a referral. | Mulakan dengan doktor klinik anak anda (Klinik Kesihatan atau doktor keluarga) dan minta pemeriksaan perkembangan atau surat rujukan. |

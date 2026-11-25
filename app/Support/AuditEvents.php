@@ -69,6 +69,11 @@ class AuditEvents
             'observation_prompt.updated' => ['label' => __('Edited an observation prompt'), 'icon' => 'pencil-square', 'tone' => 'obs'],
             'observation_prompt.activated' => ['label' => __('Switched on an observation prompt'), 'icon' => 'eye', 'tone' => 'obs'],
             'observation_prompt.deactivated' => ['label' => __('Switched off an observation prompt'), 'icon' => 'eye-slash', 'tone' => 'paper'],
+
+            'support_provider.created' => ['label' => __('Added a listing to the support directory'), 'icon' => 'map-pin', 'tone' => 'screening'],
+            'support_provider.updated' => ['label' => __('Edited a support directory listing'), 'icon' => 'pencil-square', 'tone' => 'screening'],
+            'support_provider.shown' => ['label' => __('Showed a support directory listing'), 'icon' => 'eye', 'tone' => 'screening'],
+            'support_provider.hidden' => ['label' => __('Hid a support directory listing'), 'icon' => 'eye-slash', 'tone' => 'paper'],
         ];
     }
 
@@ -106,6 +111,7 @@ class AuditEvents
             'RuleSet' => __('Rule set'),
             'ObservationPrompt' => __('Observation prompt'),
             'Appointment' => __('Appointment'),
+            'SupportProvider' => __('Support listing'),
             'User' => __('User'),
             default => Str::headline(class_basename($log->subject_type)),
         };

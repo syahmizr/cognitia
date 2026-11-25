@@ -12,9 +12,10 @@
     if ($membership?->isParent()) {
         $sections = [
             ['label' => __('Home'), 'icon' => 'home', 'tone' => 'home', 'url' => route('dashboard'), 'active' => request()->routeIs('dashboard'), 'tabs' => []],
-            ['label' => __('Screening'), 'tone' => 'screen', 'icon' => 'clipboard-document-check', 'url' => route('screening.create'), 'active' => request()->routeIs('screening.*', 'assessments.*'), 'tabs' => [
+            ['label' => __('Screening'), 'tone' => 'screen', 'icon' => 'clipboard-document-check', 'url' => route('screening.create'), 'active' => request()->routeIs('screening.*', 'assessments.*', 'support.*'), 'tabs' => [
                 ['label' => __('M-CHAT-R screening'), 'icon' => 'clipboard-document-check', 'url' => route('screening.create'), 'active' => request()->routeIs('screening.*')],
                 ['label' => __('Results'), 'icon' => 'chart-bar', 'url' => route('assessments.index'), 'active' => request()->routeIs('assessments.*')],
+                ['label' => __('Find support'), 'icon' => 'map-pin', 'url' => route('support.index'), 'active' => request()->routeIs('support.*')],
             ]],
             ['label' => __('Observations'), 'tone' => 'obs', 'icon' => 'document-text', 'url' => route('observations.index'), 'active' => request()->routeIs('observations.*'), 'tabs' => [
                 ['label' => __('All observations'), 'icon' => 'document-text', 'url' => route('observations.index'), 'active' => request()->routeIs('observations.index', 'observations.create', 'observations.show')],

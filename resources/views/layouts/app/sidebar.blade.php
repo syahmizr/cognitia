@@ -38,6 +38,9 @@
                     <flux:sidebar.item icon="chat-bubble-bottom-center-text" :href="route('admin.observation-prompts')" :current="request()->routeIs('admin.observation-prompts')" wire:navigate>
                         {{ __('Observation prompts') }}
                     </flux:sidebar.item>
+                    <flux:sidebar.item icon="map-pin" :href="route('admin.support-providers')" :current="request()->routeIs('admin.support-providers')" wire:navigate>
+                        {{ __('Support directory') }}
+                    </flux:sidebar.item>
                 </flux:sidebar.group>
             </flux:sidebar.nav>
 

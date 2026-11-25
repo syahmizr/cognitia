@@ -20,6 +20,7 @@ use App\Livewire\Observations\ShowObservation;
 use App\Livewire\Reports\ChildReport;
 use App\Livewire\Screening\ScreeningOverview;
 use App\Livewire\Screening\ScreeningQuestionnaire;
+use App\Livewire\Support\FindSupport;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
@@ -63,6 +64,8 @@ Route::middleware(['auth', 'verified', 'member'])->group(function () {
     Route::livewire('assessments', AssessmentIndex::class)->name('assessments.index');
     Route::livewire('assessments/{assessment}', ShowAssessment::class)->name('assessments.show');
     Route::livewire('assessments/{assessment}/follow-up', RecordFollowup::class)->name('assessments.followup');
+
+    Route::livewire('support', FindSupport::class)->name('support.index');
 
     Route::livewire('invitations/{token}', ReviewInvitation::class)
         ->middleware('throttle:20,1')

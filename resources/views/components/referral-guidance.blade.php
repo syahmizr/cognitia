@@ -18,6 +18,7 @@
         @endforeach
     </ol>
     <div class="mt-5 flex flex-wrap gap-2">
+        <flux:button :href="route('support.index')" size="sm" icon="map-pin" wire:navigate>{{ __('Find support near you') }}</flux:button>
         <flux:button :href="route('child.report')" size="sm" icon="document-arrow-down" wire:navigate>{{ __('Prepare the report') }}</flux:button>
         <flux:button :href="route('appointments.index')" size="sm" variant="ghost" icon="calendar" wire:navigate>{{ __('Record an appointment') }}</flux:button>
     </div>

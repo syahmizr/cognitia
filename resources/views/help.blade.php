@@ -20,6 +20,7 @@
             ]],
             ['id' => 'appointments', 'title' => __('Appointments and reports'), 'art' => 'calendar', 'tint' => 'bg-child-soft', 'items' => [
                 [__('Does Cognitia book appointments?'), __('No. Cognitia does not book clinic, hospital or government appointments. Book with the clinic yourself, then record the date in Cognitia to get reminders and a place for the results.')],
+                [__('How do I find autism-related support near me?'), __('Parents can open Screening, then Find support. Search by postcode, district or your location (optional). Only services our team has checked on an official register are listed, each with the evidence for it. Always contact the provider to confirm services, fees and referral requirements.')],
                 [__('What is in the PDF report?'), __('Your child\'s details, the official screening results, recorded appointments and, if you choose, observations and screening answers. Each part is labelled with where it came from. It is meant to be given to a doctor or therapist.')],
             ]],
             ['id' => 'privacy', 'title' => __('Privacy and your account'), 'art' => 'shield-check', 'tint' => 'bg-signal-soft', 'items' => [

@@ -35,4 +35,21 @@ return [
         ],
     ],
 
+    /*
+    | OpenStreetMap services used by Find professional support. Both are free. Nominatim only
+    | receives the place name a parent types (never child or account data), at most one request
+    | per second, cached; set NOMINATIM_ENABLED=false to rely on postcodes and districts only.
+    */
+
+    'nominatim' => [
+        'enabled' => env('NOMINATIM_ENABLED', true),
+        'url' => env('NOMINATIM_URL', 'https://nominatim.openstreetmap.org/search'),
+        'user_agent' => env('NOMINATIM_USER_AGENT', 'Cognitia/1.0 (UTHM final year project)'),
+    ],
+
+    'map_tiles' => [
+        'url' => env('MAP_TILES_URL', 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'),
+        'attribution' => env('MAP_TILES_ATTRIBUTION', '&copy; OpenStreetMap contributors'),
+    ],
+
 ];
