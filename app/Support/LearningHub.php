@@ -491,22 +491,29 @@ final class LearningHub
                         ['text', __('The two questionnaires are for different ages and are scored separately. Cognitia never combines their results.')],
                         ['callout', __('The researchers note that the AQ-Child can be useful for screening but cannot replace a clinical diagnosis. If you are worried about your child, talk to a doctor whatever the result.')],
                     ]],
-                    ['id' => 'questionnaire', 'title' => __('What the questionnaire is like'), 'summary' => __('About 5 minutes, 20 Yes/No questions about how your child usually behaves.'), 'sources' => ['mchat', 'cognitia'], 'blocks' => [
-                        ['text', __('About 5 minutes. There are 20 Yes/No questions about how your child usually behaves. Your answers are saved as you go, so you can stop and continue later.')],
-                        ['text', __('Answer about what your child usually does. The questions are shown only inside a parent account, because the answers belong to your child\'s private record.')],
+                    ['id' => 'questionnaire', 'title' => __('What the questionnaires are like'), 'summary' => __('The M-CHAT-R has 20 Yes/No questions; the AQ-Child has 41 statements with four answer choices.'), 'sources' => ['mchat', 'aq-child-malay', 'cognitia'], 'blocks' => [
+                        ['compare', [
+                            ['M-CHAT-R', __('20 Yes/No questions about how your toddler usually behaves, in Bahasa Melayu or English. It takes about 5 minutes.'), 'clipboard-document-check', 'screening'],
+                            ['AQ-Child', __('41 statements about your child, in Bahasa Melayu. For each one you choose Sangat Setuju, Setuju, Tidak Setuju or Sangat Tidak Setuju.'), 'book-open', 'observation'],
+                        ]],
+                        ['text', __('For both, your answers are saved as you go, so you can stop and continue later. Answer about what your child usually does.')],
+                        ['text', __('The questions are shown only inside a parent account, because the answers belong to your child\'s private record.')],
                     ]],
-                    ['id' => 'results', 'title' => __('How the score is interpreted'), 'summary' => __('A low, medium or high result from the total score, using the published algorithm.'), 'sources' => ['mchat'], 'blocks' => [
+                    ['id' => 'results', 'title' => __('How the scores are interpreted'), 'summary' => __('The M-CHAT-R gives a low, medium or high result; the AQ-Child total is compared with a cut-off.'), 'sources' => ['mchat', 'aq-child-malay'], 'blocks' => [
                         ['scores'],
-                        ['callout', __('A low result does not rule out autism. If you are still worried about your child, talk to a doctor now. Do not wait for the next screening.')],
+                        ['text', __('AQ-Child: each answer scores 0 to 3, and the total runs from 0 to 123. The study that validated the Malay version reported 63 as the cut-off.')],
+                        ['infographic', 'aq-scale'],
+                        ['callout', __('A result below the cut-off or in the low band does not rule out autism. If you are still worried about your child, talk to a doctor now. Do not wait for the next screening.')],
                     ]],
                     ['id' => 'follow-up', 'title' => __('The Follow-Up interview'), 'summary' => __('The second stage of the M-CHAT-R/F, with a trained professional.'), 'sources' => ['mchat'], 'blocks' => [
                         ['infographic', 'mchat-flow'],
                         ['text', __('The second stage of the M-CHAT-R/F is a structured interview conducted by a trained interviewer. Cognitia does not conduct it. For a medium-risk result, Cognitia recommends arranging the Follow-Up with a qualified healthcare professional.')],
                     ]],
-                    ['id' => 'how-cognitia-works', 'title' => __('How Cognitia produces a result'), 'summary' => __('Published rules, not artificial intelligence. Observations are never added to the score.'), 'sources' => ['mchat', 'cognitia'], 'blocks' => [
+                    ['id' => 'how-cognitia-works', 'title' => __('How Cognitia produces a result'), 'summary' => __('Published rules, not artificial intelligence. Observations are never added to the score.'), 'sources' => ['mchat', 'aq-child-malay', 'cognitia'], 'blocks' => [
                         ['text', __('Cognitia is a rule-based expert system. Its knowledge base stores the scoring algorithm as IF–THEN rules. The inference engine matches the facts (total score and child age) against these rules and shows which rules fired. It does not use artificial intelligence or machine learning.')],
                         ['rule'],
-                        ['text', __('Caregivers, educators and other observers invited by the parent can record observations from different environments. These observations give context to the parent and any professional they consult. They are not part of the M-CHAT-R and are never added to its score.')],
+                        ['text', __('The AQ-Child is scored the same transparent way: each answer is scored from the published key, the scores are added up, and the total is compared with the published cut-off. Every AQ-Child result shows its score, the cut-off and its source.')],
+                        ['text', __('Caregivers, educators and other observers invited by the parent can record observations from different environments. These observations give context to the parent and any professional they consult. They are not part of the M-CHAT-R or the AQ-Child and are never added to any score.')],
                         ['infographic', 'observers'],
                     ]],
                 ],

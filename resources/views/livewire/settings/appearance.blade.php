@@ -55,7 +55,7 @@
 
         <section class="mt-10" aria-labelledby="language-heading">
             <h3 id="language-heading" class="font-display text-lg text-ink">{{ __('Language') }}</h3>
-            <p class="mt-1 text-sm text-ink-muted">{{ __('Choose the language for buttons, headings and messages. The M-CHAT-R questions keep their official wording.') }}</p>
+            <p class="mt-1 text-sm text-ink-muted">{{ __('Choose the language for buttons, headings and messages. The screening questions keep their official wording.') }}</p>
             <x-language-switch size="lg" class="mt-4" />
         </section>
     </x-settings.layout>

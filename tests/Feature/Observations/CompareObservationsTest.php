@@ -62,7 +62,7 @@ test('comparing observations never changes any screening result', function () {
     $assessment = completedScreening($parent, $child, [1, 2, 3]);
     observationIn($child->id, ObservationEnvironment::Home, 'Play', 'Some note', 'Parent A');
 
-    Livewire::actingAs($parent)->test(CompareObservations::class)->assertSee('never combined with the M-CHAT-R');
+    Livewire::actingAs($parent)->test(CompareObservations::class)->assertSee('never combined with an M-CHAT-R or AQ-Child result');
 
     expect(Assessment::sole()->total_score)->toBe($assessment->total_score)
         ->and(Assessment::sole()->updated_at->equalTo($assessment->updated_at))->toBeTrue();

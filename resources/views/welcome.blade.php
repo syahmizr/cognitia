@@ -31,11 +31,11 @@
 
                 {{-- Small example cards about the product (illustrative, not real records) --}}
                 <div data-depth style="--c-depth: 70" class="absolute -bottom-8 -start-3 hidden w-64 rounded-2xl border border-line bg-surface p-4 shadow-lg sm:block lg:-start-10" aria-hidden="true">
-                    <div class="flex items-center justify-between text-sm">
-                        <span class="font-medium text-ink">{{ __('M-CHAT-R screening') }}</span>
-                        <span class="text-ink-muted tabular-nums">12 / 20</span>
+                    <div class="text-sm font-medium text-ink">{{ __('Screening for every age') }}</div>
+                    <div class="mt-2.5 space-y-2 text-xs text-ink-muted">
+                        <div class="flex items-center gap-2"><span class="h-2 w-5 rounded-full bg-screen"></span><span class="flex-1">M-CHAT-R/F</span><span class="tabular-nums">{{ __('16–30 months') }}</span></div>
+                        <div class="flex items-center gap-2"><span class="h-2 w-5 rounded-full bg-child"></span><span class="flex-1">AQ-Child</span><span class="tabular-nums">{{ __('6–12 years') }}</span></div>
                     </div>
-                    <div class="mt-2.5 h-2 rounded-full bg-surface-sunken"><div class="h-2 w-3/5 rounded-full bg-screen"></div></div>
                     <div class="mt-2 text-xs text-ink-muted">{{ __('Answers saved automatically') }}</div>
                 </div>
                 <div data-depth style="--c-depth: 50" class="absolute -end-3 -top-5 hidden items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3 shadow-lg sm:flex lg:-end-6" aria-hidden="true">
@@ -58,7 +58,7 @@
                 @foreach ([
                     ['baby', 'bg-child-soft', __('Create a profile'), __('The parent creates the child\'s profile and stays in control of it.')],
                     ['user-plus', 'bg-home-soft', __('Invite observers'), __('Caregivers and educators join through secure, expiring invitations.')],
-                    ['clipboard-check', 'bg-screen-soft', __('Screen and observe'), __('Complete the M-CHAT-R at your own pace while observers add notes.')],
+                    ['clipboard-check', 'bg-screen-soft', __('Screen and observe'), __('Complete the questionnaire for your child\'s age, the M-CHAT-R or the AQ-Child, at your own pace while observers add notes.')],
                     ['file-text', 'bg-obs-soft', __('Review and share'), __('See an explained result, the timeline and a report for professionals.')],
                 ] as [$art, $tint, $title, $text])
                     <li class="rounded-[1.75rem] bg-paper p-6 transition duration-300 hover:-translate-y-1 hover:shadow-lg">
@@ -84,7 +84,7 @@
 
             <div class="mt-12 grid gap-6 md:grid-cols-3">
                 @foreach ([
-                    ['parent', 'father-daughter.jpg', 900, 1350, __('A father carrying his young daughter on his shoulders'), __('At home'), __('Parents see everyday routines, play and communication, and complete the M-CHAT-R.'), 'bg-child-soft'],
+                    ['parent', 'father-daughter.jpg', 900, 1350, __('A father carrying his young daughter on his shoulders'), __('At home'), __('Parents see everyday routines, play and communication, and complete the screening questionnaire.'), 'bg-child-soft'],
                     ['educator', 'blocks.jpg', 900, 600, __('A teacher showing colourful blocks to young children'), __('At childcare'), __('Educators see how the child joins in with other children and group activities.'), 'bg-screen-soft'],
                     ['caregiver', 'grandma-cat.jpg', 900, 572, __('A grandmother and a child gently petting a white cat'), __('In daily care'), __('Caregivers and family members see the child across many moments of the day.'), 'bg-obs-soft'],
                 ] as [$role, $photo, $w, $h, $alt, $title, $text, $tint])
@@ -108,42 +108,78 @@
 
     {{-- The screening process --}}
     <section id="screening" x-data="reveal" class="c-reveal scroll-mt-20 bg-screen-soft py-20 sm:py-24">
-        <div class="mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
-            <div class="lg:sticky lg:top-28">
-                <h2 class="text-3xl text-ink sm:text-4xl">{{ __('A preliminary result is a starting point, not a diagnosis') }}</h2>
-                <p class="mt-4 text-lg leading-relaxed text-ink-soft">{{ __('Cognitia uses the M-CHAT-R/F, a published parent-report screening instrument for toddlers aged 16 to 30 months. Screening tools are designed to find as many children as possible who might need support, so many children who screen positive do not have ASD. Only a qualified professional can diagnose ASD.') }}</p>
-                <flux:button :href="route('learn.show', 'understanding-screening')" class="mt-6" icon-trailing="arrow-right">{{ __('Learn about the screening') }}</flux:button>
+        <div class="mx-auto max-w-6xl px-4 sm:px-6">
+            <div class="max-w-3xl">
+                <h2 class="text-3xl text-ink sm:text-4xl">{{ __('Two questionnaires, one for each age') }}</h2>
+                <p class="mt-4 text-lg leading-relaxed text-ink-soft">{{ __('Cognitia offers two published parent-report screening questionnaires and picks the one that fits your child\'s age. Each is scored on its own and their results are never combined. A preliminary result is a starting point, not a diagnosis: only a qualified professional can diagnose ASD.') }}</p>
             </div>
 
-            <ol class="space-y-4">
+            <div class="mt-10 grid gap-6 md:grid-cols-2">
                 @foreach ([
-                    [__('Parent questionnaire'), __('20 yes-or-no questions about the child\'s usual behaviour, answered one at a time. Each answer is saved, so you can stop and continue later.'), false],
-                    [__('Official scoring'), __('Each answer that indicates risk scores one point. The total (0–20) is interpreted using the published algorithm.'), true],
-                    [__('Follow-Up interview'), __('For a medium-risk score, the M-CHAT-R/F Follow-Up is carried out by a professional. You can record the results in Cognitia.'), false],
-                    [__('Next steps and referral'), __('Cognitia explains the recommended next step, where to go in Malaysia, and prepares a report you can bring along.'), false],
-                ] as [$title, $text, $showBands])
-                    <li class="rounded-[1.5rem] bg-surface p-6">
-                        <div class="flex gap-4">
-                            <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary font-display text-on-primary">{{ $loop->iteration }}</span>
+                    [
+                        'name' => 'M-CHAT-R/F', 'full' => __('Modified Checklist for Autism in Toddlers, Revised, with Follow-Up'),
+                        'age' => __('Toddlers aged 16 to 30 months'), 'art' => 'baby', 'swatch' => 'bg-screen', 'tint' => 'bg-screen-soft',
+                        'facts' => [__('20 questions'), __('Yes or no'), __('Bahasa Melayu or English')],
+                        'steps' => [
+                            [__('Parent questionnaire'), __('20 yes-or-no questions about the child\'s usual behaviour, answered one at a time and saved as you go.')],
+                            [__('Official scoring'), __('Each answer that indicates risk scores one point. The total (0–20) gives a low, medium or high result.')],
+                            [__('Follow-Up interview'), __('For a medium result, a professional carries out the M-CHAT-R/F Follow-Up. You record the results in Cognitia.')],
+                        ],
+                        'bands' => [['low', __('Low risk'), '0–2'], ['med', __('Medium risk'), '3–7'], ['high', __('High risk'), '8–20']],
+                    ],
+                    [
+                        'name' => 'AQ-Child', 'full' => __('Autism Spectrum Quotient: Children\'s Version, Malay 41-item version'),
+                        'age' => __('Children aged 6 to 12 years'), 'art' => 'book-open', 'swatch' => 'bg-child', 'tint' => 'bg-child-soft',
+                        'facts' => [__('41 statements'), __('Four answer choices'), __('Bahasa Melayu')],
+                        'steps' => [
+                            [__('Parent questionnaire'), __('41 statements about the child, each answered from Sangat Setuju to Sangat Tidak Setuju, one at a time and saved as you go.')],
+                            [__('Item scoring'), __('Each answer scores 0 to 3 according to the published scoring key. The total runs from 0 to 123.')],
+                            [__('Cut-off'), __('A total of 63 or more reaches the cut-off reported for the Malay version. There is no Follow-Up interview.')],
+                        ],
+                        'bands' => [['low', __('Below the cut-off'), '0–62'], ['med', __('At or above the cut-off'), '63–123']],
+                    ],
+                ] as $tool)
+                    <article class="flex flex-col rounded-[2rem] bg-surface p-6 sm:p-8">
+                        <div class="flex items-start gap-4">
+                            <span class="flex size-14 shrink-0 items-center justify-center rounded-2xl {{ $tool['tint'] }}"><x-illustration :name="$tool['art']" class="size-9" /></span>
                             <div class="min-w-0">
-                                <h3 class="text-xl text-ink">{{ $title }}</h3>
-                                <p class="mt-1 leading-relaxed text-ink-soft">{{ $text }}</p>
-                                @if ($showBands)
-                                    <ul class="mt-4 grid gap-2 sm:grid-cols-3">
-                                        @foreach ([['low', __('Low risk'), '0–2', __('Routine monitoring')], ['med', __('Medium risk'), '3–7', __('Follow-Up interview')], ['high', __('High risk'), '8–20', __('Refer for evaluation')]] as [$tone, $label, $range, $action])
-                                            <li class="rounded-xl bg-surface-muted p-3">
-                                                <x-status :tone="$tone" :label="$label" class="text-sm" />
-                                                <div class="mt-1 font-display text-xl text-ink">{{ $range }}</div>
-                                                <div class="text-sm text-ink-muted">{{ $action }}</div>
-                                            </li>
-                                        @endforeach
-                                    </ul>
-                                @endif
+                                <h3 class="flex items-center gap-2 text-2xl text-ink"><span class="h-2.5 w-6 rounded-full {{ $tool['swatch'] }}" aria-hidden="true"></span>{{ $tool['name'] }}</h3>
+                                <p class="text-sm text-ink-muted">{{ $tool['full'] }}</p>
+                                <p class="mt-1 font-medium text-ink">{{ $tool['age'] }}</p>
                             </div>
                         </div>
-                    </li>
+                        <ul class="mt-4 flex flex-wrap gap-1.5">
+                            @foreach ($tool['facts'] as $fact)
+                                <li><x-meta>{{ $fact }}</x-meta></li>
+                            @endforeach
+                        </ul>
+                        <ol class="mt-6 space-y-4">
+                            @foreach ($tool['steps'] as [$title, $text])
+                                <li class="flex gap-3">
+                                    <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary font-display text-sm text-on-primary">{{ $loop->iteration }}</span>
+                                    <div class="min-w-0">
+                                        <h4 class="font-display text-lg text-ink">{{ $title }}</h4>
+                                        <p class="mt-0.5 leading-relaxed text-ink-soft">{{ $text }}</p>
+                                    </div>
+                                </li>
+                            @endforeach
+                        </ol>
+                        <ul class="mt-auto grid grid-cols-1 gap-2 pt-6 {{ count($tool['bands']) === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2' }}">
+                            @foreach ($tool['bands'] as [$tone, $label, $range])
+                                <li class="rounded-xl bg-surface-muted p-3">
+                                    <x-status :tone="$tone" :label="$label" class="text-sm" />
+                                    <div class="mt-1 font-display text-xl text-ink tabular-nums">{{ $range }}</div>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </article>
                 @endforeach
-            </ol>
+            </div>
+
+            <div class="mt-6 flex flex-col items-start gap-4 rounded-[1.5rem] bg-surface p-6 sm:flex-row sm:items-center sm:justify-between">
+                <p class="max-w-2xl leading-relaxed text-ink-soft">{{ __('For either questionnaire, Cognitia explains the result, where to go in Malaysia, and prepares a report you can bring to a doctor. Screening tools find as many children as possible who might need support, so many children who screen positive are not autistic.') }}</p>
+                <flux:button :href="route('learn.show', 'understanding-screening')" icon-trailing="arrow-right" class="shrink-0">{{ __('Learn about the screening') }}</flux:button>
+            </div>
         </div>
     </section>
 
@@ -234,8 +270,8 @@
             <div class="mt-10 space-y-3">
                 @foreach ([
                     [__('Does Cognitia diagnose autism?'), __('No. Cognitia provides preliminary screening support only. A screening result can suggest that a professional evaluation would help, but only a qualified healthcare professional can diagnose ASD.')],
-                    [__('Who is the M-CHAT-R for?'), __('Toddlers aged 16 to 30 months. Outside this range the instrument is not appropriate, and Cognitia will not produce an M-CHAT-R result. Observations can still be recorded.')],
-                    [__('Can caregivers or educators complete the screening?'), __('No. The M-CHAT-R is a parent-report instrument, so only the parent completes it. Caregivers and educators contribute separate observations, which are never added to the score.')],
+                    [__('Which questionnaire will my child use?'), __('The M-CHAT-R/F for toddlers aged 16 to 30 months, or the Malay AQ-Child for children aged 6 to 12 years. Cognitia picks the one that fits your child\'s age. At other ages Cognitia does not produce a screening result, but observations can still be recorded.')],
+                    [__('Can caregivers or educators complete the screening?'), __('No. The M-CHAT-R and the AQ-Child are both parent-report questionnaires, so only the parent completes them. Caregivers and educators contribute separate observations, which are never added to any score.')],
                     [__('Who can see my child\'s information?'), __('Only you, the parent, see the full profile, all observations and every screening result. Observers see the child\'s name and age and their own observations. Administrators see anonymous statistics only.')],
                     [__('Does Cognitia use artificial intelligence?'), __('No. Cognitia is a rule-based expert system. Results come from published IF–THEN rules, and every result shows exactly which rules were applied.')],
                     [__('What if I have more than one child to screen?'), __('Each account is linked to one child, so use a separate account for each child.')],

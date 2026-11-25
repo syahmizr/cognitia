@@ -20,7 +20,7 @@
 
     <p class="flex gap-3 rounded-2xl bg-surface-muted p-4 text-[0.9375rem] leading-relaxed text-ink-soft" role="note">
         <flux:icon.scale variant="mini" class="mt-0.5 size-5 shrink-0 text-ink-muted" aria-hidden="true" />
-        <span>{{ __('This view only places observations next to each other. It does not score or interpret them, and observations are never combined with the M-CHAT-R result. "Noted in several environments" means the same area was described in more than one setting; "Only noted in one environment" means it was described in a single setting so far.') }}</span>
+        <span>{{ __('This view only places observations next to each other. It does not score or interpret them, and observations are never combined with an M-CHAT-R or AQ-Child result. "Noted in several environments" means the same area was described in more than one setting; "Only noted in one environment" means it was described in a single setting so far.') }}</span>
     </p>
 
     @if ($comparison['total'] === 0)

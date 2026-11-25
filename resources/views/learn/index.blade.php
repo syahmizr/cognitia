@@ -155,6 +155,7 @@
                     ['globe-alt', __('World Health Organization (WHO)'), __('What autism is, how common it is, myths and early support.')],
                     ['academic-cap', __('CDC: Learn the Signs. Act Early.'), __('Milestones by age, signs of autism and when to act early.')],
                     ['clipboard-document-check', __('M-CHAT-R/F authors'), __('The screening tool, its age range and its published scoring.')],
+                    ['clipboard-document-check', __('Malay AQ-Child researchers, Universiti Malaysia Sabah'), __('The 41-item Malay AQ-Child, its age range and its cut-off.')],
                     ['building-office-2', __('JKM and NASOM, Malaysia'), __('OKU registration, community rehabilitation and early intervention.')],
                 ] as [$icon, $name, $text])
                     <li class="flex gap-3 rounded-[1.25rem] bg-surface p-4">

@@ -44,7 +44,7 @@
         </div>
     </article>
 
-    <p class="flex items-center gap-2 text-sm text-ink-muted"><flux:icon.information-circle variant="micro" class="size-4 shrink-0" aria-hidden="true" />{{ __('Supplementary observation. Not part of the M-CHAT-R and not used in screening scores.') }}</p>
+    <p class="flex items-center gap-2 text-sm text-ink-muted"><flux:icon.information-circle variant="micro" class="size-4 shrink-0" aria-hidden="true" />{{ __('Supplementary observation. Not part of the M-CHAT-R or the AQ-Child and not used in screening scores.') }}</p>
 
     @if ($report->supersedes)
         <p class="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl bg-surface-muted p-4 text-[0.9375rem] text-ink-soft">

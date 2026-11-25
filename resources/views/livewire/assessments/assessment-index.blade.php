@@ -1,5 +1,5 @@
 <div class="mx-auto w-full max-w-5xl animate-enter">
-    <x-page-header :eyebrow="__('Assessment history')" :heading="__('Results & history')" :subheading="__('Every M-CHAT-R screening completed for :name.', ['name' => $child->display_name])">
+    <x-page-header :eyebrow="__('Assessment history')" :heading="__('Results & history')" :subheading="__('Every screening completed for :name, M-CHAT-R and AQ-Child.', ['name' => $child->display_name])">
         <x-slot:actions>
             <flux:button :href="route('child.report')" icon="document-arrow-down" wire:navigate>{{ __('PDF report') }}</flux:button>
             <flux:button :href="route('screening.create')" variant="primary" icon="clipboard-document-check" wire:navigate>
@@ -18,7 +18,7 @@
 
     @if ($totalCount === 0)
         <x-empty-state icon="clipboard-document-check" :heading="__('No screenings yet')"
-            :description="__('Completed M-CHAT-R screenings will appear here, so you can review results and changes over time.')">
+            :description="__('Completed screenings, M-CHAT-R or AQ-Child, will appear here so you can review results and changes over time.')">
             <flux:button :href="route('screening.create')" variant="primary" wire:navigate>{{ __('Start the first screening') }}</flux:button>
         </x-empty-state>
     @else

@@ -1,6 +1,6 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="description" content="{{ __('Cognitia helps parents complete the M-CHAT-R screening, gather observations from caregivers and educators, and plan follow-up. It does not diagnose.') }}" />
+<meta name="description" content="{{ __('Cognitia helps parents complete the M-CHAT-R or AQ-Child screening, gather observations from caregivers and educators, and plan follow-up. It does not diagnose.') }}" />
 
 <title>
     {{ filled($title ?? null) ? $title.' - '.config('app.name', 'Laravel') : config('app.name', 'Laravel') }}

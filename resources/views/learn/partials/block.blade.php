@@ -179,7 +179,7 @@
                 ['8–20', __('High'), 13, 'bg-error', 'bg-error-soft', __('Refer immediately for diagnostic evaluation and early-intervention eligibility. The Follow-Up may be bypassed.')],
             ];
         @endphp
-        <p>{{ __('Each answer that indicates risk scores one point. For most questions "Tidak" (No) indicates risk; for questions 2, 5 and 12 "Ya" (Yes) indicates risk. The total score is then interpreted using the published algorithm:') }}</p>
+        <p>M-CHAT-R: {{ __('Each answer that indicates risk scores one point. For most questions "Tidak" (No) indicates risk; for questions 2, 5 and 12 "Ya" (Yes) indicates risk. The total score is then interpreted using the published algorithm:') }}</p>
         <div x-data="{ band: 0 }">
             <div class="flex gap-1 overflow-hidden rounded-full" role="group" aria-label="{{ __('Score bands') }}">
                 @foreach ($bands as $index => [$range, $risk, $width, $solid])

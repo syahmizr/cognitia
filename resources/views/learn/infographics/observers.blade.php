@@ -7,7 +7,7 @@
         {{-- Who writes --}}
         <ul class="c-stagger grid gap-2">
             @foreach ([
-                ['heart', 'bg-child-soft', __('Parent'), __('Answers the M-CHAT-R and writes observations')],
+                ['heart', 'bg-child-soft', __('Parent'), __('Answers the screening questionnaire and writes observations')],
                 ['smile', 'bg-obs-soft', __('Caregiver'), __('For example a grandparent')],
                 ['graduation-cap', 'bg-screen-soft', __('Educator'), __('For example a taska teacher')],
             ] as [$art, $tint, $role, $text])
@@ -30,7 +30,7 @@
                 </div>
             </div>
             <div class="rounded-2xl border-2 border-dashed border-line p-4">
-                <p class="flex items-center gap-2 font-display text-lg text-ink"><x-illustration name="clipboard-check" class="size-8" />{{ __('M-CHAT-R result') }}</p>
+                <p class="flex items-center gap-2 font-display text-lg text-ink"><x-illustration name="clipboard-check" class="size-8" />{{ __('Screening result') }}</p>
                 <p class="mt-1 text-[0.9375rem] text-ink-soft">{{ __('From the parent\'s answers only. Observations are never added to its score.') }}</p>
             </div>
         </div>

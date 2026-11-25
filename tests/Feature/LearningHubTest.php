@@ -55,7 +55,8 @@ test('the old About the screening page now opens the Understanding screening sec
     $this->get(route('learn.show', 'understanding-screening'))
         ->assertSee('The M-CHAT-R/F Follow-Up interview is required.')
         ->assertSee('Refer immediately for diagnostic evaluation')
-        ->assertSee('A low result does not rule out autism.');
+        ->assertSee('AQ-Child score bands')
+        ->assertSee('A result below the cut-off or in the low band does not rule out autism.');
 });
 
 test('the private feature links ask visitors to register and take members to the feature their role allows', function () {

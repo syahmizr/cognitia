@@ -17,7 +17,7 @@
     <div class="relative">
         <flux:icon.magnifying-glass class="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-ink-muted" aria-hidden="true" />
         <input id="{{ $id }}" type="search" x-model.debounce.150ms="query" autocomplete="off"
-            placeholder="{{ __('Search, for example “pointing”, “M-CHAT” or “OKU”') }}"
+            placeholder="{{ __('Search, for example “pointing”, “M-CHAT”, “AQ-Child” or “OKU”') }}"
             @class([
                 'w-full rounded-full border-2 border-transparent bg-surface ps-12 pe-5 text-ink shadow-sm outline-none placeholder:text-ink-muted focus:border-primary',
                 'h-12' => $compact,

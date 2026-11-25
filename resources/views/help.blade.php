@@ -2,15 +2,16 @@
     @php
         $topics = [
             ['id' => 'start', 'title' => __('Getting started'), 'art' => 'sprout', 'tint' => 'bg-home-soft', 'items' => [
-                [__('What is Cognitia?'), __('Cognitia helps parents keep their child\'s developmental screening, observations and appointments in one place. It uses the official M-CHAT-R/F checklist for children aged 16 to 30 months. It supports early screening only and does not diagnose autism or any other condition.')],
+                [__('What is Cognitia?'), __('Cognitia helps parents keep their child\'s developmental screening, observations and appointments in one place. It offers two published screening questionnaires: the M-CHAT-R/F for toddlers aged 16 to 30 months and the Malay AQ-Child for children aged 6 to 12 years. It supports early screening only and does not diagnose autism or any other condition.')],
                 [__('Who can use it?'), __('A parent creates an account and a profile for their child. The parent can then invite a caregiver (for example a grandparent) or an educator (for example a taska teacher) to add their own observations.')],
                 [__('Where do I start?'), __('Open Home after you sign in. It always shows one next step, such as starting the first screening or recording an appointment you have booked.')],
             ]],
             ['id' => 'screening', 'title' => __('Screening'), 'art' => 'clipboard-check', 'tint' => 'bg-screen-soft', 'items' => [
-                [__('How long does the screening take?'), __('About 5 minutes. There are 20 Yes/No questions about how your child usually behaves. Your answers are saved as you go, so you can stop and continue later.')],
-                [__('What do the results mean?'), __('The M-CHAT-R gives a low, medium or high risk result from the total score, using the published scoring algorithm. A medium result means the next step is the M-CHAT-R/F Follow-Up interview with a trained professional. A result is never a diagnosis.')],
+                [__('Which questionnaire does my child use?'), __('Cognitia picks it from your child\'s age: the M-CHAT-R/F for toddlers aged 16 to 30 months, or the Malay AQ-Child for children aged 6 to 12 years. The two are scored separately and their results are never combined.')],
+                [__('What is each questionnaire like?'), __('The M-CHAT-R has 20 Yes/No questions, in Bahasa Melayu or English, and takes about 5 minutes. The AQ-Child has 41 statements in Bahasa Melayu, each answered from Sangat Setuju to Sangat Tidak Setuju. For both, your answers are saved as you go, so you can stop and continue later.')],
+                [__('What do the results mean?'), __('The M-CHAT-R gives a low, medium or high risk result from the total score (0 to 20); a medium result leads to the M-CHAT-R/F Follow-Up interview with a trained professional. The AQ-Child gives a total from 0 to 123; 63 or more reaches the cut-off reported for the Malay version, and the result suggests sharing it with a doctor. Neither result is a diagnosis.')],
                 [__('Can I change my answers after submitting?'), __('No. Submitted answers are kept exactly as they were so the result can be trusted later. You can screen again when it is appropriate, and every screening stays in your child\'s Journey.')],
-                [__('Why can\'t I screen my child?'), __('The M-CHAT-R is validated only for children aged 16 to 30 months. Outside that age Cognitia does not produce a screening result, but you can still record observations and speak to a healthcare professional.')],
+                [__('Why can\'t I screen my child?'), __('Each questionnaire is used only within its own age range: 16 to 30 months for the M-CHAT-R and 6 to 12 years for the AQ-Child. At other ages Cognitia does not produce a screening result, but you can still record observations and speak to a healthcare professional.')],
             ]],
             ['id' => 'observations', 'title' => __('Observations and observers'), 'art' => 'file-text', 'tint' => 'bg-obs-soft', 'items' => [
                 [__('What is an observation?'), __('A short note about something you saw your child do, for example during play or at meal times. Observations add context for you and for professionals. They are not scored and are never combined with the screening result.')],
@@ -102,7 +103,7 @@
                 <x-illustration name="book-open" class="size-14 shrink-0" />
                 <div class="min-w-0 flex-1">
                     <h2 class="text-xl text-ink">{{ __('Learn about autism and screening') }}</h2>
-                    <p class="mt-1 text-ink-soft">{{ __('The Learning Hub explains autism, child development, the M-CHAT-R/F and what happens next, with sources.') }}</p>
+                    <p class="mt-1 text-ink-soft">{{ __('The Learning Hub explains autism, child development, the M-CHAT-R/F and the AQ-Child, and what happens next, with sources.') }}</p>
                 </div>
                 <flux:button :href="route('learn.index')">{{ __('Open the Learning Hub') }}</flux:button>
             </section>

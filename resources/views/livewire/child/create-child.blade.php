@@ -14,7 +14,7 @@
 
             <div class="grid gap-6 sm:grid-cols-2">
                 <flux:input wire:model="date_of_birth" type="date" :label="__('Date of birth')" required max="{{ now()->toDateString() }}"
-                    :description="__('Used to check the M-CHAT-R age range (16 to 30 months).')" />
+                    :description="__('Used to choose the screening questionnaire for this age: M-CHAT-R for 16 to 30 months, AQ-Child for 6 to 12 years.')" />
 
                 <flux:select wire:model="sex" :label="__('Sex (optional)')" :placeholder="__('Prefer not to say')">
                     @foreach ($sexes as $sex)
