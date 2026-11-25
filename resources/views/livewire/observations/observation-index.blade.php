@@ -98,7 +98,7 @@
                         <flux:button wire:click="clearFilters" size="sm">{{ __('Clear filters') }}</flux:button>
                     </x-empty-state>
                 @else
-                    <x-empty-state illustration="file-text" :heading="__('No observations yet')"
+                    <x-empty-state scene="playing-together" illustration="file-text" :heading="__('No observations yet')"
                         :description="__('Observations from home, childcare and other settings build a fuller picture of the child over time.')">
                         <flux:button :href="route('observations.create')" variant="primary" wire:navigate>{{ __('Record the first observation') }}</flux:button>
                     </x-empty-state>

@@ -2,7 +2,7 @@
     The Learning Hub bar. It stays under the site header while you scroll, so every section and
     the search are always one tap away, on phones as well as on larger screens.
 --}}
-@props(['sections', 'index', 'current' => null])
+@props(['sections', 'index', 'current' => null, 'progress' => false])
 
 <div x-data="{ searching: false }" @keydown.escape.window="searching = false"
     {{ $attributes->class('sticky top-16 z-30 border-b border-line bg-canvas/90 backdrop-blur-md') }}>
@@ -34,6 +34,11 @@
             <span class="max-sm:sr-only">{{ __('Search') }}</span>
         </button>
     </div>
+
+    @if ($progress)
+        {{-- How far down the page you are. --}}
+        <span class="c-read-progress absolute inset-x-0 -bottom-px h-[3px] rounded-e-full bg-signal" aria-hidden="true"></span>
+    @endif
 
     <div id="learn-nav-search" x-ref="panel" x-show="searching" x-cloak x-transition.opacity.duration.150ms @click.outside="searching = false"
         class="border-t border-line bg-canvas px-4 py-4 shadow-lg sm:px-6">

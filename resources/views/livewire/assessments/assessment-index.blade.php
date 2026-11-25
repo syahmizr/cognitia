@@ -22,17 +22,25 @@
             <flux:button :href="route('screening.create')" variant="primary" wire:navigate>{{ __('Start the first screening') }}</flux:button>
         </x-empty-state>
     @else
-        <div class="c-card mb-6 p-6">
-            <div class="mb-5">
-                <h2 class="font-display text-base font-semibold text-ink">{{ __('M-CHAT-R total score over time') }}</h2>
-                <p class="text-sm text-ink-muted">{{ __('Dashed lines mark the published score bands (0 to 2 low, 3 to 7 medium, 8 to 20 high).') }}</p>
+        @if ($totalCount > 1)
+            <div class="c-card mb-6 p-6">
+                <div class="mb-5">
+                    <h2 class="font-display text-base font-semibold text-ink">{{ __('M-CHAT-R total score over time') }}</h2>
+                    <p class="text-sm text-ink-muted">{{ __('Dashed lines mark the published score bands (0 to 2 low, 3 to 7 medium, 8 to 20 high).') }}</p>
+                </div>
+                <x-bar-chart :items="$chartItems" :max="20" unit="/20" :label="__('M-CHAT-R total score per screening')"
+                    :bands="[['value' => 2.5, 'label' => __('Low ≤ 2')], ['value' => 7.5, 'label' => __('Medium ≤ 7')]]" />
             </div>
-            <x-bar-chart :items="$chartItems" :max="20" unit="/20" :label="__('M-CHAT-R total score per screening')"
-                :bands="[['value' => 2.5, 'label' => __('Low ≤ 2')], ['value' => 7.5, 'label' => __('Medium ≤ 7')]]" />
-        </div>
+        @else
+            {{-- One screening is not a trend; a chart with a single bar says nothing. --}}
+            <div class="mb-6 flex items-center gap-4 rounded-[1.5rem] bg-surface-muted p-5">
+                <x-illustration name="chart-bar" class="size-12 shrink-0" />
+                <p class="text-[0.9375rem] text-ink-soft">{{ __('When :name has more than one screening, a chart here will show the scores side by side.', ['name' => $child->display_name]) }}</p>
+            </div>
+        @endif
 
-        {{-- Filters --}}
-        <div class="c-card mb-4 p-4">
+        {{-- Filters, useful only once there is more than one screening --}}
+        <div @class(['c-card mb-4 p-4', 'hidden' => $totalCount < 2 && ! $isFiltered])>
             <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_auto] lg:items-end">
                 <flux:select wire:model.live="risk" :label="__('Risk level')" size="sm">
                     <flux:select.option value="">{{ __('All levels') }}</flux:select.option>

@@ -16,7 +16,7 @@ use Illuminate\Support\Carbon;
  * @phpstan-type Block array{0: string, 1?: mixed, 2?: mixed}
  * @phpstan-type Article array{id: string, art?: string, title: string, summary: string, blocks: list<Block>, sources: list<string>, reviewer?: string|null}
  * @phpstan-type Tabs array{label: string, chip: string, ids: list<string>}
- * @phpstan-type Section array{slug: string, title: string, short: string, summary: string, art: string, tint: string, ink: string, photo: array{0: string, 1: int, 2: int, 3: string}|null, articles: list<Article>, next: string, tabs?: Tabs}
+ * @phpstan-type Section array{slug: string, scene: string, title: string, short: string, summary: string, art: string, tint: string, ink: string, photo: array{0: string, 1: int, 2: int, 3: string}|null, articles: list<Article>, next: string, tabs?: Tabs}
  * @phpstan-type Source array{short: string, publisher: string, title: string, url: string, date: string|null, kind: string}
  */
 final class LearningHub
@@ -292,6 +292,7 @@ final class LearningHub
         return [
             [
                 'slug' => 'autism-101',
+                'scene' => 'friends-together',
                 'title' => __('Autism 101'),
                 'short' => __('Autism 101'),
                 'summary' => __('What autism is, why it is called a spectrum, and common misconceptions.'),
@@ -308,15 +309,13 @@ final class LearningHub
                     ]],
                     ['id' => 'characteristics', 'title' => __('Common characteristics'), 'summary' => __('Differences in social interaction and communication, and in patterns of activity and behaviour.'), 'sources' => ['who-autism', 'cdc-signs'], 'blocks' => [
                         ['text', __('WHO describes two groups of characteristics:')],
-                        ['list', [
-                            __('Some degree of difficulty with social interaction and communication.'),
-                            __('Atypical patterns of activities and behaviours, such as difficulty with change from one activity to another, a focus on details, and unusual reactions to sensations.'),
-                        ]],
+                        ['infographic', 'characteristics'],
                         ['callout', __('Autistic children may not show all, or any, of the examples you read about. Seeing one of them does not mean a child is autistic.')],
                         ['link', __('See everyday examples in What have you noticed?'), 'what-have-you-noticed'],
                     ]],
                     ['id' => 'spectrum', 'title' => __('Why it is called a spectrum'), 'summary' => __('Abilities and needs vary greatly from one autistic person to another.'), 'sources' => ['who-autism', 'cdc-about'], 'blocks' => [
                         ['text', __('The abilities of autistic people can vary significantly. For example, some have advanced conversation skills, while others are nonverbal.')],
+                        ['infographic', 'spectrum'],
                         ['text', __('This is why autism is described as a diverse group of conditions, and why each child\'s needs and support look different.')],
                     ]],
                     ['id' => 'how-common', 'title' => __('How common is autism?'), 'summary' => __('About 1 in 127 people worldwide, according to WHO\'s estimate for 2021.'), 'sources' => ['who-autism'], 'blocks' => [
@@ -341,6 +340,7 @@ final class LearningHub
             ],
             [
                 'slug' => 'child-development',
+                'scene' => 'toddler-blocks',
                 'title' => __('Understanding child development'),
                 'short' => __('Development'),
                 'summary' => __('Milestones by age, from 9 months to 4 years, and when to talk to a doctor.'),
@@ -379,6 +379,7 @@ final class LearningHub
             ],
             [
                 'slug' => 'what-have-you-noticed',
+                'scene' => 'playing-together',
                 'title' => __('What have you noticed?'),
                 'short' => __('Noticed something?'),
                 'summary' => __('Everyday examples of differences in communication, social interaction, play, behaviour and the senses.'),
@@ -450,6 +451,7 @@ final class LearningHub
             ],
             [
                 'slug' => 'understanding-screening',
+                'scene' => 'writing-notes',
                 'title' => __('Understanding screening'),
                 'short' => __('Screening'),
                 'summary' => __('What screening is, the M-CHAT-R/F, who it is for, and what the results mean.'),
@@ -487,17 +489,20 @@ final class LearningHub
                         ['callout', __('A low result does not rule out autism. If you are still worried about your child, talk to a doctor now. Do not wait for the next screening.')],
                     ]],
                     ['id' => 'follow-up', 'title' => __('The Follow-Up interview'), 'summary' => __('The second stage of the M-CHAT-R/F, with a trained professional.'), 'sources' => ['mchat'], 'blocks' => [
+                        ['infographic', 'mchat-flow'],
                         ['text', __('The second stage of the M-CHAT-R/F is a structured interview conducted by a trained interviewer. Cognitia does not conduct it. For a medium-risk result, Cognitia recommends arranging the Follow-Up with a qualified healthcare professional.')],
                     ]],
                     ['id' => 'how-cognitia-works', 'title' => __('How Cognitia produces a result'), 'summary' => __('Published rules, not artificial intelligence. Observations are never added to the score.'), 'sources' => ['mchat', 'cognitia'], 'blocks' => [
                         ['text', __('Cognitia is a rule-based expert system. Its knowledge base stores the scoring algorithm as IF–THEN rules. The inference engine matches the facts (total score and child age) against these rules and shows which rules fired. It does not use artificial intelligence or machine learning.')],
                         ['rule'],
                         ['text', __('Caregivers, educators and other observers invited by the parent can record observations from different environments. These observations give context to the parent and any professional they consult. They are not part of the M-CHAT-R and are never added to its score.')],
+                        ['infographic', 'observers'],
                     ]],
                 ],
             ],
             [
                 'slug' => 'what-happens-next',
+                'scene' => 'talking-with-doctor',
                 'title' => __('What happens next?'),
                 'short' => __('Next steps'),
                 'summary' => __('From a concern or a screening result to assessment, early intervention and support in Malaysia.'),
@@ -534,6 +539,7 @@ final class LearningHub
             ],
             [
                 'slug' => 'family-learning',
+                'scene' => 'family-welcome',
                 'title' => __('Family learning'),
                 'short' => __('Family'),
                 'summary' => __('For parents, grandparents, caregivers and educators who care for young children.'),
@@ -559,6 +565,7 @@ final class LearningHub
                             __('Check what you hear against trusted sources. For example, vaccines do not cause autism.'),
                             __('With Cognitia, a parent can invite you to record your own observations, which stay separate from anyone else\'s.'),
                         ]],
+                        ['infographic', 'observers'],
                         ['link', __('Read the common misconceptions'), 'autism-101', 'misconceptions'],
                     ]],
                     ['id' => 'educators', 'art' => 'graduation-cap', 'title' => __('For educators'), 'summary' => __('Taska and tadika teachers see how a child plays and joins in with other children.'), 'sources' => ['cdc-signs', 'cognitia'], 'blocks' => [

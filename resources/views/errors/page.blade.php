@@ -17,6 +17,9 @@
                 </a>
 
                 <div class="c-card mt-10 p-8">
+                    @isset($scene)
+                        <x-scene :name="$scene" decorative eager class="mx-auto mb-4 w-40" />
+                    @endisset
                     <div class="font-display text-6xl font-semibold tracking-tight text-accent-content">{{ $code }}</div>
                     <h1 class="mt-4 font-display text-2xl font-semibold tracking-tight text-ink">{{ $title }}</h1>
                     <p class="mx-auto mt-2 max-w-sm leading-relaxed text-ink-muted">{{ $message }}</p>
@@ -31,6 +34,9 @@
                 </div>
 
                 <p class="mt-6 text-xs text-ink-muted">{{ __('Preliminary screening support only. Cognitia does not diagnose.') }}</p>
+                @isset($scene)
+                    <x-illustration-credit class="mt-2 text-ink-muted" />
+                @endisset
             </div>
         </main>
     </body>

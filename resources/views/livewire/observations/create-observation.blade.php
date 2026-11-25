@@ -40,7 +40,9 @@
     <nav aria-label="{{ __('Observation steps') }}">
         <ol class="grid grid-cols-5 gap-1.5 sm:gap-2">
             @foreach ($steps as $index => $item)
-                @php($number = $index + 1)
+                @php
+                    $number = $index + 1;
+                @endphp
                 <li>
                     <button type="button" x-on:click="if ({{ $number }} < step) go({{ $number }})"
                         x-bind:aria-current="step === {{ $number }} ? 'step' : null"
@@ -91,9 +93,20 @@
                 <legend class="mb-3 font-medium text-ink">{{ __('Environment') }} <span class="text-error-ink" aria-hidden="true">*</span></legend>
                 <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
                     @foreach ($environments as $environment)
-                        <label class="flex min-h-24 cursor-pointer flex-col items-start justify-between gap-2 rounded-2xl border-2 border-line bg-surface p-3 transition-colors hover:border-line-strong has-checked:border-primary has-checked:bg-obs-soft has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus">
+                        @php
+                            [$art, $tint] = match ($environment) {
+                                \App\Enums\ObservationEnvironment::Home => ['home', 'bg-home-soft'],
+                                \App\Enums\ObservationEnvironment::ChildcareSchool => ['blocks', 'bg-child-soft'],
+                                \App\Enums\ObservationEnvironment::Community => ['map-pin', 'bg-signal-soft'],
+                                default => ['sparkles', 'bg-screen-soft'],
+                            };
+                        @endphp
+                        <label class="group/env flex min-h-36 cursor-pointer flex-col items-center justify-between gap-3 rounded-2xl border-2 border-line bg-surface p-3 text-center transition-[border-color,background-color,transform] duration-200 hover:-translate-y-0.5 hover:border-line-strong has-checked:border-primary has-checked:bg-obs-soft has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus motion-reduce:hover:translate-y-0">
                             <input type="radio" wire:model="environment" value="{{ $environment->value }}" class="sr-only" />
-                            <flux:icon :name="$environment->icon()" variant="solid" class="size-7 text-obs-ink" aria-hidden="true" />
+                            <span class="relative flex size-20 items-center justify-center rounded-[45%_55%_50%_50%/55%_45%_55%_45%] {{ $tint }} transition-transform duration-200 group-has-checked/env:scale-105 group-has-checked/env:bg-surface motion-reduce:transition-none" aria-hidden="true">
+                                <x-illustration :name="$art" class="size-14" />
+                                <span class="absolute -end-1 -top-1 hidden size-6 items-center justify-center rounded-full bg-primary text-on-primary group-has-checked/env:flex"><flux:icon.check variant="micro" class="size-4" /></span>
+                            </span>
                             <span class="font-medium leading-snug text-ink">{{ $environment->label() }}</span>
                         </label>
                     @endforeach

@@ -1,6 +1,9 @@
 <div class="mx-auto w-full max-w-2xl animate-enter">
-    <x-page-header :eyebrow="__('Get started')" :heading="__('Create child profile')" icon="user-plus"
-        :subheading="__('You will be the primary parent and control all access to this profile.')" />
+    <div class="mb-8 flex items-center gap-6">
+        <x-page-header :eyebrow="__('Get started')" :heading="__('Create child profile')" icon="user-plus" class="mb-0! flex-1"
+            :subheading="__('You will be the primary parent and control all access to this profile.')" />
+        <x-scene name="toddler-crawling" decorative eager class="hidden w-40 shrink-0 sm:block" />
+    </div>
 
     <form wire:submit="save" class="space-y-5">
         <section class="c-card space-y-6 p-6">

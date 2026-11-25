@@ -95,10 +95,8 @@
         <div class="space-y-10 sm:space-y-12">
             {{-- 1. Welcome --}}
             <section x-data="tilt(3)" aria-labelledby="welcome-heading" class="c-tilt relative overflow-hidden rounded-[2rem] bg-child-soft px-5 py-5 sm:px-10 sm:py-10">
-                <div class="pointer-events-none absolute -end-2 -bottom-4 hidden items-end gap-2 md:flex" aria-hidden="true">
-                    <x-illustration name="blocks" class="c-bob size-24 -rotate-6" />
-                    <x-illustration name="balloon" class="c-bob mb-12 size-20" />
-                    <x-illustration name="sprout" class="c-bob size-16" />
+                <div class="pointer-events-none absolute end-6 -bottom-3 hidden w-40 md:block lg:end-10 lg:w-48">
+                    <x-scene name="teddy" decorative eager />
                 </div>
                 <div class="relative flex items-center gap-4 sm:gap-6">
                     <x-child-avatar :child="$child" size="xl" class="ring-4 ring-surface max-sm:hidden" />
@@ -198,7 +196,7 @@
                     </div>
 
                     @if ($journey->isEmpty())
-                        <x-empty-state class="mt-5" illustration="sprout" :heading="__('The journey starts here')" :description="__('Screenings, notes from home and childcare, and appointments will appear here as they happen.')" />
+                        <x-empty-state scene="family-welcome" class="mt-5" illustration="sprout" :heading="__('The journey starts here')" :description="__('Screenings, notes from home and childcare, and appointments will appear here as they happen.')" />
                     @else
                         <ol class="mt-6 space-y-6">
                             @foreach ($journey as $entry)
@@ -382,7 +380,7 @@
                     </div>
 
                     @if ($recentObservations->isEmpty())
-                        <x-empty-state class="mt-4" illustration="file-text" :heading="__('No observations yet')" :description="__('Describe what you see in everyday routines. Your notes help the parent and any professional they consult.')">
+                        <x-empty-state scene="writing-notes" class="mt-4" illustration="file-text" :heading="__('No observations yet')" :description="__('Describe what you see in everyday routines. Your notes help the parent and any professional they consult.')">
                             <flux:button :href="route('observations.create')" size="sm" icon="plus" wire:navigate>{{ __('Record an observation') }}</flux:button>
                         </x-empty-state>
                     @else

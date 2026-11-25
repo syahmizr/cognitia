@@ -99,10 +99,10 @@
                 @endforeach
             </div>
 
-            <p class="mx-auto mt-8 flex max-w-3xl gap-3 rounded-2xl bg-surface-muted p-5 leading-relaxed text-ink-soft">
-                <flux:icon.arrows-right-left variant="mini" class="mt-0.5 size-5 shrink-0 text-ink-muted" aria-hidden="true" />
-                {{ __('Every observation stays independent and labelled with who wrote it. The parent can compare settings side by side, but observations are never combined into a score or used to diagnose.') }}
-            </p>
+            <div class="mx-auto mt-10 max-w-4xl">
+                <p class="mb-4 text-center text-lg text-ink-soft">{{ __('Every observation stays independent and labelled with who wrote it. The parent can compare settings side by side, but observations are never combined into a score or used to diagnose.') }}</p>
+                @include('learn.infographics.observers')
+            </div>
         </div>
     </section>
 

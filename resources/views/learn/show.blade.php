@@ -14,7 +14,7 @@
         }
     @endphp
 
-    <x-learn-nav :sections="$sections" :index="$searchIndex" :current="$section['slug']" />
+    <x-learn-nav :sections="$sections" :index="$searchIndex" :current="$section['slug']" progress />
 
     <div x-data="learnSpy" class="contents">
         {{-- Section hero with every guide one tap away --}}
@@ -37,7 +37,9 @@
                     </nav>
                 </div>
                 <div class="relative mx-auto w-full max-w-xs max-lg:hidden" aria-hidden="true">
-                    @if ($section['photo'])
+                    @if (isset(\App\Support\Scenes::find($section['scene'])['image']) || ! $section['photo'])
+                        <x-scene :name="$section['scene']" decorative eager class="w-full" />
+                    @else
                         @php
                             [$photo, $width, $height] = $section['photo'];
                         @endphp
@@ -45,10 +47,6 @@
                             class="aspect-[4/3] w-full rotate-2 rounded-[2rem] object-cover shadow-lg">
                         <span class="absolute -start-5 -bottom-5 flex size-20 items-center justify-center rounded-[1.5rem] bg-surface shadow-md">
                             <x-illustration :name="$section['art']" class="c-bob size-12" />
-                        </span>
-                    @else
-                        <span class="mx-auto flex size-48 items-center justify-center rounded-[3rem] bg-surface shadow-md">
-                            <x-illustration :name="$section['art']" class="c-bob size-28" />
                         </span>
                     @endif
                 </div>

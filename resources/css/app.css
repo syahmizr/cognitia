@@ -273,6 +273,37 @@ select:focus[data-flux-control] {
 }
 
 /*
+ * A vertical journey: one rail joins the entry icons (size-10, so the rail sits at 1.25rem),
+ * starting at the first icon and stopping at the last.
+ */
+.c-timeline > li {
+    position: relative;
+}
+
+.c-timeline > li::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: calc(1.25rem - 1px);
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    border-radius: 1px;
+    background: var(--color-line-strong);
+}
+
+.c-timeline > li:first-child::before {
+    top: 2.25rem;
+}
+
+.c-timeline > li:last-child::before {
+    bottom: calc(100% - 2.25rem);
+}
+
+.c-timeline > li:only-child::before {
+    display: none;
+}
+
+/*
  * Labels. Three kinds only, and colour only where it means something:
  *  - status (screening result): a coloured dot and a coloured word, no box;
  *  - role (who wrote it): a small icon and plain text, no box;
@@ -473,6 +504,25 @@ select:focus[data-flux-control] {
     opacity: 0.45;
 }
 
+/* Large background illustrations: faint, still, only where the screen has room beside the content. */
+.c-ambient-sticker {
+    position: absolute;
+    display: none;
+    height: auto;
+    opacity: 0.22;
+    transform: rotate(var(--c-rot, 0deg));
+}
+
+.dark .c-ambient-sticker {
+    opacity: 0.1;
+}
+
+@media (min-width: 80rem) {
+    .c-ambient-sticker {
+        display: block;
+    }
+}
+
 @keyframes c-drift {
     0% { transform: translate3d(0, 0, 0) scale(1); }
     50% { transform: translate3d(6vw, -4vh, 0) scale(1.12); }
@@ -500,10 +550,10 @@ select:focus[data-flux-control] {
    so content never stays invisible without JavaScript. */
 html[data-motion='on'] .c-reveal {
     opacity: 0;
-    transform: translate3d(0, 28px, 0);
+    transform: translate3d(0, 24px, 0);
     transition:
-        opacity 0.7s ease-out,
-        transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+        opacity 0.5s ease-out,
+        transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 html[data-motion='on'] .c-reveal.is-in {
@@ -511,16 +561,131 @@ html[data-motion='on'] .c-reveal.is-in {
     transform: none;
 }
 
-/* A softly wobbling 3D sticker, for illustrations inside heroes. */
+/* Children of a revealed group arrive one after another (up to eight). */
+html[data-motion='on'] .c-reveal .c-stagger > * {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+    transition:
+        opacity 0.4s ease-out,
+        transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html[data-motion='on'] .c-reveal.is-in .c-stagger > * {
+    opacity: 1;
+    transform: none;
+}
+
+.c-stagger > :nth-child(2) { transition-delay: 60ms; }
+.c-stagger > :nth-child(3) { transition-delay: 120ms; }
+.c-stagger > :nth-child(4) { transition-delay: 180ms; }
+.c-stagger > :nth-child(5) { transition-delay: 240ms; }
+.c-stagger > :nth-child(6) { transition-delay: 300ms; }
+.c-stagger > :nth-child(7) { transition-delay: 360ms; }
+.c-stagger > :nth-child(n + 8) { transition-delay: 420ms; }
+
+/* A gentle float for hero illustrations. It plays twice and then rests, so nothing keeps
+   moving while people read; hovering the parent group wakes it once more. */
 .c-bob {
-    animation: c-float 7s ease-in-out infinite;
+    animation: c-float 7s ease-in-out 2;
+}
+
+.group:hover .c-bob {
+    animation: c-float 3.5s ease-in-out 1;
+}
+
+/* Small, quick feedback for things you can press or open (150–250ms). */
+.c-lift {
+    transition:
+        transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        box-shadow 200ms ease-out;
+}
+
+.c-lift:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px -14px rgb(46 42 79 / 0.35);
+}
+
+[data-flux-button],
+.c-press {
+    transition: transform 150ms ease-out;
+}
+
+[data-flux-button]:active,
+.c-press:active {
+    transform: scale(0.97);
+}
+
+/* Placeholder family scenes: the pieces pop in one after another. */
+@keyframes c-pop {
+    from { opacity: 0; transform: scale(0.6) translateY(10px); }
+    to { opacity: 1; transform: none; }
+}
+
+html[data-motion='on'] .c-scene-art {
+    animation: c-pop 450ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
+    animation-delay: calc(var(--i, 0) * 90ms + 100ms);
+}
+
+/* A slow breath for one featured illustration; three times, then still. */
+@keyframes c-breathe {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+}
+
+.c-breathe {
+    animation: c-breathe 4s ease-in-out 3;
+}
+
+/* Reading progress along the top of a long page, driven by the scroll position. */
+.c-read-progress {
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+}
+
+@supports (animation-timeline: scroll()) {
+    .c-read-progress {
+        animation: c-read linear both;
+        animation-timeline: scroll(root block);
+    }
+}
+
+@keyframes c-read {
+    to { transform: scaleX(1); }
+}
+
+/* Lines in infographics draw themselves in when revealed. */
+html[data-motion='on'] .c-reveal .c-draw {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 900ms ease-out 200ms;
+}
+
+html[data-motion='on'] .c-reveal.is-in .c-draw {
+    stroke-dashoffset: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
     .c-ambient-blob,
     .c-ambient-shape,
-    .c-bob {
+    .c-bob,
+    .c-breathe,
+    .c-scene-art,
+    .c-read-progress {
         animation: none !important;
+    }
+
+    .c-lift:hover,
+    [data-flux-button]:active,
+    .c-press:active {
+        transform: none;
+    }
+
+    html[data-motion='on'] .c-reveal .c-stagger > *,
+    html[data-motion='on'] .c-reveal .c-draw {
+        opacity: 1;
+        transform: none;
+        stroke-dashoffset: 0;
+        transition: none;
     }
 
     .c-tilt {

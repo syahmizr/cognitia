@@ -133,6 +133,7 @@
                         <a href="{{ route('help') }}" class="inline-flex min-h-11 items-center font-semibold text-ink underline underline-offset-4 hover:decoration-transparent">{{ __('Help centre') }}</a>
                     </nav>
                 </div>
+                <x-illustration-credit class="relative mt-3 text-ink-muted sm:pe-40" />
             </div>
         </footer>
 

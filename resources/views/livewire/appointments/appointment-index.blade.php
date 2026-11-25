@@ -82,8 +82,9 @@
     @endif
 
     <div class="grid gap-8 lg:grid-cols-[18rem_minmax(0,1fr)] lg:items-start">
+        <div class="space-y-6 lg:sticky lg:top-24">
         {{-- Month calendar --}}
-        <section aria-labelledby="calendar-heading" class="c-card p-5 lg:sticky lg:top-24">
+        <section aria-labelledby="calendar-heading" class="c-card p-5">
             <h2 id="calendar-heading" class="font-display text-lg text-ink">{{ $monthStart->translatedFormat('F Y') }}</h2>
             <div class="mt-3 grid grid-cols-7 gap-1 text-center text-xs text-ink-muted" aria-hidden="true">
                 @foreach (['M', 'T', 'W', 'T', 'F', 'S', 'S'] as $weekday)
@@ -112,6 +113,35 @@
             <p class="mt-3 flex items-center gap-2 text-xs text-ink-muted"><span class="size-3 rounded-full bg-child" aria-hidden="true"></span>{{ __('Has an appointment') }}</p>
         </section>
 
+        {{-- A practical checklist for any visit. Ticks stay on this screen only and are not saved. --}}
+        <section aria-labelledby="ready-heading" x-data="{ done: [] }" class="rounded-[1.5rem] bg-screen-soft p-5">
+            <div class="flex items-center gap-3">
+                <x-illustration name="clipboard-check" class="size-10 shrink-0" />
+                <h2 id="ready-heading" class="font-display text-lg text-ink">{{ __('Getting ready for a visit') }}</h2>
+            </div>
+            <ul class="mt-4 space-y-1">
+                @foreach ([
+                    'report' => __('Download the report to share with the professional'),
+                    'book' => __('Bring your child\'s health record book'),
+                    'noticed' => __('Write down what you have noticed, with examples'),
+                    'questions' => __('Write down the questions you want to ask'),
+                    'after' => __('Afterwards, record what happened here'),
+                ] as $key => $label)
+                    <li>
+                        <label class="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-surface/70">
+                            <input type="checkbox" value="{{ $key }}" x-model="done" class="mt-0.5 size-5 shrink-0 rounded-md border-line-strong accent-[var(--color-signal)]">
+                            <span class="text-[0.9375rem] text-ink-soft transition-colors" :class="done.includes('{{ $key }}') && 'text-ink-muted line-through'">{{ $label }}</span>
+                        </label>
+                    </li>
+                @endforeach
+            </ul>
+            <p class="mt-3 flex items-center justify-between gap-3 text-xs text-ink-muted">
+                <span>{{ __('Just a reminder for you. Ticks are not saved.') }}</span>
+                <a href="{{ route('child.report') }}" wire:navigate class="shrink-0 font-medium text-screen-ink underline underline-offset-4 hover:decoration-transparent">{{ __('Open the report') }}</a>
+            </p>
+        </section>
+        </div>
+
         {{-- Agenda --}}
         <section aria-labelledby="agenda-heading" class="min-w-0">
             <h2 id="agenda-heading" class="sr-only">{{ __('Appointment list') }}</h2>
@@ -131,7 +161,7 @@
                     @include('livewire.appointments.partials.appointment-card', ['appointment' => $appointment, 'showQuickStatus' => false])
                 @empty
                     <li>
-                        <x-empty-state illustration="calendar" :heading="$tab === 'past' ? __('No past appointments') : __('No upcoming appointments')"
+                        <x-empty-state scene="talking-with-doctor" illustration="calendar" :heading="$tab === 'past' ? __('No past appointments') : __('No upcoming appointments')"
                             :description="__('Record Follow-Up interviews, evaluations and developmental checks to keep everything in one place and get reminders.')">
                             <flux:button wire:click="create" size="sm" icon="plus">{{ __('Add appointment') }}</flux:button>
                         </x-empty-state>

@@ -40,3 +40,7 @@ yarn-error.log
 /opencode.jsonc
 /.hallmark
 /skills-lock.json
+
+# Unreviewed photos dropped in for design review (only the README is kept)
+/photos-inbox/*
+!/photos-inbox/README.md

@@ -27,6 +27,10 @@
         </p>
         @break
 
+    @case('infographic')
+        @include('learn.infographics.'.$block[1])
+        @break
+
     @case('stat')
         <div class="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-[1.5rem] {{ $section['tint'] }} p-5 sm:p-6">
             <span class="font-display text-5xl leading-none text-ink tabular-nums sm:text-6xl">{{ $block[1] }}</span>

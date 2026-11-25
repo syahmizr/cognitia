@@ -94,7 +94,7 @@
                     <h2 id="timeline-heading" class="text-xl text-ink">{{ __(':name\'s Journey', ['name' => $child->display_name]) }}</h2>
                     <a href="{{ route('child.history') }}" wire:navigate class="inline-flex min-h-11 items-center gap-1 font-medium text-ink underline underline-offset-4 hover:decoration-transparent">{{ __('See the full journey') }}<flux:icon.chevron-right variant="micro" class="size-4" aria-hidden="true" /></a>
                 </div>
-                <ol class="c-ruled mt-4">
+                <ol class="c-timeline mt-4">
                     @foreach ($timeline as $entry)
                         <x-timeline-item :entry="$entry" compact wire:key="tl-{{ $loop->index }}" />
                     @endforeach

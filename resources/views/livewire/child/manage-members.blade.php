@@ -192,7 +192,7 @@
         </div>
 
         @if ($invitations->isEmpty())
-            <x-empty-state class="mt-4" illustration="message-circle-more" :heading="__('No invitations sent yet.')" :description="__('Invitations are single-use, only work for the email you enter, and expire after :days days.', ['days' => \App\Models\ChildInvitation::VALID_FOR_DAYS])" />
+            <x-empty-state scene="grandparents" class="mt-4" illustration="message-circle-more" :heading="__('No invitations sent yet.')" :description="__('Invitations are single-use, only work for the email you enter, and expire after :days days.', ['days' => \App\Models\ChildInvitation::VALID_FOR_DAYS])" />
         @else
             <ul class="c-ruled mt-4">
                 @foreach ($invitations as $invitation)

@@ -15,7 +15,7 @@
                 <x-learn-search :index="$searchIndex" class="mt-8 max-w-xl" />
             </div>
 
-            <div class="relative mx-auto w-full max-w-md" aria-hidden="true">
+            <div class="group relative mx-auto w-full max-w-md" aria-hidden="true">
                 <div class="absolute -inset-4 -rotate-3 rounded-[2.5rem] bg-signal-soft"></div>
                 <img src="{{ asset('images/landing/mother-baby.jpg') }}" width="900" height="600" fetchpriority="high" alt=""
                     class="relative aspect-[5/4] w-full rounded-[2rem] object-cover shadow-lg">
@@ -168,8 +168,8 @@
             </ul>
         </section>
 
-        <section class="flex flex-col items-start gap-4 rounded-[2rem] bg-child-soft p-6 sm:flex-row sm:items-center sm:p-8">
-            <x-illustration name="heart" class="size-14 shrink-0" />
+        <section class="flex flex-col items-start gap-4 rounded-[2rem] bg-child-soft p-6 sm:flex-row sm:items-center sm:gap-6 sm:p-8">
+            <x-scene name="parent-calm" decorative class="w-28 shrink-0 sm:w-36" />
             <div class="min-w-0 flex-1">
                 <h2 class="text-xl text-ink">{{ __('Worried about your child right now?') }}</h2>
                 <p class="mt-1 text-ink-soft">{{ __('You know your child best. Talk to the doctor at your Klinik Kesihatan or your family doctor. You do not need to finish reading or do a screening first.') }}</p>

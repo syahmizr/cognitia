@@ -132,6 +132,7 @@
                     <span>{{ __('Preliminary screening support only. Cognitia does not diagnose autism or any other condition.') }}</span>
                     <span>{{ __('Final Year Project · Universiti Tun Hussein Onn Malaysia') }}</span>
                 </div>
+                <x-illustration-credit class="mt-3 text-on-primary/60" />
             </div>
         </footer>
 

@@ -36,7 +36,7 @@
             'group/row flex gap-4 py-4',
             '-mx-2 rounded-lg px-2 transition-colors hover:bg-surface-muted' => $entry['url'],
         ])>
-        <x-icon-circle :icon="$entry['icon']" :tone="$tone" />
+        <x-icon-circle :icon="$entry['icon']" :tone="$tone" class="relative z-10" />
 
         <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
