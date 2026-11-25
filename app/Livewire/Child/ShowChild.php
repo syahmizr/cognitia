@@ -9,6 +9,7 @@ use App\Models\AuditLog;
 use App\Models\ChildMember;
 use App\Models\InstrumentVersion;
 use App\Services\History\DevelopmentalTimeline;
+use App\Services\Screening\ScreeningInstruments;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
@@ -37,8 +38,9 @@ class ShowChild extends Component
     public function render(DevelopmentalTimeline $timeline): View
     {
         $child = $this->linkedChild();
-        $instrument = InstrumentVersion::active();
         $ageInMonths = $child->ageInMonths();
+        // The instrument that fits the child's age; otherwise the M-CHAT-R, to show its window.
+        $instrument = app(ScreeningInstruments::class)->activeForAge($ageInMonths) ?? InstrumentVersion::active();
 
         $observers = $child->activeMembers()->with('user')->where('role', '!=', ChildMemberRole::Parent)->get();
         $lastActivity = $child->observationReports()
@@ -54,9 +56,9 @@ class ShowChild extends Component
             'instrument' => $instrument,
             'isEligible' => $instrument?->acceptsAge($ageInMonths) ?? false,
             'window' => $instrument?->eligibilityWindowFor($child),
-            'assessments' => $child->assessments()->completed()->with('followupResult')->latest('completed_at')->limit(5)->get(),
+            'assessments' => $child->assessments()->completed()->with(['followupResult', 'instrumentVersion'])->latest('completed_at')->limit(5)->get(),
             'assessmentCount' => $child->assessments()->completed()->count(),
-            'draft' => $child->assessments()->inProgress()->withCount('responses')->first(),
+            'draft' => $child->assessments()->inProgress()->with('instrumentVersion')->withCount('responses')->first(),
             'observers' => $observers->map(fn (ChildMember $member): array => [
                 'member' => $member,
                 'reports' => (int) ($lastActivity->get($member->user_id)?->getAttribute('reports') ?? 0),

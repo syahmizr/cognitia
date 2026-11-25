@@ -10,6 +10,7 @@ use App\Models\ChildProfile;
 use App\Models\InstrumentVersion;
 use App\Models\ObservationReport;
 use App\Models\User;
+use App\Services\Screening\ScreeningInstruments;
 
 /**
  * Builds the actionable "what to do next" notices shown on the dashboard and in the
@@ -44,12 +45,10 @@ class NextStepNotices
             return $this->forObserver($child, $lastReport);
         }
 
-        $instrument = InstrumentVersion::active();
-        $latest = $child->assessments()->completed()->with('followupResult')->latest('completed_at')->first();
-        $draft = $child->assessments()->inProgress()->withCount('responses')->first();
+        $draft = $child->assessments()->inProgress()->with('instrumentVersion')->withCount('responses')->first();
         $pendingInvitations = $child->invitations()->where('status', InvitationStatus::Pending)->where('expires_at', '>', now())->count();
 
-        return $this->forParent($child, $instrument, $child->ageInMonths(), $latest, $draft, $pendingInvitations, $this->newObservationCount($child, $user));
+        return $this->forParent($child, $child->ageInMonths(), $draft, $pendingInvitations, $this->newObservationCount($child, $user));
     }
 
     /**
@@ -68,9 +67,15 @@ class NextStepNotices
      *
      * @return array<int, Notice>
      */
-    public function forParent(ChildProfile $child, ?InstrumentVersion $instrument, int $ageInMonths, ?Assessment $latest, ?Assessment $draft, int $pendingInvitations, int $newObservations): array
+    public function forParent(ChildProfile $child, int $ageInMonths, ?Assessment $draft, int $pendingInvitations, int $newObservations): array
     {
         $notifications = [];
+        $instruments = app(ScreeningInstruments::class);
+        $instrument = $instruments->activeForAge($ageInMonths);
+        // Follow-Up, referral and rescreening notices come only from M-CHAT-R results.
+        $latest = $instruments->latestCompleted($child, InstrumentVersion::MCHAT_R);
+        $latestAq = $instruments->latestCompleted($child, InstrumentVersion::AQ_CHILD);
+        $latestForInstrument = $instrument?->code === InstrumentVersion::AQ_CHILD ? $latestAq : $latest;
 
         foreach ($child->appointments()->scheduled()->whereBetween('scheduled_at', [now(), now()->addDays(7)])->oldest('scheduled_at')->get() as $appointment) {
             $notifications[] = ['key' => 'appointment-soon', 'icon' => 'calendar', 'tone' => 'teal', 'text' => __(':type :when (:date). See how to prepare.', ['type' => $appointment->type->label(), 'when' => $appointment->scheduled_at->diffForHumans(), 'date' => $appointment->scheduled_at->format('j M, g:i a')]), 'action' => __('Prepare'), 'url' => route('appointments.index')];
@@ -86,16 +91,20 @@ class NextStepNotices
             $notifications[] = ['key' => 'evaluation-missing', 'icon' => 'calendar', 'tone' => 'rose', 'text' => __('No appointment has been recorded since the last screening recommended an evaluation.'), 'action' => __('Add appointment'), 'url' => route('appointments.index', ['type' => 'diagnostic_evaluation', 'assessment' => $latest->id])];
         }
 
-        if ($instrument !== null && $draft === null && $instrument->acceptsAge($ageInMonths) && $ageInMonths >= $instrument->max_age_months - 2) {
-            $screenedInWindow = $child->assessments()->completed()->where('child_age_months', '>=', $instrument->min_age_months)->exists();
+        if ($instrument !== null && $draft === null && $latestForInstrument === null && $ageInMonths >= $instrument->max_age_months - 2) {
+            $until = $instrument->eligibilityWindowFor($child)['until']->format('j M Y');
 
-            if (! $screenedInWindow) {
-                $notifications[] = ['key' => 'window-closing', 'icon' => 'clock', 'tone' => 'amber', 'text' => __('The M-CHAT-R can only be used until :date (:max months). :name has not been screened yet.', ['date' => $instrument->eligibilityWindowFor($child)['until']->format('j M Y'), 'max' => $instrument->max_age_months, 'name' => $child->display_name]), 'action' => __('Start screening'), 'url' => route('screening.create')];
-            }
+            $notifications[] = ['key' => 'window-closing', 'icon' => 'clock', 'tone' => 'amber', 'text' => $instrument->code === InstrumentVersion::AQ_CHILD
+                ? __('The AQ-Child can only be used until :date. :name has not been screened with it yet.', ['date' => $until, 'name' => $child->display_name])
+                : __('The M-CHAT-R can only be used until :date (:max months). :name has not been screened yet.', ['date' => $until, 'max' => $instrument->max_age_months, 'name' => $child->display_name]), 'action' => __('Start screening'), 'url' => route('screening.create')];
         }
 
         if ($draft !== null) {
-            $notifications[] = ['key' => 'draft', 'icon' => 'pause-circle', 'tone' => 'amber', 'text' => __('You have an unfinished screening (:done answered). Your answers are saved.', ['done' => $draft->responses_count]), 'action' => __('Continue'), 'url' => route('screening.show', $draft)];
+            $notifications[] = ['key' => 'draft', 'icon' => 'pause-circle', 'tone' => 'amber', 'text' => __('You have an unfinished :instrument screening (:done answered). Your answers are saved.', ['instrument' => $draft->instrumentVersion->shortName(), 'done' => $draft->responses_count]), 'action' => __('Continue'), 'url' => route('screening.show', $draft)];
+        }
+
+        if ($latestAq?->reachedAqCutOff() && ! $child->appointments()->where('created_at', '>=', $latestAq->completed_at)->exists()) {
+            $notifications[] = ['key' => 'aq-share', 'icon' => 'user-circle', 'tone' => 'rose', 'text' => __('The last AQ-Child result reached the cut-off. Please share it with a doctor; it is not a diagnosis.'), 'action' => __('View result'), 'url' => route('assessments.show', $latestAq)];
         }
 
         if ($latest?->awaitsFollowup()) {
@@ -114,10 +123,10 @@ class NextStepNotices
                 : ['key' => 'rescreen-later', 'icon' => 'calendar', 'tone' => 'zinc', 'text' => __('A repeat screening is recommended after :name turns 24 months (:date).', ['name' => $child->display_name, 'date' => $dueDate->format('j M Y')]), 'action' => null, 'url' => null];
         }
 
-        if ($latest === null && $draft === null && $instrument !== null) {
-            $notifications[] = $instrument->acceptsAge($ageInMonths)
-                ? ['key' => 'first-screening', 'icon' => 'clipboard-document-check', 'tone' => 'teal', 'text' => __(':name is in the M-CHAT-R age range. You can complete the first screening now.', ['name' => $child->display_name]), 'action' => __('Start screening'), 'url' => route('screening.create')]
-                : ['key' => 'not-eligible', 'icon' => 'information-circle', 'tone' => 'zinc', 'text' => __('The M-CHAT-R is for children aged :min–:max months; :name is :age months old. You can still record observations.', ['min' => $instrument->min_age_months, 'max' => $instrument->max_age_months, 'name' => $child->display_name, 'age' => $ageInMonths]), 'action' => null, 'url' => null];
+        if ($draft === null && $instrument !== null && $latestForInstrument === null) {
+            $notifications[] = ['key' => 'first-screening', 'icon' => 'clipboard-document-check', 'tone' => 'teal', 'text' => __(':name is in the :instrument age range. You can complete the first :instrument screening now.', ['name' => $child->display_name, 'instrument' => $instrument->shortName()]), 'action' => __('Start screening'), 'url' => route('screening.create')];
+        } elseif ($draft === null && $instrument === null && $latest === null && $latestAq === null) {
+            $notifications[] = ['key' => 'not-eligible', 'icon' => 'information-circle', 'tone' => 'zinc', 'text' => $instruments->unavailableMessage($child, $ageInMonths), 'action' => null, 'url' => null];
         }
 
         if ($newObservations > 0) {

@@ -6,16 +6,17 @@ use App\Enums\VersionStatus;
 use App\Models\AuditLog;
 use App\Models\InstrumentVersion;
 use App\Models\User;
-use App\Support\Mchat;
+use App\Services\Screening\InstrumentVersionValidator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class ActivateInstrumentVersion
 {
+    public function __construct(private InstrumentVersionValidator $validator) {}
+
     /**
-     * Publish a draft instrument version and retire the previously active one.
-     *
-     * @throws ValidationException
+     * Activate a draft version after validating it, retiring the version it replaces
+     * (same instrument and language).
      */
     public function handle(InstrumentVersion $draft, User $admin): void
     {
@@ -23,12 +24,10 @@ class ActivateInstrumentVersion
             throw ValidationException::withMessages(['version' => __('Only draft versions can be activated.')]);
         }
 
-        $itemNumbers = $draft->items()->pluck('item_number')->sort()->values()->all();
+        $problems = $this->validator->problems($draft);
 
-        if ($itemNumbers !== range(1, Mchat::ITEM_COUNT)) {
-            throw ValidationException::withMessages([
-                'version' => __('The instrument must contain items 1 to :count exactly once, in order.', ['count' => Mchat::ITEM_COUNT]),
-            ]);
+        if ($problems !== []) {
+            throw ValidationException::withMessages(['version' => $problems]);
         }
 
         DB::transaction(function () use ($draft, $admin): void {

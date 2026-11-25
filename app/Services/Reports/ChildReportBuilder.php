@@ -37,7 +37,7 @@ class ChildReportBuilder
     /**
      * Build the report data.
      *
-     * @return array{reference: string, periodLabel: string, relationship: string, child: ChildProfile, ageInMonths: int, generatedAt: CarbonInterface, generatedBy: User, since: CarbonInterface|null, assessments: Collection<int, Assessment>, followupStatuses: array<int, array{label: string, tone: string, description: string}>, includeAnswers: bool, appointments: Collection<int, Appointment>, observations: Collection<int, ObservationReport>, includeObservations: bool, instrument: InstrumentVersion|null}
+     * @return array{reference: string, periodLabel: string, relationship: string, child: ChildProfile, ageInMonths: int, generatedAt: CarbonInterface, generatedBy: User, since: CarbonInterface|null, assessments: Collection<int, Assessment>, followupStatuses: array<int, array{label: string, tone: string, description: string}>, includeAnswers: bool, appointments: Collection<int, Appointment>, observations: Collection<int, ObservationReport>, includeObservations: bool, instrument: InstrumentVersion|null, instrumentsUsed: Collection<int, InstrumentVersion>, hasAqChild: bool, hasMchat: bool}
      */
     public function build(ChildProfile $child, User $parent, string $period = 'all', bool $includeAnswers = true, bool $includeObservations = true): array
     {
@@ -46,7 +46,7 @@ class ChildReportBuilder
 
         $assessments = $child->assessments()
             ->completed()
-            ->with(['completedBy', 'responses.checklistItem', 'followupResult.itemResults.checklistItem'])
+            ->with(['completedBy', 'instrumentVersion', 'responses.checklistItem', 'followupResult.itemResults.checklistItem'])
             ->latest('completed_at')
             ->get();
 
@@ -78,6 +78,10 @@ class ChildReportBuilder
             'observations' => $observations,
             'includeObservations' => $includeObservations,
             'instrument' => $assessments->first()->instrumentVersion ?? InstrumentVersion::active(),
+            // Every instrument version used, so the report names each one and its own notes.
+            'instrumentsUsed' => $assessments->pluck('instrumentVersion')->unique('id')->values(),
+            'hasAqChild' => $assessments->contains(fn (Assessment $assessment): bool => $assessment->isAqChild()),
+            'hasMchat' => $assessments->contains(fn (Assessment $assessment): bool => ! $assessment->isAqChild()),
         ];
     }
 

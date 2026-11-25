@@ -9,20 +9,25 @@ use App\Models\Assessment;
 use App\Models\AssessmentResponse;
 use App\Models\AuditLog;
 use App\Models\ChecklistItem;
+use App\Models\InstrumentVersion;
 use App\Models\Rule;
 use App\Models\RuleSet;
 use App\Models\User;
 use App\Services\Inference\RuleEngine;
+use App\Services\Screening\LikertScorer;
 use App\Services\Screening\MchatScorer;
+use App\Support\AqChild;
 use App\Support\Mchat;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use InvalidArgumentException;
 
 class CompleteScreening
 {
     public function __construct(
         private MchatScorer $scorer,
         private RuleEngine $engine,
+        private LikertScorer $likertScorer,
     ) {}
 
     /**
@@ -49,6 +54,10 @@ class CompleteScreening
 
             if (! $instrument->acceptsAge($ageInMonths)) {
                 throw ValidationException::withMessages(['answers' => StartScreening::ineligibleMessage($instrument, $child, $ageInMonths)]);
+            }
+
+            if ($instrument->usesLikert()) {
+                return $this->completeLikert($parent, $assessment, $instrument, $ageInMonths);
             }
 
             $ruleSet = RuleSet::active();
@@ -116,8 +125,10 @@ class CompleteScreening
                     ])->values()->all(),
                     'failed_items' => $score->failedItemNumbers,
                     'instrument' => [
+                        'code' => $instrument->code,
                         'name' => $instrument->name,
                         'version_label' => $instrument->version_label,
+                        'language' => $instrument->language,
                         'copyright_notice' => $instrument->copyright_notice,
                     ],
                     'rule_set' => [
@@ -131,5 +142,73 @@ class CompleteScreening
 
             return $assessment;
         });
+    }
+
+    /**
+     * Submit an AQ-Child screening: sum the item scores and compare the total with the
+     * version's configured cut-off. It has no risk level, outcome or Follow-Up, and is never
+     * combined with an M-CHAT-R result.
+     *
+     * @throws ValidationException
+     */
+    private function completeLikert(User $parent, Assessment $assessment, InstrumentVersion $instrument, int $ageInMonths): Assessment
+    {
+        $cutOff = $instrument->cutOffScore();
+
+        if ($cutOff === null) {
+            throw ValidationException::withMessages(['answers' => __('This questionnaire cannot be scored because its cut-off has not been configured.')]);
+        }
+
+        $items = $instrument->items()->get();
+        $responses = $assessment->responses()->get()->keyBy('checklist_item_id');
+        $unanswered = $items->reject(fn (ChecklistItem $item): bool => $responses->get($item->id)?->likert_answer !== null);
+
+        if ($unanswered->isNotEmpty()) {
+            throw ValidationException::withMessages([
+                'answers' => __('Please answer every question before submitting. Unanswered: :items.', ['items' => $unanswered->pluck('item_number')->implode(', ')]),
+            ]);
+        }
+
+        try {
+            $score = $this->likertScorer->score($items, $responses->map(fn (AssessmentResponse $response) => $response->likert_answer)->all());
+        } catch (InvalidArgumentException) {
+            throw ValidationException::withMessages(['answers' => __('This questionnaire cannot be scored because its scoring key is incomplete.')]);
+        }
+
+        foreach ($responses as $itemId => $response) {
+            $response->update(['item_score' => $score->scoreByItemId[$itemId]]);
+        }
+
+        $atOrAboveCutOff = $score->totalScore >= $cutOff;
+
+        $assessment->update([
+            'status' => AssessmentStatus::Completed,
+            'completed_by_user_id' => $parent->id,
+            'scoring_algorithm_version' => AqChild::SCORING_ALGORITHM_VERSION,
+            'child_age_months' => $ageInMonths,
+            'total_score' => $score->totalScore,
+            'completed_at' => now(),
+            'result_snapshot' => [
+                'aq' => [
+                    'total_score' => $score->totalScore,
+                    'max_score' => $instrument->maxScore(),
+                    'cut_off' => $cutOff,
+                    'at_or_above_cut_off' => $atOrAboveCutOff,
+                    'cut_off_source' => $instrument->scoring_config['source'] ?? null,
+                ],
+                'instrument' => [
+                    'code' => $instrument->code,
+                    'name' => $instrument->name,
+                    'version_label' => $instrument->version_label,
+                    'language' => $instrument->language,
+                    'copyright_notice' => $instrument->copyright_notice,
+                    'source_reference' => $instrument->source_reference,
+                ],
+            ],
+        ]);
+
+        AuditLog::record('assessment.completed', $assessment, $assessment->child_profile_id, ['instrument' => $instrument->code, 'at_or_above_cut_off' => $atOrAboveCutOff], $parent);
+
+        return $assessment;
     }
 }

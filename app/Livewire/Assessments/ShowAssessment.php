@@ -48,11 +48,12 @@ class ShowAssessment extends Component
 
         $completedAt = $assessment->completed_at ?? now();
 
-        return view('livewire.assessments.show-assessment', [
+        $shared = [
             'assessment' => $assessment,
-            'followup' => $assessment->followupResult,
+            // Scores are only ever compared with an earlier screening on the same instrument.
             'previous' => $assessment->child->assessments()
                 ->completed()
+                ->whereHas('instrumentVersion', fn ($query) => $query->where('code', $assessment->instrumentVersion->code))
                 ->where('completed_at', '<', $completedAt)
                 ->latest('completed_at')
                 ->first(),
@@ -61,6 +62,15 @@ class ShowAssessment extends Component
                 ->latest('observed_on')
                 ->get(),
             'observationWindowDays' => self::OBSERVATION_WINDOW_DAYS,
+        ];
+
+        if ($assessment->isAqChild()) {
+            return view('livewire.assessments.show-aq-child', $shared);
+        }
+
+        return view('livewire.assessments.show-assessment', [
+            ...$shared,
+            'followup' => $assessment->followupResult,
             'canRecordFollowup' => auth()->user()?->can('recordFollowup', $assessment) ?? false,
             'followupStatus' => $tracker->statusFor($assessment),
         ]);

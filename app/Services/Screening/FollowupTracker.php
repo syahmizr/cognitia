@@ -22,6 +22,14 @@ class FollowupTracker
      */
     public function statusFor(Assessment $assessment): array
     {
+        // The AQ-Child has no Follow-Up interview and no referral rules; it only reports
+        // whether the total reached the cut-off, as its result page explains.
+        if ($assessment->isAqChild()) {
+            return $assessment->reachedAqCutOff()
+                ? ['label' => __('Share the result with a doctor'), 'tone' => 'amber', 'description' => __('The total reached the AQ-Child cut-off. The AQ-Child has no Follow-Up interview; talk to a doctor or qualified professional about the result.'), 'type' => null, 'appointment' => null]
+                : ['label' => __('No Follow-Up interview'), 'tone' => 'green', 'description' => __('The AQ-Child has no Follow-Up interview. If you are still concerned, talk to a qualified professional.'), 'type' => null, 'appointment' => null];
+        }
+
         $outcome = $assessment->finalOutcome();
 
         if ($outcome === ScreeningOutcome::FollowupRequired) {

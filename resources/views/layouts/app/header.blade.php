@@ -13,7 +13,7 @@
         $sections = [
             ['label' => __('Home'), 'icon' => 'home', 'tone' => 'home', 'url' => route('dashboard'), 'active' => request()->routeIs('dashboard'), 'tabs' => []],
             ['label' => __('Screening'), 'tone' => 'screen', 'icon' => 'clipboard-document-check', 'url' => route('screening.create'), 'active' => request()->routeIs('screening.*', 'assessments.*', 'support.*'), 'tabs' => [
-                ['label' => __('M-CHAT-R screening'), 'icon' => 'clipboard-document-check', 'url' => route('screening.create'), 'active' => request()->routeIs('screening.*')],
+                ['label' => __('Start a screening'), 'icon' => 'clipboard-document-check', 'url' => route('screening.create'), 'active' => request()->routeIs('screening.*')],
                 ['label' => __('Results'), 'icon' => 'chart-bar', 'url' => route('assessments.index'), 'active' => request()->routeIs('assessments.*')],
                 ['label' => __('Find support'), 'icon' => 'map-pin', 'url' => route('support.index'), 'active' => request()->routeIs('support.*')],
             ]],

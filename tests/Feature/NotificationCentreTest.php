@@ -11,7 +11,7 @@ test('a parent sees their next steps in the notification centre', function () {
     draftScreening($parent, $child, [], 3);
 
     Livewire::actingAs($parent)->test(NotificationCentre::class)
-        ->assertSee('You have an unfinished screening (3 answered). Your answers are saved.')
+        ->assertSee('You have an unfinished M-CHAT-R screening (3 answered). Your answers are saved.')
         ->assertSee(route('screening.show', $child->assessments()->first()), false);
 });
 

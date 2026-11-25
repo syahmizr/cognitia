@@ -22,7 +22,7 @@ class CreateInstrumentDraft
             $draft->save();
 
             $source->items->each(fn (ChecklistItem $item) => $draft->items()->create(
-                $item->only(['item_number', 'question_text', 'example_text', 'risk_answer']),
+                $item->only(['item_number', 'source_item_number', 'question_text', 'example_text', 'risk_answer', 'scoring_direction']),
             ));
 
             AuditLog::record('instrument.draft_created', $draft, metadata: ['source' => $source->version_label], actor: $admin);

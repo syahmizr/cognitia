@@ -28,7 +28,7 @@ use LogicException;
  * @property RiskLevel|null $risk_level
  * @property ScreeningOutcome|null $outcome
  * @property int|null $recommendation_id
- * @property array{recommendation: array{title: string, explanation: string, recommendation_text: string}, fired_rules: array<int, array{code: string, name: string, statement: string, explanation: string, source_reference: string|null}>, failed_items: array<int, int>, instrument: array{name: string, version_label: string, copyright_notice: string}, rule_set: array{name: string, version_label: string}}|null $result_snapshot
+ * @property array{recommendation: array{title: string, explanation: string, recommendation_text: string}, fired_rules: array<int, array{code: string, name: string, statement: string, explanation: string, source_reference: string|null}>, failed_items: array<int, int>, instrument: array{code?: string, name: string, version_label: string, language?: string, copyright_notice: string}, rule_set: array{name: string, version_label: string}}|array{aq: array{total_score: int, max_score: int, cut_off: int, at_or_above_cut_off: bool, cut_off_source: string|null}, instrument: array{code: string, name: string, version_label: string, language: string, copyright_notice: string, source_reference: string|null}}|null $result_snapshot
  * @property Carbon|null $started_at
  * @property Carbon|null $completed_at
  * @property Carbon|null $created_at
@@ -130,6 +130,38 @@ class Assessment extends Model
         return $this->isCompleted()
             && $this->outcome === ScreeningOutcome::FollowupRequired
             && ! $this->followupResult()->exists();
+    }
+
+    /**
+     * Whether this is an AQ-Child screening (scored against a cut-off, with no risk level).
+     */
+    public function isAqChild(): bool
+    {
+        return $this->instrumentVersion->code === InstrumentVersion::AQ_CHILD;
+    }
+
+    /**
+     * The highest score the instrument used could give, for showing "4/20" or "58/123".
+     */
+    public function maxScore(): int
+    {
+        return (int) ($this->result_snapshot['aq']['max_score'] ?? ($this->isAqChild() ? $this->instrumentVersion->maxScore() : 20));
+    }
+
+    /**
+     * For a completed AQ-Child screening, whether the total reached the cut-off; null otherwise.
+     */
+    public function reachedAqCutOff(): ?bool
+    {
+        return isset($this->result_snapshot['aq']) ? (bool) $this->result_snapshot['aq']['at_or_above_cut_off'] : null;
+    }
+
+    /**
+     * The questionnaire language the screening was answered in.
+     */
+    public function questionnaireLanguage(): string
+    {
+        return $this->result_snapshot['instrument']['language'] ?? $this->instrumentVersion->language;
     }
 
     /**

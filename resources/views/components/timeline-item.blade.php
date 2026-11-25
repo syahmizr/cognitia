@@ -16,7 +16,7 @@
     };
 
     $kindLabel = match ($entry['kind']) {
-        'screening' => __('M-CHAT-R screening'),
+        'screening' => __('Screening'),
         'followup' => __('Follow-Up interview'),
         'observation' => __('Observation'),
         'appointment' => __('Appointment'),

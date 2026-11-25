@@ -4,9 +4,11 @@ namespace App\Livewire\Admin;
 
 use App\Actions\KnowledgeBase\ActivateInstrumentVersion;
 use App\Enums\AnswerValue;
+use App\Enums\ScoringDirection;
 use App\Enums\VersionStatus;
 use App\Models\AuditLog;
 use App\Models\InstrumentVersion;
+use App\Services\Screening\InstrumentVersionValidator;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
@@ -25,6 +27,8 @@ class ShowInstrument extends Component
     public string $exampleText = '';
 
     public string $riskAnswer = '';
+
+    public string $scoringDirection = '';
 
     public string $instructions = '';
 
@@ -52,7 +56,8 @@ class ShowInstrument extends Component
         $this->editingItemId = $item->id;
         $this->questionText = $item->question_text;
         $this->exampleText = $item->example_text ?? '';
-        $this->riskAnswer = $item->risk_answer->value;
+        $this->riskAnswer = $item->risk_answer->value ?? '';
+        $this->scoringDirection = $item->scoring_direction->value ?? '';
 
         Flux::modal('edit-item')->show();
     }
@@ -66,10 +71,13 @@ class ShowInstrument extends Component
 
         abort_unless($this->instrumentVersion->isEditable(), 403, __('Published versions cannot be edited.'));
 
+        $isLikert = $this->instrumentVersion->usesLikert();
+
         $this->validate([
             'questionText' => ['required', 'string', 'max:1000'],
             'exampleText' => ['nullable', 'string', 'max:1000'],
-            'riskAnswer' => ['required', Rule::enum(AnswerValue::class)],
+            'riskAnswer' => $isLikert ? ['nullable'] : ['required', Rule::enum(AnswerValue::class)],
+            'scoringDirection' => $isLikert ? ['nullable', Rule::enum(ScoringDirection::class)] : ['nullable'],
         ]);
 
         $item = $this->instrumentVersion->items()->findOrFail($this->editingItemId);
@@ -77,7 +85,8 @@ class ShowInstrument extends Component
         $item->update([
             'question_text' => $this->questionText,
             'example_text' => $this->exampleText ?: null,
-            'risk_answer' => $this->riskAnswer,
+            'risk_answer' => $isLikert ? null : $this->riskAnswer,
+            'scoring_direction' => $isLikert ? ($this->scoringDirection ?: null) : null,
         ]);
 
         AuditLog::record('instrument.item_updated', $item, metadata: ['item_number' => $item->item_number]);
@@ -177,12 +186,16 @@ class ShowInstrument extends Component
      */
     public function render(): View
     {
+        $validator = app(InstrumentVersionValidator::class);
+
         $this->authorize('manage-knowledge-base');
 
         return view('livewire.admin.show-instrument', [
             'version' => $this->instrumentVersion,
             'items' => $this->instrumentVersion->items()->get(),
             'answerOptions' => AnswerValue::cases(),
+            'directionOptions' => ScoringDirection::cases(),
+            'problems' => $this->instrumentVersion->isEditable() ? $validator->problems($this->instrumentVersion) : [],
         ]);
     }
 }

@@ -25,6 +25,11 @@
         <div class="px-5 pt-6 sm:px-10 sm:pt-9">
             <h1 id="official-result" class="text-3xl text-ink sm:text-4xl">{{ __('Screening result') }}</h1>
             <p class="mt-2 text-ink-soft">{{ __(':name, :age months, completed :date.', ['name' => $assessment->child->display_name, 'age' => $assessment->child_age_months, 'date' => $assessment->completed_at?->translatedFormat('j M Y')]) }}</p>
+            <ul class="mt-3 flex flex-wrap gap-1.5">
+                <li><x-meta>M-CHAT-R/F</x-meta></li>
+                <li><x-meta>{{ $assessment->questionnaireLanguage() === 'en' ? __('English') : __('Bahasa Melayu') }}</x-meta></li>
+                <li><x-meta>{{ $snapshot['instrument']['version_label'] }}</x-meta></li>
+            </ul>
         </div>
 
         {{-- Meaning first: what the result says and what to do, before any number. --}}
@@ -196,7 +201,7 @@
                         <span class="w-6 shrink-0 font-display text-screen-ink tabular-nums">{{ $response->checklistItem->item_number }}</span>
                         <span class="min-w-0 flex-1">{{ $response->checklistItem->question_text }}</span>
                         <span class="flex shrink-0 flex-col items-end gap-1">
-                            <x-meta>{{ $response->answer->label() }}</x-meta>
+                            <x-meta>{{ $response->labelIn($assessment->questionnaireLanguage()) }}</x-meta>
                             @if ($response->is_risk)
                                 <x-status tone="med" :label="__('At risk (1)')" class="text-sm" />
                             @endif

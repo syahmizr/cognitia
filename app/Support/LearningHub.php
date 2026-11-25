@@ -145,6 +145,7 @@ final class LearningHub
             'cdc-milestones' => ['short' => 'CDC', 'publisher' => __('CDC: Learn the Signs. Act Early.'), 'title' => __('Milestones by age'), 'url' => 'https://www.cdc.gov/act-early/milestones/index.html', 'date' => '2026-05-16', 'kind' => 'reviewed'],
             'cdc-tracker' => ['short' => 'CDC', 'publisher' => __('CDC: Learn the Signs. Act Early.'), 'title' => __('Milestone Tracker app'), 'url' => 'https://www.cdc.gov/act-early/milestones-app/index.html', 'date' => null, 'kind' => 'none'],
             'mchat' => ['short' => 'M-CHAT-R/F', 'publisher' => __('Diana L. Robins, Deborah Fein and Marianne Barton'), 'title' => __('M-CHAT-R/F and its scoring algorithm (© 2009; Bahasa Melayu version, rev. 10 Aug 2018)'), 'url' => 'https://mchatscreen.com', 'date' => null, 'kind' => 'none'],
+            'aq-child-malay' => ['short' => 'MJMS', 'publisher' => __('Hashmi, Ah Gang, Sombuling, Md Nawi and Megat Ahmad, Universiti Malaysia Sabah'), 'title' => __('Psychometric properties and factor structure of the Malay autism spectrum quotient: children\'s version (Malaysian Journal of Medical Sciences, 2021)'), 'url' => 'https://doi.org/10.21315/mjms2021.28.6.11', 'date' => '2021-12-22', 'kind' => 'published'],
             'nasom' => ['short' => 'NASOM', 'publisher' => __('National Autism Society of Malaysia (NASOM)'), 'title' => __('Programmes and Learn the Signs'), 'url' => 'https://www.nasom.org.my/learn-the-signs/', 'date' => null, 'kind' => 'none'],
             'jkm-oku' => ['short' => 'JKM', 'publisher' => __('Jabatan Kebajikan Masyarakat (JKM)'), 'title' => __('Pendaftaran Orang Kurang Upaya (OKU)'), 'url' => 'https://www.jkm.gov.my/main/article/pendaftaran-orang-kurang-upaya-oku', 'date' => '2021-05-03', 'kind' => 'updated'],
             'jkm-pdk' => ['short' => 'JKM', 'publisher' => __('Jabatan Kebajikan Masyarakat (JKM)'), 'title' => __('Program Pemulihan Dalam Komuniti (PDK)'), 'url' => 'https://www.jkm.gov.my/main/article/program-pemulihan-dalam-komuniti-pdk', 'date' => '2025-05-20', 'kind' => 'updated'],
@@ -454,7 +455,7 @@ final class LearningHub
                 'scene' => 'writing-notes',
                 'title' => __('Understanding screening'),
                 'short' => __('Screening'),
-                'summary' => __('What screening is, the M-CHAT-R/F, who it is for, and what the results mean.'),
+                'summary' => __('What screening is, the M-CHAT-R/F and the AQ-Child, who they are for, and what the results mean.'),
                 'art' => 'clipboard-check',
                 'tint' => 'bg-screen-soft',
                 'ink' => 'text-screen-ink',
@@ -479,6 +480,16 @@ final class LearningHub
                     ['id' => 'mchat', 'title' => __('The M-CHAT-R/F'), 'summary' => __('A parent-report screening tool for toddlers aged 16 to 30 months.'), 'sources' => ['mchat'], 'blocks' => [
                         ['text', __('Cognitia uses the Modified Checklist for Autism in Toddlers, Revised, with Follow-Up (M-CHAT-R/F), developed by Diana L. Robins, Deborah Fein and Marianne Barton (© 2009). It is a parent-report screening tool for children aged 16 to 30 months, with 20 Yes/No questions about the child\'s usual behaviour.')],
                         ['text', __('The M-CHAT-R is validated only for children aged 16 to 30 months. Outside that age Cognitia does not produce a screening result, but you can still record observations and speak to a healthcare professional.')],
+                        ['text', __('Cognitia offers the official M-CHAT-R in Bahasa Melayu and in English. Both have the same 20 questions in the same order and are scored the same way. You choose the language before you start, and it stays the same until you submit.')],
+                    ]],
+                    ['id' => 'aq-child', 'title' => __('The Malay AQ-Child'), 'summary' => __('A separate parent questionnaire, studied in Malaysia with children aged 6 to 12 years.'), 'sources' => ['aq-child-malay'], 'blocks' => [
+                        ['text', __('The Autism Spectrum Quotient: Children\'s Version (AQ-Child) is a separate parent-report questionnaire. Its Malay version was studied by researchers at Universiti Malaysia Sabah with the parents of 700 children aged 6 to 12 years in Kota Kinabalu. The validated Malay version has 41 statements, and for each one the parent chooses how much they agree.')],
+                        ['compare', [
+                            ['M-CHAT-R/F', __('For toddlers aged 16 to 30 months. 20 Yes/No questions, with a Follow-Up interview for some results.'), 'clipboard-document-check', 'screening'],
+                            ['AQ-Child', __('For children aged 6 to 12 years. 41 statements, each answered on a four-point agreement scale.'), 'book-open', 'observation'],
+                        ]],
+                        ['text', __('The two questionnaires are for different ages and are scored separately. Cognitia never combines their results.')],
+                        ['callout', __('The researchers note that the AQ-Child can be useful for screening but cannot replace a clinical diagnosis. If you are worried about your child, talk to a doctor whatever the result.')],
                     ]],
                     ['id' => 'questionnaire', 'title' => __('What the questionnaire is like'), 'summary' => __('About 5 minutes, 20 Yes/No questions about how your child usually behaves.'), 'sources' => ['mchat', 'cognitia'], 'blocks' => [
                         ['text', __('About 5 minutes. There are 20 Yes/No questions about how your child usually behaves. Your answers are saved as you go, so you can stop and continue later.')],

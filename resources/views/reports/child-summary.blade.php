@@ -90,7 +90,8 @@
             <tr>
                 <td style="width: 70%;">
                     {{ __('Preliminary screening support only. This report is not a diagnosis.') }}
-                    @if ($instrument) {{ __('M-CHAT-R/F') }} {{ $instrument->copyright_notice }}.@endif
+                    @if ($hasMchat || ($instrument && ! $hasAqChild)) {{ __('M-CHAT-R/F') }} © 2009 Robins, Fein & Barton.@endif
+                    @if ($hasAqChild) AQ-Child ©BA-SBC-SW-CA.@endif
                     <br>{{ __('Generated :date · Ref. :ref', ['date' => $generatedAt->translatedFormat('j F Y, g:i a'), 'ref' => $reference]) }}
                 </td>
                 {{-- "Page X of Y" is stamped here by ChildReportBuilder::pdf() --}}
@@ -125,10 +126,16 @@
         <tr><th>{{ __('Reference number') }}</th><td>{{ $reference }}</td></tr>
         <tr><th>{{ __('Date generated') }}</th><td>{{ $generatedAt->translatedFormat('j F Y, g:i a') }}</td></tr>
         <tr><th>{{ __('Prepared by') }}</th><td>{{ $generatedBy->name }} ({{ $relationship }}, {{ __('primary carer and account holder') }})</td></tr>
-        <tr><th>{{ __('Screening instrument') }}</th><td>{{ $instrument ? $instrument->name.' · '.$instrument->version_label : __('Not available') }}</td></tr>
+        <tr><th>{{ __('Screening instrument') }}</th><td>
+            @forelse ($instrumentsUsed as $used)
+                {{ $used->name }} · {{ $used->version_label }} · {{ $used->languageName() }}@if (! $loop->last)<br>@endif
+            @empty
+                {{ $instrument ? $instrument->name.' · '.$instrument->version_label : __('Not available') }}
+            @endforelse
+        </td></tr>
         <tr><th>{{ __('Observation period') }}</th><td>{{ $includeObservations ? $periodLabel : __('Observations not included') }}</td></tr>
         <tr><th>{{ __('Contents') }}</th><td>
-            {{ trans_choice(':count M-CHAT-R screening|:count M-CHAT-R screenings', $assessments->count()) }};
+            {{ trans_choice(':count screening|:count screenings', $assessments->count()) }};
             {{ trans_choice(':count appointment|:count appointments', $appointments->count()) }}@if ($includeObservations);
             {{ trans_choice(':count observation|:count observations', $observations->count()) }}@endif.
         </td></tr>
@@ -137,12 +144,13 @@
     <div class="notice">
         <span class="label">{{ __('Note to the professional.') }}</span>
         {{ __('Cognitia is a rule-based screening support system. M-CHAT-R results were produced from the parent\'s answers using the published M-CHAT-R/F scoring algorithm (Robins, Fein & Barton, 2009), reproduced with the authors\' permission. Observations are supplementary records written independently by the persons named; they are not part of the M-CHAT-R and were never added to its score. The source of every record is stated. Nothing in this report constitutes a diagnosis.') }}
+        @if ($hasAqChild) {{ __('AQ-Child results were produced from the parent\'s answers to the 41-item Malay AQ-Child (item set and cut-off from Hashmi et al., 2021), scoring each item 0 to 3 in the direction of the original AQ-Child scoring key (Autism Research Centre, 2008). They are never combined with M-CHAT-R results.') }}@endif
     </div>
 
     {{-- C. Summary of findings --}}
     <h2>{{ __('C. Summary of findings') }}</h2>
     @if ($assessments->isEmpty())
-        <p class="muted">{{ __('No M-CHAT-R screening has been completed.') }}</p>
+        <p class="muted">{{ __('No screening has been completed.') }}</p>
     @else
         <table class="compact">
             <thead>
@@ -160,28 +168,71 @@
                     <tr>
                         <td class="nowrap">{{ $assessment->completed_at?->translatedFormat('j M Y') }}</td>
                         <td class="nowrap">{{ __(':age mo', ['age' => $assessment->child_age_months]) }}</td>
-                        <td class="nowrap">{{ $assessment->total_score }} / 20</td>
-                        <td><span class="label">{{ $assessment->risk_level?->label() }}</span></td>
-                        <td>{{ $assessment->finalOutcome()?->label() }}</td>
-                        <td>{{ $followupStatuses[$assessment->id]['label'] }}</td>
+                        <td class="nowrap">{{ $assessment->instrumentVersion->shortName() }} · {{ $assessment->total_score }} / {{ $assessment->maxScore() }}</td>
+                        @if ($assessment->isAqChild())
+                            <td><span class="label">{{ $assessment->reachedAqCutOff() ? __('At or above the cut-off') : __('Below the cut-off') }}</span></td>
+                            <td>{{ __('Cut-off :n', ['n' => $assessment->result_snapshot['aq']['cut_off']]) }}</td>
+                            <td>{{ __('Not applicable') }}</td>
+                        @else
+                            <td><span class="label">{{ $assessment->risk_level?->label() }}</span></td>
+                            <td>{{ $assessment->finalOutcome()?->label() }}</td>
+                            <td>{{ $followupStatuses[$assessment->id]['label'] }}</td>
+                        @endif
                     </tr>
                 @endforeach
             </tbody>
         </table>
-        <p class="muted" style="font-size: 7.5pt;">{{ __('Score bands (M-CHAT-R/F algorithm): 0–2 low risk; 3–7 medium risk (Follow-Up interview required; 2 or more items failed at Follow-Up = screen positive); 8–20 high risk (refer for diagnostic evaluation).') }}</p>
+        @if ($hasMchat)
+            <p class="muted" style="font-size: 7.5pt;">{{ __('Score bands (M-CHAT-R/F algorithm): 0–2 low risk; 3–7 medium risk (Follow-Up interview required; 2 or more items failed at Follow-Up = screen positive); 8–20 high risk (refer for diagnostic evaluation).') }}</p>
+        @endif
+        @if ($hasAqChild)
+            <p class="muted" style="font-size: 7.5pt;">{{ __('AQ-Child (Malay, 41 items): total 0–123; 63 or more reaches the cut-off reported by Hashmi et al. (2021). It has no Follow-Up interview and is not a diagnosis.') }}</p>
+        @endif
     @endif
 
     {{-- D. Screening details --}}
     @if ($assessments->isNotEmpty())
-        <h2>{{ __('D. M-CHAT-R screening details') }}</h2>
+        <h2>{{ __('D. Screening details') }}</h2>
 
         @foreach ($assessments as $assessment)
             @php($snapshot = $assessment->result_snapshot)
+            @if ($assessment->isAqChild())
+                <div class="record long">
+                    <div class="source"><strong>{{ __('Source:') }}</strong> {{ __('Malay AQ-Child (41 items) · parent report, completed by :name (parent)', ['name' => $assessment->completedBy?->name ?? __('former account')]) }}</div>
+                    <div class="record-title">D{{ $loop->iteration }}. {{ __('Screening of :date (age :age months)', ['date' => $assessment->completed_at?->translatedFormat('j F Y'), 'age' => $assessment->child_age_months]) }}</div>
+                    <table class="kv compact">
+                        <tr><th>{{ __('Instrument') }}</th><td>{{ $snapshot['instrument']['name'] }} · {{ $snapshot['instrument']['version_label'] }} · {{ __('Bahasa Melayu') }}</td></tr>
+                        <tr><th>{{ __('Total score') }}</th><td>{{ $assessment->total_score }} / {{ $assessment->maxScore() }} · <span class="label">{{ $assessment->reachedAqCutOff() ? __('At or above the cut-off') : __('Below the cut-off') }}</span></td></tr>
+                        <tr><th>{{ __('Cut-off') }}</th><td>{{ $snapshot['aq']['cut_off'] }} ({{ $snapshot['aq']['cut_off_source'] }})</td></tr>
+                        <tr><th>{{ __('Scoring') }}</th><td>{{ $assessment->scoring_algorithm_version }}. {{ __('Not combined with any M-CHAT-R result or observation.') }}</td></tr>
+                    </table>
+                    @if ($includeAnswers)
+                        <table class="compact">
+                            <thead>
+                                <tr><th style="width: 5%;">{{ __('No.') }}</th><th style="width: 8%;" class="center nowrap">{{ __('Original item') }}</th><th>{{ __('Item (as presented to the parent)') }}</th><th style="width: 16%;" class="center">{{ __('Answer') }}</th><th style="width: 8%;" class="center">{{ __('Score') }}</th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($assessment->responses->sortBy('checklistItem.item_number') as $response)
+                                    <tr>
+                                        <td class="center">{{ $response->checklistItem->item_number }}</td>
+                                        <td class="center">{{ $response->checklistItem->originalNumber() }}</td>
+                                        <td>{{ $response->checklistItem->question_text }}</td>
+                                        <td class="center">{{ $response->labelIn('ms') }}</td>
+                                        <td class="center">{{ $response->item_score }}</td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    @endif
+                </div>
+                @continue
+            @endif
             <div class="record long">
                 <div class="source"><strong>{{ __('Source:') }}</strong> {{ __('Official M-CHAT-R · parent report, completed by :name (parent)', ['name' => $assessment->completedBy?->name ?? __('former account')]) }}</div>
                 <div class="record-title">D{{ $loop->iteration }}. {{ __('Screening of :date (age :age months)', ['date' => $assessment->completed_at?->translatedFormat('j F Y'), 'age' => $assessment->child_age_months]) }}</div>
 
                 <table class="kv compact">
+                    <tr><th>{{ __('Questionnaire language') }}</th><td>{{ $assessment->questionnaireLanguage() === 'en' ? __('English') : __('Bahasa Melayu') }} · {{ $snapshot['instrument']['version_label'] }}</td></tr>
                     <tr><th>{{ __('Total score') }}</th><td>{{ $assessment->total_score }} / 20 · <span class="label">{{ $assessment->risk_level?->label() }}</span></td></tr>
                     <tr><th>{{ __('Items with at-risk response') }}</th><td>{{ $snapshot['failed_items'] === [] ? __('None') : implode(', ', $snapshot['failed_items']) }}</td></tr>
                     <tr><th>{{ __('Interpretation') }}</th><td>{{ $snapshot['recommendation']['explanation'] }} {{ $assessment->outcome?->label() }}.</td></tr>
@@ -219,7 +270,7 @@
                                 <tr>
                                     <td class="center">{{ $response->checklistItem->item_number }}</td>
                                     <td>{{ $response->checklistItem->question_text }}</td>
-                                    <td class="center">{{ $response->answer->label() }}</td>
+                                    <td class="center">{{ $response->labelIn($assessment->questionnaireLanguage()) }}</td>
                                     <td class="tick">{{ $response->is_risk ? '✓' : '—' }}</td>
                                 </tr>
                             @endforeach
@@ -257,7 +308,7 @@
     {{-- F. Observations --}}
     @if ($includeObservations)
         <h2>{{ __('F. Observations by persons who know the child') }}</h2>
-        <p style="font-size: 8pt;">{{ __('Each observation below was written independently by the person named and is reproduced as submitted. Observations are supplementary context only; they are not part of the M-CHAT-R and were not used in any score.') }}</p>
+        <p style="font-size: 8pt;">{{ __('Each observation below was written independently by the person named and is reproduced as submitted. Observations are supplementary context only; they are not part of the M-CHAT-R or the AQ-Child and were not used in any score.') }}</p>
 
         @forelse ($observations as $report)
             <div class="record">
@@ -305,7 +356,7 @@
 
     <div class="notice" style="margin-top: 5mm;">
         <span class="label">{{ __('Important.') }}</span>
-        {{ __('This report supports, and does not replace, assessment by a qualified healthcare professional. The M-CHAT-R is validated for children aged 16 to 30 months. If the parent or a professional is concerned about the child\'s development, an assessment should be sought regardless of the screening result.') }}
+        {{ __('This report supports, and does not replace, assessment by a qualified healthcare professional. The M-CHAT-R is validated for children aged 16 to 30 months, and the Malay AQ-Child was studied in children aged 6 to 12 years. If the parent or a professional is concerned about the child\'s development, an assessment should be sought regardless of the screening result.') }}
     </div>
 
     <div class="end">— {{ __('END OF REPORT') }} · {{ $reference }} —</div>

@@ -7,6 +7,7 @@ use App\Enums\VersionStatus;
 use App\Models\InstrumentVersion;
 use App\Models\ObservationPrompt;
 use App\Models\RuleSet;
+use App\Support\AqChild;
 use App\Support\Mchat;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -29,6 +30,8 @@ class KnowledgeBaseSeeder extends Seeder
     {
         DB::transaction(function (): void {
             $this->seedInstrument();
+            $this->seedEnglishInstrument();
+            AqChild::seedDraft();
             $this->seedRuleSet();
             $this->seedObservationPrompts();
         });
@@ -77,6 +80,46 @@ class KnowledgeBaseSeeder extends Seeder
         ]);
 
         Mchat::seedOfficialItems($instrument);
+    }
+
+    /**
+     * Create the official English M-CHAT-R version and make it active alongside the Malay
+     * one. Both use the same rule set: the items, their order and the scoring are identical.
+     */
+    private function seedEnglishInstrument(): void
+    {
+        $exists = InstrumentVersion::query()
+            ->where('code', InstrumentVersion::MCHAT_R)
+            ->where('language', 'en')
+            ->where('version_label', Mchat::ENGLISH_VERSION_LABEL)
+            ->exists();
+
+        if ($exists) {
+            return;
+        }
+
+        $hasActiveEnglish = InstrumentVersion::query()
+            ->where('code', InstrumentVersion::MCHAT_R)
+            ->where('language', 'en')
+            ->where('status', VersionStatus::Active)
+            ->exists();
+
+        $instrument = InstrumentVersion::create([
+            'code' => InstrumentVersion::MCHAT_R,
+            'name' => 'Modified Checklist for Autism in Toddlers, Revised (M-CHAT-R)',
+            'language' => 'en',
+            'version_label' => Mchat::ENGLISH_VERSION_LABEL,
+            'copyright_notice' => Mchat::COPYRIGHT_NOTICE,
+            'instructions' => Mchat::ENGLISH_INSTRUCTIONS,
+            'permission_reference' => Mchat::PERMISSION_REFERENCE,
+            'source_reference' => 'Robins, D. L., Fein, D., & Barton, M. (2009). M-CHAT-R/F, English version, terminology update 4 March 2025, page 3.',
+            'min_age_months' => 16,
+            'max_age_months' => 30,
+            'status' => $hasActiveEnglish ? VersionStatus::Draft : VersionStatus::Active,
+            'activated_at' => $hasActiveEnglish ? null : now(),
+        ]);
+
+        Mchat::seedOfficialEnglishItems($instrument);
     }
 
     /**

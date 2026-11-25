@@ -11,12 +11,12 @@ use App\Livewire\Concerns\ResolvesLinkedChild;
 use App\Models\ChildInvitation;
 use App\Models\ChildMember;
 use App\Models\ChildProfile;
-use App\Models\InstrumentVersion;
 use App\Models\ObservationReport;
 use App\Models\User;
 use App\Services\History\DevelopmentalTimeline;
 use App\Services\Home\NextStep;
 use App\Services\Notifications\NextStepNotices;
+use App\Services\Screening\ScreeningInstruments;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Title;
@@ -89,8 +89,8 @@ class Dashboard extends Component
             ]);
         }
 
-        $instrument = InstrumentVersion::active();
         $ageInMonths = $child->ageInMonths();
+        $instrument = app(ScreeningInstruments::class)->activeForAge($ageInMonths);
 
         $data = [
             'membership' => $membership,
@@ -101,7 +101,7 @@ class Dashboard extends Component
         ];
 
         return $membership->isParent()
-            ? view('livewire.dashboard', [...$data, ...$this->parentData($child, $user, $instrument, $ageInMonths)])
+            ? view('livewire.dashboard', [...$data, ...$this->parentData($child, $user, $ageInMonths)])
             : view('livewire.dashboard', [...$data, ...$this->observerData($child, $user, $membership)]);
     }
 
@@ -111,16 +111,16 @@ class Dashboard extends Component
      *
      * @return array<string, mixed>
      */
-    private function parentData(ChildProfile $child, User $user, ?InstrumentVersion $instrument, int $ageInMonths): array
+    private function parentData(ChildProfile $child, User $user, int $ageInMonths): array
     {
         $notices = app(NextStepNotices::class);
-        $latest = $child->assessments()->completed()->with('followupResult')->latest('completed_at')->first();
-        $draft = $child->assessments()->inProgress()->withCount('responses')->first();
+        $latest = $child->assessments()->completed()->with(['followupResult', 'instrumentVersion'])->latest('completed_at')->first();
+        $draft = $child->assessments()->inProgress()->with('instrumentVersion')->withCount('responses')->first();
         $pendingInvitations = $child->invitations()->where('status', InvitationStatus::Pending)->where('expires_at', '>', now())->count();
 
-        $nextStep = app(NextStep::class)->for($child, $instrument, $ageInMonths, $latest, $draft, $instrument?->items()->count() ?? 20);
+        $nextStep = app(NextStep::class)->for($child, $ageInMonths, $draft);
 
-        $waiting = collect($notices->forParent($child, $instrument, $ageInMonths, $latest, $draft, $pendingInvitations, $notices->newObservationCount($child, $user)))
+        $waiting = collect($notices->forParent($child, $ageInMonths, $draft, $pendingInvitations, $notices->newObservationCount($child, $user)))
             ->reject(fn (array $notice): bool => in_array($notice['key'], $nextStep['replaces'], true))
             ->values()
             ->all();

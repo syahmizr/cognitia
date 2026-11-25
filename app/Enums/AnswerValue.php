@@ -17,4 +17,20 @@ enum AnswerValue: string
             self::No => 'Tidak',
         };
     }
+
+    /**
+     * The answer as worded in the given questionnaire language ("ms" or "en"), which can
+     * differ from the interface language.
+     */
+    public function labelIn(string $language): string
+    {
+        if ($language !== 'en') {
+            return $this->label();
+        }
+
+        return match ($this) {
+            self::Yes => 'Yes',
+            self::No => 'No',
+        };
+    }
 }

@@ -5,6 +5,7 @@ namespace App\Livewire\Screening;
 use App\Actions\Screening\CompleteScreening;
 use App\Actions\Screening\SaveScreeningAnswer;
 use App\Enums\AnswerValue;
+use App\Enums\LikertAnswer;
 use App\Livewire\Concerns\ResolvesLinkedChild;
 use App\Models\Assessment;
 use App\Models\AssessmentResponse;
@@ -21,7 +22,7 @@ use Livewire\Component;
  * One-question-at-a-time M-CHAT-R questionnaire. Every answer is saved to the
  * database immediately, so the parent can leave and resume later.
  */
-#[Title('M-CHAT-R screening')]
+#[Title('Screening')]
 class ScreeningQuestionnaire extends Component
 {
     use ResolvesLinkedChild;
@@ -72,11 +73,13 @@ class ScreeningQuestionnaire extends Component
         $this->authorize('continue', $assessment);
 
         $this->validate(['position' => ['integer', 'min:0', 'max:'.($this->items()->count() - 1)]]);
-        validator(['value' => $value], ['value' => ['required', Rule::enum(AnswerValue::class)]])->validate();
+
+        $format = $assessment->instrumentVersion->response_format;
+        validator(['value' => $value], ['value' => ['required', Rule::in(array_map(fn ($option) => $option->value, $format->options()))]])->validate();
 
         $item = $this->items()->get($this->position);
 
-        $saveScreeningAnswer->handle($assessment, $item->id, AnswerValue::from($value));
+        $saveScreeningAnswer->handle($assessment, $item->id, $format->parse($value));
 
         unset($this->answers);
 
@@ -163,7 +166,7 @@ class ScreeningQuestionnaire extends Component
     /**
      * Get the saved answers keyed by checklist item id.
      *
-     * @return array<int, AnswerValue>
+     * @return array<int, AnswerValue|LikertAnswer>
      */
     #[Computed]
     public function answers(): array
@@ -171,7 +174,8 @@ class ScreeningQuestionnaire extends Component
         return AssessmentResponse::query()
             ->where('assessment_id', $this->assessmentId)
             ->get()
-            ->mapWithKeys(fn (AssessmentResponse $response) => [$response->checklist_item_id => $response->answer])
+            ->filter(fn (AssessmentResponse $response): bool => $response->value() !== null)
+            ->mapWithKeys(fn (AssessmentResponse $response) => [$response->checklist_item_id => $response->value()])
             ->all();
     }
 
@@ -192,7 +196,7 @@ class ScreeningQuestionnaire extends Component
             'answers' => $answers,
             'current' => $items->get($this->position),
             'answeredCount' => count($answers),
-            'answerOptions' => AnswerValue::cases(),
+            'answerOptions' => $assessment->instrumentVersion->response_format->options(),
         ]);
     }
 }

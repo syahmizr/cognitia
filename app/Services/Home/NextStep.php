@@ -9,6 +9,7 @@ use App\Models\Assessment;
 use App\Models\ChildProfile;
 use App\Models\InstrumentVersion;
 use App\Services\Screening\FollowupTracker;
+use App\Services\Screening\ScreeningInstruments;
 
 /**
  * Chooses the one next step a parent sees on the home page, from current records only.
@@ -22,37 +23,50 @@ use App\Services\Screening\FollowupTracker;
  */
 class NextStep
 {
-    public function __construct(private readonly FollowupTracker $followups) {}
+    public function __construct(
+        private readonly FollowupTracker $followups,
+        private readonly ScreeningInstruments $instruments,
+    ) {}
 
     /**
-     * Pick the parent's next step.
+     * Pick the parent's next step from the child's age, the instrument that fits it, and the
+     * child's unfinished and completed screenings. M-CHAT-R/F Follow-Up and referral steps
+     * come only from M-CHAT-R results; an AQ-Child result never leads to them.
      *
      * @return NextStepData
      */
-    public function for(ChildProfile $child, ?InstrumentVersion $instrument, int $ageInMonths, ?Assessment $latest, ?Assessment $draft, int $itemCount): array
+    public function for(ChildProfile $child, int $ageInMonths, ?Assessment $draft): array
     {
         $name = $child->display_name;
 
         if ($draft !== null) {
+            $draftInstrument = $draft->instrumentVersion;
+            $itemCount = $draftInstrument->items()->count();
             $answered = (int) ($draft->responses_count ?? $draft->responses()->count());
+            $steps = [
+                ['label' => __('Answer the questions'), 'detail' => __(':done of :total answered', ['done' => $answered, 'total' => $itemCount]), 'state' => 'current'],
+                ['label' => __('See the result'), 'detail' => __('Straight after you submit'), 'state' => 'upcoming'],
+            ];
+
+            if (! $draftInstrument->usesLikert()) {
+                $steps[] = ['label' => __('Follow-up'), 'detail' => __('Only if the result needs one'), 'state' => 'upcoming'];
+            }
 
             return $this->step(
                 kind: 'continue',
-                title: __('Continue :name\'s screening', ['name' => $name]),
+                title: __('Continue :name\'s :instrument screening', ['name' => $name, 'instrument' => $draftInstrument->shortName()]),
                 text: __('Your answers are saved. Pick up where you left off.'),
                 action: __('Continue screening'),
                 url: route('screening.show', $draft),
                 illustration: 'clipboard-check',
                 tone: 'screening',
                 progress: ['done' => $answered, 'total' => $itemCount],
-                steps: [
-                    ['label' => __('Answer the questions'), 'detail' => __(':done of :total answered', ['done' => $answered, 'total' => $itemCount]), 'state' => 'current'],
-                    ['label' => __('See the result'), 'detail' => __('Straight after you submit'), 'state' => 'upcoming'],
-                    ['label' => __('Follow-up'), 'detail' => __('Only if the result needs one'), 'state' => 'upcoming'],
-                ],
+                steps: $steps,
                 replaces: ['draft'],
             );
         }
+
+        $latest = $this->instruments->latestCompleted($child, InstrumentVersion::MCHAT_R);
 
         if ($latest !== null && $latest->awaitsFollowup()) {
             return $this->followupInterview($latest);
@@ -66,7 +80,13 @@ class NextStep
             }
         }
 
-        $eligible = $instrument?->acceptsAge($ageInMonths) ?? false;
+        $instrument = $this->instruments->activeForAge($ageInMonths);
+
+        if ($instrument?->code === InstrumentVersion::AQ_CHILD) {
+            return $this->aqChildStep($child, $instrument);
+        }
+
+        $eligible = $instrument !== null;
 
         if ($latest?->outcome === ScreeningOutcome::RescreenAfter24Months && $eligible && $ageInMonths >= 24) {
             return $this->step(
@@ -94,12 +114,66 @@ class NextStep
             );
         }
 
+        return $this->observe($child, $instrument === null ? $this->instruments->unavailableMessage($child, $ageInMonths) : null);
+    }
+
+    /**
+     * The next step for a school-age child once the AQ-Child is active: a first screening, or,
+     * after a result that reached the cut-off, sharing it with a doctor (as the result page
+     * advises). There is no Follow-Up interview and no rescreening rule for the AQ-Child.
+     *
+     * @return NextStepData
+     */
+    private function aqChildStep(ChildProfile $child, InstrumentVersion $instrument): array
+    {
+        $name = $child->display_name;
+        $latest = $this->instruments->latestCompleted($child, InstrumentVersion::AQ_CHILD);
+
+        if ($latest === null) {
+            return $this->step(
+                kind: 'start',
+                title: __('Start :name\'s AQ-Child screening', ['name' => $name]),
+                text: __(':count statements about everyday behaviour, each with four answer choices, in Bahasa Melayu. Your answers are saved as you go.', ['count' => $instrument->items()->count()]),
+                action: __('Start screening'),
+                url: route('screening.create'),
+                illustration: 'clipboard-check',
+                tone: 'screening',
+                replaces: ['first-screening'],
+            );
+        }
+
+        if ($latest->reachedAqCutOff() && ! $child->appointments()->where('created_at', '>=', $latest->completed_at)->exists()) {
+            return $this->step(
+                kind: 'aq-share',
+                title: __('Share the AQ-Child result with a doctor'),
+                text: __('The screening on :date reached the AQ-Child cut-off. This is not a diagnosis. Take the Cognitia report to your klinik or doctor, and add the appointment once it is booked.', ['date' => $latest->completed_at?->format('j M Y')]),
+                action: __('Open the report'),
+                url: route('child.report'),
+                illustration: 'file-text',
+                tone: 'child',
+                steps: [
+                    ['label' => __('Screening'), 'detail' => __('Completed :date', ['date' => $latest->completed_at?->format('j M Y')]), 'state' => 'done'],
+                    ['label' => __('Result'), 'detail' => __('At or above the cut-off'), 'state' => 'done'],
+                    ['label' => __('Talk to a doctor'), 'detail' => __('No appointment recorded yet'), 'state' => 'attention'],
+                ],
+                replaces: ['aq-share'],
+            );
+        }
+
+        return $this->observe($child, null);
+    }
+
+    /**
+     * Suggest an observation, with an optional explanation of why no screening is offered.
+     *
+     * @return NextStepData
+     */
+    private function observe(ChildProfile $child, ?string $reason): array
+    {
         return $this->step(
             kind: 'observe',
-            title: __('Add a note about :name', ['name' => $name]),
-            text: $latest === null && $instrument !== null
-                ? __('The M-CHAT-R is for children aged :min to :max months. You can still note what you see in everyday moments.', ['min' => $instrument->min_age_months, 'max' => $instrument->max_age_months])
-                : __('Notes from everyday moments build :name\'s Journey. They are never scored.', ['name' => $name]),
+            title: __('Add a note about :name', ['name' => $child->display_name]),
+            text: $reason ?? __('Notes from everyday moments build :name\'s Journey. They are never scored.', ['name' => $child->display_name]),
             action: __('New observation'),
             url: route('observations.create'),
             illustration: 'file-text',

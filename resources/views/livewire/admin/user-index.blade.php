@@ -57,7 +57,7 @@
                             </div>
                         </flux:table.cell>
                         <flux:table.cell>
-                            <x-meta>isAdmin() ? 'violet' : ($account->activeMembership ? 'teal' : 'zinc')">{{ $account->roleLabel() }}</x-meta>
+                            <x-meta>{{ $account->roleLabel() }}</x-meta>
                         </flux:table.cell>
                         <flux:table.cell>
                             @if ($account->hasVerifiedEmail())

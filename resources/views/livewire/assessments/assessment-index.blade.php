@@ -22,7 +22,7 @@
             <flux:button :href="route('screening.create')" variant="primary" wire:navigate>{{ __('Start the first screening') }}</flux:button>
         </x-empty-state>
     @else
-        @if ($totalCount > 1)
+        @if ($mchatCount > 1)
             <div class="c-card mb-6 p-6">
                 <div class="mb-5">
                     <h2 class="font-display text-base font-semibold text-ink">{{ __('M-CHAT-R total score over time') }}</h2>
@@ -51,7 +51,7 @@
                 <flux:select wire:model.live="instrument" :label="__('Instrument version')" size="sm">
                     <flux:select.option value="">{{ __('All versions') }}</flux:select.option>
                     @foreach ($instruments as $version)
-                        <flux:select.option :value="$version->id">{{ $version->version_label }}</flux:select.option>
+                        <flux:select.option :value="$version->id">{{ $version->shortName() }}, {{ $version->languageName() }} ({{ $version->version_label }})</flux:select.option>
                     @endforeach
                 </flux:select>
                 <flux:input wire:model.live="from" type="date" :label="__('From')" size="sm" />
@@ -73,19 +73,21 @@
             @forelse ($assessments as $assessment)
                 <a href="{{ route('assessments.show', $assessment) }}" wire:navigate wire:key="assessment-{{ $assessment->id }}" class="c-card-link flex flex-wrap items-center gap-x-5 gap-y-3 p-4 sm:p-5">
                     <div class="w-20 shrink-0">
-                        <div class="font-display text-3xl leading-none font-bold text-ink tabular-nums">{{ $assessment->total_score }}<span class="text-sm font-normal text-ink-muted">/20</span></div>
+                        <div class="font-display text-3xl leading-none font-bold text-ink tabular-nums">{{ $assessment->total_score }}<span class="text-sm font-normal text-ink-muted">/{{ $assessment->maxScore() }}</span></div>
                         <div class="mt-1 text-sm text-ink-muted">{{ __('score') }}</div>
                     </div>
                     <div class="min-w-48 flex-1">
                         <div class="flex flex-wrap items-center gap-2">
                             <span class="flex items-center gap-1.5 font-semibold text-ink"><flux:icon.calendar variant="micro" class="size-4 text-ink-muted" aria-hidden="true" />{{ $assessment->completed_at?->translatedFormat('j F Y') }}</span>
-                            @if ($assessment->risk_level)
-                                <x-status :risk="$assessment->risk_level" />
-                            @endif
+                            <x-assessment-status :assessment="$assessment" />
                         </div>
-                        <div class="mt-1 text-sm text-ink-soft">{{ $assessment->finalOutcome()?->label() }}</div>
-                        <x-score-gauge :score="$assessment->total_score" compact class="mt-3 max-w-64" />
-                        <div class="mt-2 text-sm text-ink-muted">{{ __(':age months', ['age' => $assessment->child_age_months]) }}, {{ $assessment->instrumentVersion?->version_label }}</div>
+                        @if ($assessment->isAqChild())
+                            <div class="mt-1 text-sm text-ink-soft">{{ __('Cut-off :n of :max', ['n' => $assessment->result_snapshot['aq']['cut_off'], 'max' => $assessment->maxScore()]) }}</div>
+                        @else
+                            <div class="mt-1 text-sm text-ink-soft">{{ $assessment->finalOutcome()?->label() }}</div>
+                            <x-score-gauge :score="$assessment->total_score" compact class="mt-3 max-w-64" />
+                        @endif
+                        <div class="mt-2 text-sm text-ink-muted">{{ $assessment->instrumentVersion->shortName() }}, {{ $assessment->instrumentVersion->languageName() }}, {{ __(':age months', ['age' => $assessment->child_age_months]) }}, {{ $assessment->instrumentVersion->version_label }}</div>
                     </div>
                     <span class="flex items-center gap-1 text-sm font-semibold text-ink">{{ __('View') }}<flux:icon.chevron-right variant="mini" aria-hidden="true" /></span>
                 </a>

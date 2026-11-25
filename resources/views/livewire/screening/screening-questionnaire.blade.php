@@ -1,5 +1,8 @@
 <div class="mx-auto w-full max-w-2xl space-y-5">
     @php
+        $isLikert = $instrument->usesLikert();
+        $questionLanguage = $instrument->language;
+        $labelFor = fn ($option): string => $option instanceof \App\Enums\AnswerValue ? $option->labelIn($questionLanguage) : $option->label();
         $total = $items->count();
         $percent = $total ? (int) round($answeredCount / $total * 100) : 0;
         $encouragement = match (true) {
@@ -17,8 +20,8 @@
             <div class="flex min-w-0 flex-1 items-center gap-3">
                 <x-child-avatar :child="$child" size="sm" class="ring-2 ring-surface" />
                 <div class="min-w-0">
-                    <h1 class="text-xl text-ink sm:text-2xl">{{ __('M-CHAT-R screening for :name', ['name' => $child->display_name]) }}</h1>
-                    <p class="text-sm text-ink-muted">{{ $instrument->name }}</p>
+                    <h1 class="text-xl text-ink sm:text-2xl">{{ __(':instrument screening for :name', ['instrument' => $instrument->shortName(), 'name' => $child->display_name]) }}</h1>
+                    <p class="text-sm text-ink-muted">{{ $instrument->name }}, {{ $instrument->languageName() }}</p>
                 </div>
             </div>
             <flux:button :href="route('screening.create')" size="sm" icon="pause" wire:navigate>{{ __('Save & exit') }}</flux:button>
@@ -40,7 +43,9 @@
     <flux:error name="answers" />
 
     @if (! $reviewing && $current)
-        @php($optionKeys = collect($answerOptions)->values())
+        @php
+            $optionKeys = collect($answerOptions)->values();
+        @endphp
         <section wire:key="question-{{ $current->id }}" class="animate-enter rounded-[1.75rem] border border-line bg-surface p-5 shadow-sm sm:p-8"
             aria-labelledby="question-text"
             x-on:keydown.window="
@@ -62,32 +67,49 @@
                 </span>
             </div>
 
-            @if (app()->getLocale() === 'en')
-                <p class="mt-3 flex items-center gap-2 text-sm text-ink-muted"><flux:icon.language variant="micro" class="size-4" aria-hidden="true" />{{ __('Questions are shown in the official Malay version.') }}</p>
+            @if ($questionLanguage !== app()->getLocale())
+                <p class="mt-3 flex items-center gap-2 text-sm text-ink-muted"><flux:icon.language variant="micro" class="size-4" aria-hidden="true" />{{ __('Questions are shown in the official :language version.', ['language' => $instrument->languageName()]) }}</p>
             @endif
 
-            <p id="question-text" class="mt-4 text-xl leading-relaxed font-medium text-ink sm:text-[1.5rem] sm:leading-relaxed">{{ $current->question_text }}</p>
+            <p id="question-text" lang="{{ $questionLanguage }}" class="mt-4 text-xl leading-relaxed font-medium text-ink sm:text-[1.5rem] sm:leading-relaxed">{{ $current->question_text }}</p>
 
             @if ($current->example_text)
-                <p class="mt-4 flex gap-3 rounded-2xl bg-surface-muted p-4 text-[0.9375rem] leading-relaxed text-ink-soft">
+                <p class="mt-4 flex gap-3 rounded-2xl bg-surface-muted p-4 text-[0.9375rem] leading-relaxed text-ink-soft" lang="{{ $questionLanguage }}">
                     <x-illustration name="lightbulb" class="size-7 shrink-0" />
                     <span>{{ $current->example_text }}</span>
                 </p>
             @endif
 
-            <div class="mt-7 grid grid-cols-2 gap-3" role="radiogroup" aria-labelledby="question-text">
+            <div @class(['mt-7 grid gap-3', 'grid-cols-2' => ! $isLikert, 'grid-cols-1 sm:grid-cols-2' => $isLikert]) role="radiogroup" aria-labelledby="question-text" lang="{{ $questionLanguage }}">
                 @foreach ($answerOptions as $option)
-                    @php($selected = ($answers[$current->id] ?? null) === $option)
+                    @php
+                        $selected = ($answers[$current->id] ?? null) === $option;
+                    @endphp
                     <button type="button" role="radio" aria-checked="{{ $selected ? 'true' : 'false' }}"
                         wire:click="answer('{{ $option->value }}')" wire:loading.attr="disabled"
                         @class([
-                            'relative flex min-h-24 flex-col items-center justify-center gap-1 rounded-3xl border-2 px-4 py-4 font-display text-2xl transition duration-150 disabled:opacity-60',
+                            'relative flex items-center rounded-3xl border-2 px-4 transition duration-150 disabled:opacity-60',
+                            'min-h-24 flex-col justify-center gap-1 py-4 font-display text-2xl' => ! $isLikert,
+                            'min-h-16 justify-between gap-3 py-3 text-start font-display text-lg' => $isLikert,
                             'border-primary bg-primary text-on-primary shadow-md animate-pop' => $selected,
                             'border-line bg-surface text-ink hover:-translate-y-px hover:border-screen hover:bg-screen-soft' => ! $selected,
                         ])>
-                        <span class="flex items-center gap-2">
-                            @if ($selected)<flux:icon.check-circle variant="mini" class="size-6" aria-hidden="true" />@endif
-                            {{ $option->label() }}
+                        <span class="flex items-center gap-3">
+                            @if ($isLikert)
+                                {{-- How far along the scale this choice sits, so it reads at a glance. --}}
+                                <span class="flex gap-1" aria-hidden="true">
+                                    @foreach (range(0, 3) as $step)
+                                        <span @class([
+                                            'size-2.5 rounded-full',
+                                            'bg-current' => $step === $option->position(),
+                                            'bg-current/25' => $step !== $option->position(),
+                                        ])></span>
+                                    @endforeach
+                                </span>
+                            @elseif ($selected)
+                                <flux:icon.check-circle variant="mini" class="size-6" aria-hidden="true" />
+                            @endif
+                            {{ $labelFor($option) }}
                         </span>
                         <kbd @class(['hidden rounded border px-1.5 font-sans text-[11px] font-medium sm:inline', 'border-on-primary/40 text-on-primary/80' => $selected, 'border-line bg-surface-muted text-ink-muted' => ! $selected])>{{ $loop->iteration }}</kbd>
                     </button>
@@ -96,7 +118,7 @@
 
             <div class="mt-7 flex items-center justify-between gap-2 border-t border-line pt-5">
                 <flux:button wire:click="previous" variant="ghost" icon="chevron-left" :disabled="$position === 0">{{ __('Previous') }}</flux:button>
-                <span class="hidden text-xs text-ink-muted sm:block">{{ __('Keys: 1 or 2 to answer, ← → to move') }}</span>
+                <span class="hidden text-xs text-ink-muted sm:block">{{ __('Keys: 1 to :count to answer, ← → to move', ['count' => count($answerOptions)]) }}</span>
                 @if ($answeredCount === $total)
                     <flux:button wire:click="review" variant="primary" icon-trailing="check">{{ __('Review answers') }}</flux:button>
                 @else
@@ -120,9 +142,9 @@
                         <button type="button" wire:click="goTo({{ $index }})"
                             class="flex w-full items-start gap-3 px-4 py-4 text-left transition-colors hover:bg-surface-muted focus-visible:bg-surface-muted sm:px-5">
                             <span class="w-7 shrink-0 pt-0.5 font-display text-lg text-screen-ink tabular-nums">{{ $item->item_number }}</span>
-                            <span class="flex-1 text-[0.9375rem] leading-relaxed text-ink-soft">{{ $item->question_text }}</span>
+                            <span class="flex-1 text-[0.9375rem] leading-relaxed text-ink-soft" lang="{{ $questionLanguage }}">{{ $item->question_text }}</span>
                             @if (isset($answers[$item->id]))
-                                <x-meta class="shrink-0">{{ $answers[$item->id]->label() }}</x-meta>
+                                <x-meta class="shrink-0">{{ $labelFor($answers[$item->id]) }}</x-meta>
                             @else
                                 <x-status tone="med" :label="__('Unanswered')" class="shrink-0 text-sm" />
                             @endif

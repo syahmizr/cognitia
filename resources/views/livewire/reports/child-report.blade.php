@@ -30,7 +30,7 @@
 
             <div class="space-y-4 rounded-[1.5rem] bg-surface-muted p-5">
                 <flux:switch wire:model.live="withObservations" :label="__('Include observations')" :description="__('Each one labelled with who wrote it, exactly as submitted.')" align="left" />
-                <flux:switch wire:model.live="withAnswers" :label="__('Include M-CHAT-R answers')" :description="__('The answer to every question, as you gave it.')" align="left" />
+                <flux:switch wire:model.live="withAnswers" :label="__('Include screening answers')" :description="__('The answer to every question, as you gave it.')" align="left" />
             </div>
 
             <div class="space-y-3">
@@ -56,13 +56,15 @@
                     <ol class="mt-4 space-y-4 text-sm">
                         @php
                             $sections = [
-                                ['clipboard-document-check', trans_choice(':count M-CHAT-R screening|:count M-CHAT-R screenings', $assessments->count()), __('Labelled "Official M-CHAT-R · parent report", with score, interpretation, rules applied, Follow-Up results and follow-up status').($includeAnswers ? __(', plus the answers to every question') : '').'.'],
+                                ['clipboard-document-check', trans_choice(':count screening|:count screenings', $assessments->count()), ($assessments->contains(fn ($assessment) => $assessment->isAqChild())
+                                    ? __('Each labelled with its questionnaire (M-CHAT-R or AQ-Child), language and version, with score and interpretation; M-CHAT-R screenings also show the rules applied and any Follow-Up results')
+                                    : __('Labelled "Official M-CHAT-R · parent report", with score, interpretation, rules applied, Follow-Up results and follow-up status')).($includeAnswers ? __(', plus the answers to every question') : '').'.'],
                                 ['calendar', trans_choice(':count appointment|:count appointments', $appointments->count()), __('Labelled "Recorded by the parent", with status and outcome notes.')],
                             ];
                             if ($includeObservations) {
-                                $sections[] = ['document-text', trans_choice(':count observation|:count observations', $observations->count()), __('Each labelled with the observer\'s name and role, environment and date, exactly as submitted, and marked as not part of the M-CHAT-R score.')];
+                                $sections[] = ['document-text', trans_choice(':count observation|:count observations', $observations->count()), __('Each labelled with the observer\'s name and role, environment and date, exactly as submitted, and marked as not part of any screening score.')];
                             }
-                            $sections[] = ['shield-check', __('Disclaimer and copyright'), __('A note for the professional that this is screening support, not a diagnosis, and the M-CHAT-R/F copyright notice.')];
+                            $sections[] = ['shield-check', __('Disclaimer and copyright'), __('A note for the professional that this is screening support, not a diagnosis, and the copyright notice of each questionnaire used.')];
                         @endphp
                         @foreach ($sections as [$icon, $title, $text])
                             <li class="flex gap-3" wire:key="section-{{ $loop->index }}">

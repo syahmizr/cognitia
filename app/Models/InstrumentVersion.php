@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use App\Enums\ResponseFormat;
 use App\Enums\VersionStatus;
 use Carbon\CarbonInterface;
 use Database\Factories\InstrumentVersionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -22,6 +24,9 @@ use Illuminate\Support\Carbon;
  * @property int $min_age_months
  * @property int $max_age_months
  * @property string|null $permission_reference
+ * @property string|null $source_reference
+ * @property ResponseFormat $response_format
+ * @property array{max_score?: int, cut_off?: int, item_score_max?: int, source?: string}|null $scoring_config
  * @property VersionStatus $status
  * @property Carbon|null $activated_at
  * @property Carbon|null $created_at
@@ -30,12 +35,15 @@ use Illuminate\Support\Carbon;
     'code',
     'name',
     'language',
+    'response_format',
     'version_label',
     'copyright_notice',
     'instructions',
     'min_age_months',
     'max_age_months',
+    'scoring_config',
     'permission_reference',
+    'source_reference',
     'status',
     'activated_at',
 ])]
@@ -45,9 +53,23 @@ class InstrumentVersion extends Model
     use HasFactory;
 
     /**
+     * Versions are yes/no unless created otherwise.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'response_format' => 'yes_no',
+    ];
+
+    /**
      * The instrument code of the M-CHAT-R screening checklist.
      */
     public const MCHAT_R = 'MCHAT-R';
+
+    /**
+     * The instrument code of the 41-item Malay AQ-Child.
+     */
+    public const AQ_CHILD = 'AQ-CHILD';
 
     /**
      * Get the attributes that should be cast.
@@ -58,6 +80,8 @@ class InstrumentVersion extends Model
     {
         return [
             'status' => VersionStatus::class,
+            'response_format' => ResponseFormat::class,
+            'scoring_config' => 'array',
             'activated_at' => 'datetime',
         ];
     }
@@ -83,14 +107,86 @@ class InstrumentVersion extends Model
     }
 
     /**
-     * Find the active version of the given instrument.
+     * Find the active version of the given instrument in the given questionnaire language.
+     * Without a language, the version in the interface language is preferred, then Malay,
+     * then any other language that is active.
      */
-    public static function active(string $code = self::MCHAT_R): ?self
+    public static function active(string $code = self::MCHAT_R, ?string $language = null): ?self
+    {
+        $query = static::query()->where('code', $code)->where('status', VersionStatus::Active);
+
+        if ($language !== null) {
+            return $query->where('language', $language)->first();
+        }
+
+        $versions = $query->get();
+
+        return $versions->firstWhere('language', app()->getLocale())
+            ?? $versions->firstWhere('language', 'ms')
+            ?? $versions->first();
+    }
+
+    /**
+     * Every active version of the given instrument, Malay first.
+     *
+     * @return EloquentCollection<int, static>
+     */
+    public static function activeVersionsOf(string $code): EloquentCollection
     {
         return static::query()
             ->where('code', $code)
             ->where('status', VersionStatus::Active)
-            ->first();
+            ->get()
+            ->sortBy(fn (self $version): string => $version->language === 'ms' ? '0' : '1'.$version->language)
+            ->values();
+    }
+
+    /**
+     * The short name parents see, such as "M-CHAT-R" or "AQ-Child".
+     */
+    public function shortName(): string
+    {
+        return match ($this->code) {
+            self::AQ_CHILD => 'AQ-Child',
+            default => 'M-CHAT-R',
+        };
+    }
+
+    /**
+     * The questionnaire language in words, in the interface language.
+     */
+    public function languageName(): string
+    {
+        return match ($this->language) {
+            'en' => __('English'),
+            'ms' => __('Bahasa Melayu'),
+            default => strtoupper($this->language),
+        };
+    }
+
+    /**
+     * Whether the version is answered on the four-point agreement scale.
+     */
+    public function usesLikert(): bool
+    {
+        return $this->response_format === ResponseFormat::Likert4;
+    }
+
+    /**
+     * The highest total score possible: one point per M-CHAT-R item, three per AQ-Child item.
+     */
+    public function maxScore(): int
+    {
+        return (int) ($this->scoring_config['max_score'] ?? $this->items()->count() * ($this->usesLikert() ? 3 : 1));
+    }
+
+    /**
+     * The total score at or above which the AQ-Child result is reported as reaching the
+     * validation study's cut-off, or null when none is configured.
+     */
+    public function cutOffScore(): ?int
+    {
+        return isset($this->scoring_config['cut_off']) ? (int) $this->scoring_config['cut_off'] : null;
     }
 
     /**

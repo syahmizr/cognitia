@@ -36,7 +36,7 @@
                 <span class="font-display text-lg text-ink">{{ __('Screening') }}</span>
                 <span class="flex flex-wrap items-center gap-2 text-sm text-ink-soft">
                     @if ($draft)
-                        {{ __(':done of :total answered', ['done' => $draft->responses_count, 'total' => $instrument?->items()->count() ?? 20]) }}
+                        {{ __(':done of :total answered', ['done' => $draft->responses_count, 'total' => $draft->instrumentVersion->items()->count()]) }}
                     @elseif ($latest)
                         <x-status :risk="$latest->risk_level" class="text-sm" />
                         <span>{{ $latest->completed_at?->translatedFormat('j M Y') }}</span>
@@ -109,13 +109,14 @@
                 </div>
                 @if ($instrument && $window)
                     <p class="mt-1 text-sm text-ink-muted">
-                        {{ $isEligible ? __('M-CHAT-R eligible until :date', ['date' => $window['until']->translatedFormat('j M Y')]) : __('M-CHAT-R window: :from to :until', ['from' => $window['from']->translatedFormat('j M Y'), 'until' => $window['until']->translatedFormat('j M Y')]) }}
+                        {{ $isEligible ? __(':instrument eligible until :date', ['instrument' => $instrument->shortName(), 'date' => $window['until']->translatedFormat('j M Y')]) : __(':instrument window: :from to :until', ['instrument' => $instrument->shortName(), 'from' => $window['from']->translatedFormat('j M Y'), 'until' => $window['until']->translatedFormat('j M Y')]) }}
                     </p>
                 @endif
                 @if ($assessments->isEmpty())
-                    <x-empty-state class="mt-4" illustration="clipboard-check" :heading="__('No completed screenings yet.')" :description="$isEligible ? __('The M-CHAT-R takes about 5 minutes.') : __('The M-CHAT-R is not available at this age.')">
+                    <x-empty-state class="mt-4" illustration="clipboard-check" :heading="__('No completed screenings yet.')"
+                        :description="! $isEligible ? __('No screening questionnaire is available at this age.') : ($instrument->usesLikert() ? __('The AQ-Child has :count statements, answered in Bahasa Melayu.', ['count' => $instrument->items()->count()]) : __('The M-CHAT-R takes about 5 minutes.'))">
                         @if ($isEligible)
-                            <flux:button :href="route('screening.create')" size="sm" wire:navigate>{{ __('Begin the M-CHAT-R') }}</flux:button>
+                            <flux:button :href="route('screening.create')" size="sm" wire:navigate>{{ __('Begin the :instrument', ['instrument' => $instrument->shortName()]) }}</flux:button>
                         @endif
                     </x-empty-state>
                 @else
@@ -123,16 +124,16 @@
                         @foreach ($assessments as $assessment)
                             <li wire:key="a-{{ $assessment->id }}">
                                 <a href="{{ route('assessments.show', $assessment) }}" wire:navigate class="group -mx-2 flex items-center gap-5 rounded-xl px-2 py-4 transition-colors hover:bg-surface-muted">
-                                    <span class="w-16 shrink-0 font-display text-3xl text-ink tabular-nums">{{ $assessment->total_score }}<span class="text-sm text-ink-muted">/20</span></span>
+                                    <span class="w-20 shrink-0 font-display text-3xl text-ink tabular-nums">{{ $assessment->total_score }}<span class="text-sm text-ink-muted">/{{ $assessment->maxScore() }}</span></span>
                                     <span class="min-w-0 flex-1">
                                         <span class="flex flex-wrap items-center gap-x-3 gap-y-1">
                                             <span class="font-medium text-ink">{{ $assessment->completed_at?->translatedFormat('j F Y') }}</span>
-                                            @if ($assessment->risk_level)
-                                                <x-status :risk="$assessment->risk_level" class="text-sm" />
-                                            @endif
+                                            <x-assessment-status :assessment="$assessment" class="text-sm" />
                                         </span>
-                                        <span class="block text-sm text-ink-muted">{{ __('Age :age months', ['age' => $assessment->child_age_months]) }}, {{ $assessment->finalOutcome()?->label() }}</span>
-                                        <x-score-gauge :score="$assessment->total_score" compact class="mt-2 max-w-56" />
+                                        <span class="block text-sm text-ink-muted">{{ $assessment->instrumentVersion->shortName() }}, {{ __('Age :age months', ['age' => $assessment->child_age_months]) }}@if ($assessment->finalOutcome()), {{ $assessment->finalOutcome()->label() }}@endif</span>
+                                        @unless ($assessment->isAqChild())
+                                            <x-score-gauge :score="$assessment->total_score" compact class="mt-2 max-w-56" />
+                                        @endunless
                                     </span>
                                     <flux:icon.chevron-right variant="mini" class="size-5 shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                                 </a>

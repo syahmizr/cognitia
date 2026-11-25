@@ -47,16 +47,18 @@ class DevelopmentalTimeline
             ]);
         }
 
-        $assessments = $child->assessments()->completed()->with('followupResult')->get();
+        $assessments = $child->assessments()->completed()->with(['followupResult', 'instrumentVersion'])->get();
 
         if (in_array('screening', $kinds, true)) {
             $assessments->each(fn (Assessment $assessment) => $entries->push([
                 'kind' => 'screening',
                 'date' => $assessment->completed_at ?? $assessment->created_at ?? now(),
-                'title' => __('M-CHAT-R screening: :risk (score :score/20)', ['risk' => $assessment->risk_level?->label(), 'score' => $assessment->total_score]),
-                'source' => __('Official M-CHAT-R, parent report'),
+                'title' => $assessment->isAqChild()
+                    ? __('AQ-Child screening: :status (score :score/:max)', ['status' => $assessment->reachedAqCutOff() ? __('at or above the cut-off') : __('below the cut-off'), 'score' => $assessment->total_score, 'max' => $assessment->maxScore()])
+                    : __('M-CHAT-R screening: :risk (score :score/20)', ['risk' => $assessment->risk_level?->label(), 'score' => $assessment->total_score]),
+                'source' => $assessment->isAqChild() ? __('Malay AQ-Child, parent report') : __('Official M-CHAT-R, parent report'),
                 'detail' => $assessment->outcome?->label() ?? '',
-                'tone' => $assessment->risk_level?->color() ?? 'zinc',
+                'tone' => $assessment->isAqChild() ? ($assessment->reachedAqCutOff() ? 'amber' : 'green') : ($assessment->risk_level?->color() ?? 'zinc'),
                 'icon' => 'clipboard-document-check',
                 'url' => route('assessments.show', $assessment),
                 'role' => 'parent',

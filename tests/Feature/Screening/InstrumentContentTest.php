@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\Screening\StartScreening;
 use App\Enums\AnswerValue;
 use App\Enums\VersionStatus;
 use App\Livewire\Screening\ScreeningQuestionnaire;
@@ -11,7 +12,7 @@ use Livewire\Livewire;
 test('the seeder publishes the official M-CHAT-R items in order with the official risk answers', function () {
     $this->seed(KnowledgeBaseSeeder::class);
 
-    $instrument = InstrumentVersion::active();
+    $instrument = InstrumentVersion::active(InstrumentVersion::MCHAT_R, 'ms');
     $items = $instrument->items()->get();
 
     expect($instrument->version_label)->toBe(Mchat::OFFICIAL_VERSION_LABEL)
@@ -37,7 +38,7 @@ test('seeding retires an earlier active version instead of editing it, and is id
 test('the questionnaire shows the official wording and example for the current item', function () {
     $this->seed(KnowledgeBaseSeeder::class);
     [$parent, $child] = parentWithChild(22);
-    $draft = draftScreening($parent, $child, [], 0);
+    $draft = app(StartScreening::class)->handle($parent, $child, InstrumentVersion::MCHAT_R, 'ms');
     [$question, $example] = Mchat::officialItems()[1];
 
     Livewire::actingAs($parent)->test(ScreeningQuestionnaire::class, ['assessment' => $draft])

@@ -7,7 +7,7 @@
     <x-page-header :eyebrow="__('Knowledge base')" :heading="$version->name"
         :subheading="__('Version :version · :language · ages :min–:max months', ['version' => $version->version_label, 'language' => strtoupper($version->language), 'min' => $version->min_age_months, 'max' => $version->max_age_months])">
         <x-slot:actions>
-            <x-meta>status->color()">{{ $version->status->label() }}</x-meta>
+            <x-meta>{{ $version->status->label() }}</x-meta>
             @if ($version->isEditable())
                 <flux:button variant="danger" size="sm" wire:click="deleteDraft" wire:confirm="{{ __('Delete this draft?') }}">{{ __('Delete draft') }}</flux:button>
                 <flux:modal.trigger name="activate-version">
@@ -32,6 +32,41 @@
     @endif
 
     <flux:error name="version" class="mb-4" />
+
+    @if ($problems !== [])
+        <flux:callout icon="exclamation-triangle" color="amber" class="mb-6">
+            <flux:callout.heading>{{ __('This draft cannot be activated yet') }}</flux:callout.heading>
+            <flux:callout.text>
+                <ul class="mt-1 list-disc space-y-1 ps-5">
+                    @foreach ($problems as $problem)
+                        <li>{{ $problem }}</li>
+                    @endforeach
+                </ul>
+            </flux:callout.text>
+        </flux:callout>
+    @endif
+
+    @if ($version->source_reference || $version->scoring_config)
+        <flux:card class="mb-8 space-y-3">
+            <flux:heading>{{ __('Source and scoring') }}</flux:heading>
+            <dl class="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[12rem_1fr]">
+                <dt class="text-ink-muted">{{ __('Response format') }}</dt>
+                <dd class="text-ink">{{ $version->usesLikert() ? __('Four-point agreement scale') : __('Yes or no') }}</dd>
+                @if ($version->scoring_config)
+                    <dt class="text-ink-muted">{{ __('Score range') }}</dt>
+                    <dd class="text-ink">0–{{ $version->maxScore() }}</dd>
+                    @if ($version->cutOffScore() !== null)
+                        <dt class="text-ink-muted">{{ __('Cut-off') }}</dt>
+                        <dd class="text-ink">{{ $version->cutOffScore() }} ({{ $version->scoring_config['source'] ?? '' }})</dd>
+                    @endif
+                @endif
+                @if ($version->source_reference)
+                    <dt class="text-ink-muted">{{ __('Source') }}</dt>
+                    <dd class="text-ink">{{ $version->source_reference }}</dd>
+                @endif
+            </dl>
+        </flux:card>
+    @endif
 
     <flux:card class="mb-8 space-y-4">
         <flux:heading>{{ __('Instructions') }}</flux:heading>
@@ -66,8 +101,11 @@
     <flux:table>
         <flux:table.columns>
             <flux:table.column>#</flux:table.column>
+            @if ($version->usesLikert())
+                <flux:table.column>{{ __('Original item') }}</flux:table.column>
+            @endif
             <flux:table.column>{{ __('Question and example') }}</flux:table.column>
-            <flux:table.column>{{ __('Risk answer') }}</flux:table.column>
+            <flux:table.column>{{ $version->usesLikert() ? __('Scoring direction') : __('Risk answer') }}</flux:table.column>
             @if ($version->isEditable())
                 <flux:table.column></flux:table.column>
             @endif
@@ -76,13 +114,22 @@
             @foreach ($items as $item)
                 <flux:table.row :key="'item-'.$item->id">
                     <flux:table.cell>{{ $item->item_number }}</flux:table.cell>
+                    @if ($version->usesLikert())
+                        <flux:table.cell>{{ $item->originalNumber() }}</flux:table.cell>
+                    @endif
                     <flux:table.cell class="max-w-xl whitespace-normal">
                         <div class="text-ink">{{ $item->question_text }}</div>
                         @if ($item->example_text)
                             <div class="mt-1 text-xs text-ink-muted">{{ $item->example_text }}</div>
                         @endif
                     </flux:table.cell>
-                    <flux:table.cell><x-meta>risk_answer === \App\Enums\AnswerValue::Yes ? 'amber' : 'zinc'">{{ $item->risk_answer->label() }}</x-meta></flux:table.cell>
+                    <flux:table.cell>
+                        @if ($version->usesLikert())
+                            <x-meta>{{ $item->scoring_direction?->label() ?? __('Not set') }}</x-meta>
+                        @else
+                            <x-meta>{{ $item->risk_answer?->labelIn($version->language) ?? __('Not set') }}</x-meta>
+                        @endif
+                    </flux:table.cell>
                     @if ($version->isEditable())
                         <flux:table.cell align="end">
                             <flux:button size="sm" variant="ghost" icon="pencil" wire:click="editItem({{ $item->id }})" />
@@ -98,12 +145,21 @@
             <flux:heading size="lg">{{ __('Edit item') }}</flux:heading>
             <flux:textarea wire:model="questionText" :label="__('Question (verbatim)')" rows="3" required />
             <flux:textarea wire:model="exampleText" :label="__('Example (verbatim, optional)')" rows="2" />
-            <flux:select wire:model="riskAnswer" :label="__('Answer that indicates risk')"
-                :description="__('Official mapping: Ya for items 2, 5 and 12; Tidak for all others (document page 3).')">
-                @foreach ($answerOptions as $option)
-                    <flux:select.option :value="$option->value">{{ $option->label() }}</flux:select.option>
-                @endforeach
-            </flux:select>
+            @if ($version->usesLikert())
+                <flux:select wire:model="scoringDirection" :label="__('Scoring direction')" :placeholder="__('Not set')"
+                    :description="__('Enter it only from the confirmed scoring key. Items without a direction block activation.')">
+                    @foreach ($directionOptions as $option)
+                        <flux:select.option :value="$option->value">{{ $option->label() }}</flux:select.option>
+                    @endforeach
+                </flux:select>
+            @else
+                <flux:select wire:model="riskAnswer" :label="__('Answer that indicates risk')"
+                    :description="__('Official mapping: Ya for items 2, 5 and 12; Tidak for all others (document page 3).')">
+                    @foreach ($answerOptions as $option)
+                        <flux:select.option :value="$option->value">{{ $option->labelIn($version->language) }}</flux:select.option>
+                    @endforeach
+                </flux:select>
+            @endif
             <div class="flex justify-end gap-2">
                 <flux:modal.close><flux:button variant="ghost">{{ __('Cancel') }}</flux:button></flux:modal.close>
                 <flux:button type="submit" variant="primary">{{ __('Save item') }}</flux:button>

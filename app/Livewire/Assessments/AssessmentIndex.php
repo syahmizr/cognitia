@@ -74,14 +74,18 @@ class AssessmentIndex extends Component
             })
             ->values();
 
+        // The score chart uses the M-CHAT-R bands, so only M-CHAT-R screenings are drawn on it.
+        $mchatCompleted = $completed->filter(fn (Assessment $assessment): bool => ! $assessment->isAqChild())->values();
+
         return view('livewire.assessments.assessment-index', [
             'child' => $child,
             'totalCount' => $completed->count(),
+            'mchatCount' => $mchatCompleted->count(),
             'assessments' => $this->sort === 'oldest' ? $filtered : $filtered->reverse()->values(),
             'isFiltered' => $riskLevel !== null || $instrumentId !== null || $from !== null || $to !== null,
             'riskLevels' => RiskLevel::cases(),
             'instruments' => InstrumentVersion::query()->whereIn('id', $completed->pluck('instrument_version_id')->unique())->get(),
-            'chartItems' => $completed->map(fn (Assessment $assessment): array => [
+            'chartItems' => $mchatCompleted->map(fn (Assessment $assessment): array => [
                 'label' => $assessment->completed_at?->format('j M Y') ?? '',
                 'value' => (int) $assessment->total_score,
                 'detail' => $assessment->risk_level?->label().' · '.__(':age months', ['age' => $assessment->child_age_months]),

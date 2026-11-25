@@ -54,7 +54,7 @@
             <div class="c-card flex flex-col bg-surface-muted p-6 sm:p-8">
                 <x-icon-circle icon="user-plus" tone="teal" size="lg" />
                 <h2 class="mt-5 font-display text-xl font-bold text-ink">{{ __('I am the parent') }}</h2>
-                <p class="mt-2 text-base leading-relaxed text-ink-soft">{{ __('Create your child\'s profile. You decide who can contribute observations, and you complete the M-CHAT-R screening.') }}</p>
+                <p class="mt-2 text-base leading-relaxed text-ink-soft">{{ __('Create your child\'s profile. You decide who can contribute observations, and you complete the screening questionnaire for your child\'s age.') }}</p>
                 <ul class="mt-5 space-y-3 text-base text-ink-soft">
                     @foreach ([['clipboard-document-check', 'teal', __('Guided screening, one question at a time')], ['user-group', 'sand', __('Invite caregivers and educators')], ['document-arrow-down', 'sky', __('A shareable report for professionals')]] as [$icon, $tone, $point])
                         <li class="flex items-center gap-3"><x-icon-circle :icon="$icon" :tone="$tone" size="sm" />{{ $point }}</li>
@@ -83,7 +83,7 @@
                 'child' => 'bg-child-soft',
                 default => 'bg-screen-soft',
             };
-            $isScreeningStep = in_array($nextStep['kind'], ['continue', 'start', 'rescreen', 'book-followup', 'followup-booked', 'record-followup', 'book-evaluation', 'evaluation-booked', 'update-evaluation'], true);
+            $isScreeningStep = in_array($nextStep['kind'], ['continue', 'start', 'rescreen', 'book-followup', 'followup-booked', 'record-followup', 'book-evaluation', 'evaluation-booked', 'update-evaluation', 'aq-share'], true);
             $markerTone = fn (array $entry): string => match ($entry['kind']) {
                 'screening', 'followup' => 'bg-screen-soft text-screen-ink',
                 'observation' => 'bg-obs-soft text-obs-ink',
@@ -171,9 +171,7 @@
                         <p class="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-ink/10 pt-5 text-sm text-ink-soft">
                             <span>{{ __('Previous screening') }}</span>
                             <x-meta>{{ $previousAssessment->completed_at?->translatedFormat('j M Y') }}</x-meta>
-                            @if ($previousAssessment->risk_level)
-                                <x-status :risk="$previousAssessment->risk_level" class="text-sm" />
-                            @endif
+                            <x-assessment-status :assessment="$previousAssessment" class="text-sm" />
                             <a href="{{ route('assessments.show', $previousAssessment) }}" wire:navigate class="font-medium text-ink underline underline-offset-4">{{ __('View result') }}</a>
                         </p>
                     @endif
