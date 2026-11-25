@@ -15,10 +15,11 @@ use Livewire\Component;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Find professional support: autism-related services near a postcode, district or the
- * parent's (optional, rounded) location. Only listings an administrator has checked on an
- * official register, with an autism-related service and its evidence, are shown. It lists
- * contacts only; it never books, recommends or assesses, and never sends child data anywhere.
+ * Find professional support: government health facilities on the autism pathway near a
+ * postcode, district, town or the parent's (optional, rounded) location, from the Ministry of
+ * Health facility list held in Cognitia's own database. Each place is labelled only with what
+ * its facility type supports; nothing is claimed about autism services. The page lists contacts
+ * only; it never books, recommends or assesses, and never sends child data anywhere.
  */
 #[Title('Find professional support')]
 class FindSupport extends Component
@@ -31,25 +32,19 @@ class FindSupport extends Component
     public const RESULT_LIMIT = 40;
 
     /**
-     * Filter chips, each mapped to the autism-related services it includes.
+     * Filter chips, each mapped to the services it includes.
      *
      * @var array<string, list<SupportSpecialty>>
      */
     public const TYPE_FILTERS = [
-        'developmental_paediatrics' => [SupportSpecialty::DevelopmentalPaediatrics],
-        'child_psychiatry' => [SupportSpecialty::ChildPsychiatry],
-        'psychology' => [SupportSpecialty::ClinicalPsychology],
-        'speech' => [SupportSpecialty::SpeechLanguageTherapy],
-        'occupational' => [SupportSpecialty::OccupationalTherapy],
-        'audiology' => [SupportSpecialty::Audiology],
-        'early_intervention' => [SupportSpecialty::EarlyInterventionCentre],
-        'other' => [SupportSpecialty::OtherDevelopmentalSupport],
+        'clinic' => [SupportSpecialty::GeneralChildHealth],
+        'hospital' => [SupportSpecialty::HospitalSpecialistServices],
     ];
 
     /**
-     * The steps of the autism pathway offered as filters.
+     * The steps of the pathway the government facility list covers.
      */
-    public const STAGES = [SupportStage::SpecialistAssessment, SupportStage::AlliedHealth, SupportStage::EarlyIntervention];
+    public const STAGES = [SupportStage::InitialScreening, SupportStage::SpecialistAssessment];
 
     #[Url]
     public string $place = '';
@@ -62,7 +57,7 @@ class FindSupport extends Component
     public array $types = [];
 
     #[Url]
-    public int $radius = 50;
+    public int $radius = 25;
 
     /**
      * The device location, already rounded to about one kilometre. Kept only in this page.
@@ -80,7 +75,7 @@ class FindSupport extends Component
     }
 
     /**
-     * Search from a typed postcode, district or place.
+     * Search from a typed postcode, district or town.
      */
     public function search(): void
     {
@@ -122,15 +117,13 @@ class FindSupport extends Component
         $stage = SupportStage::tryFrom($this->stage);
         $stage = in_array($stage, self::STAGES, true) ? $stage : null;
         $chosen = array_values(array_intersect($this->types, array_keys(self::TYPE_FILTERS)));
-        $radius = in_array($this->radius, [10, 25, 50, 100], true) ? $this->radius : 50;
+        $radius = in_array($this->radius, [10, 25, 50], true) ? $this->radius : 25;
 
         $specialties = [];
 
         foreach ($chosen as $key) {
             foreach (self::TYPE_FILTERS[$key] as $specialty) {
-                if (! in_array($specialty, $specialties, true)) {
-                    $specialties[] = $specialty;
-                }
+                $specialties[] = $specialty;
             }
         }
 
@@ -142,25 +135,41 @@ class FindSupport extends Component
 
         // One extra row tells us whether more places exist beyond what is shown.
         $results = $origin !== null
-            ? $finder->near($origin, $stage, $specialties === [] ? SupportSpecialty::autismRelated() : $specialties, false, $radius, self::RESULT_LIMIT + 1, verifiedOnly: true)
+            ? $finder->near($origin, $stage, $specialties, false, $radius, self::RESULT_LIMIT + 1)
             : collect();
         $hasMore = $results->count() > self::RESULT_LIMIT;
         $results = $results->take(self::RESULT_LIMIT);
+
+        // How many places nearby belong to each step, for the step cards (ignoring the step filter).
+        $stageCounts = [];
+
+        if ($origin !== null) {
+            foreach (self::STAGES as $stageOption) {
+                $stageCounts[$stageOption->value] = $stage === $stageOption
+                    ? $results->count()
+                    : $finder->near($origin, $stageOption, $specialties, false, $radius, self::RESULT_LIMIT + 1)->count();
+            }
+        }
 
         return view('livewire.support.find-support', [
             'origin' => $origin,
             'searched' => $origin !== null || trim($this->place) !== '',
             'hasMore' => $hasMore,
             'results' => $results,
-            'verifiedCount' => $finder->verifiedAutismListingCount(),
+            'stageCounts' => $stageCounts,
+            'resultsByStage' => collect(self::STAGES)
+                ->mapWithKeys(fn (SupportStage $stageOption): array => [$stageOption->value => $results->filter(fn (array $row): bool => $row['provider']->services->contains(fn ($service) => $service->stage === $stageOption))->values()])
+                ->filter(fn ($rows) => $rows->isNotEmpty()),
             'stages' => self::STAGES,
             'typeFilters' => self::TYPE_FILTERS,
-            'professionals' => SupportSpecialty::autismRelated(),
+            'professionals' => array_values(array_filter(SupportSpecialty::autismRelated(), fn (SupportSpecialty $specialty): bool => $specialty !== SupportSpecialty::OtherDevelopmentalSupport)),
             'mapPoints' => $results->map(fn (array $row): array => [
                 'name' => $row['provider']->name,
                 'lat' => $row['provider']->latitude,
                 'lng' => $row['provider']->longitude,
                 'distance' => $row['distance'],
+                // Step 2 places are drawn in the Screening colour, step 1 in the My child colour.
+                'tone' => $row['provider']->services->contains(fn ($service) => $service->stage === SupportStage::SpecialistAssessment) ? 'screen' : 'child',
             ])->values()->all(),
             'directories' => SupportSource::query()
                 ->where('permission_status', SourcePermission::LinkOnly)

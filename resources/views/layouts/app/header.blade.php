@@ -129,7 +129,7 @@
                         <p class="max-w-xl text-[0.9375rem] text-ink-soft">{{ __('Screening support only. Cognitia does not diagnose. Talk to a professional about any concern.') }}</p>
                     </div>
                     <nav aria-label="{{ __('Footer') }}" class="flex flex-wrap gap-x-5 gap-y-1">
-                        <a href="{{ route('about-screening') }}" class="inline-flex min-h-11 items-center font-semibold text-ink underline underline-offset-4 hover:decoration-transparent">{{ __('About the screening') }}</a>
+                        <a href="{{ route('learn.index') }}" class="inline-flex min-h-11 items-center font-semibold text-ink underline underline-offset-4 hover:decoration-transparent">{{ __('Learning Hub') }}</a>
                         <a href="{{ route('help') }}" class="inline-flex min-h-11 items-center font-semibold text-ink underline underline-offset-4 hover:decoration-transparent">{{ __('Help centre') }}</a>
                     </nav>
                 </div>

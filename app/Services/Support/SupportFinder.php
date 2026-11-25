@@ -44,7 +44,39 @@ class SupportFinder
             return $this->fromPostcode($query);
         }
 
-        return $this->fromArea($query) ?? $this->geocoder->geocode($query);
+        return $this->fromArea($query) ?? $this->fromTown($query) ?? $this->geocoder->geocode($query);
+    }
+
+    /**
+     * The centre of the facilities whose address or name mentions a town (for example "Bangi"),
+     * so most town searches are answered from Cognitia's own data without an outside service.
+     *
+     * @return array{latitude: float, longitude: float, label: string}|null
+     */
+    private function fromTown(string $town): ?array
+    {
+        if (mb_strlen($town) < 3) {
+            return null;
+        }
+
+        $term = '%'.mb_strtolower($town).'%';
+
+        $matches = SupportProvider::query()
+            ->active()
+            ->whereNotNull('latitude')
+            ->where(fn ($query) => $query->whereRaw('LOWER(address) LIKE ?', [$term])->orWhereRaw('LOWER(name) LIKE ?', [$term]))
+            ->limit(50)
+            ->get(['latitude', 'longitude']);
+
+        if ($matches->isEmpty()) {
+            return null;
+        }
+
+        return [
+            'latitude' => round((float) $matches->avg('latitude'), 6),
+            'longitude' => round((float) $matches->avg('longitude'), 6),
+            'label' => mb_convert_case($town, MB_CASE_TITLE, 'UTF-8'),
+        ];
     }
 
     /**
@@ -95,18 +127,6 @@ class SupportFinder
             ->sortBy('distance')
             ->take($limit)
             ->values();
-    }
-
-    /**
-     * How many listings across Malaysia are verified on a register with an autism-related service.
-     */
-    public function verifiedAutismListingCount(): int
-    {
-        return SupportProvider::query()
-            ->active()
-            ->where('verification_status', ProviderVerification::VerifiedOnRegister)
-            ->whereHas('services', fn ($services) => $services->whereIn('specialty', array_map(fn (SupportSpecialty $specialty): string => $specialty->value, SupportSpecialty::autismRelated())))
-            ->count();
     }
 
     /**

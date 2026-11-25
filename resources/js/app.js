@@ -58,7 +58,10 @@ document.addEventListener('alpine:init', () => {
             L.tileLayer(tiles.url, { maxZoom: 18, attribution: tiles.attribution }).addTo(this.map);
 
             const style = getComputedStyle(document.documentElement);
-            const marker = style.getPropertyValue('--color-screen').trim() || '#5AA9E6';
+            const colours = {
+                screen: style.getPropertyValue('--color-screen').trim() || '#5AA9E6',
+                child: style.getPropertyValue('--color-child').trim() || '#F6B93B',
+            };
             const ink = style.getPropertyValue('--color-primary').trim() || '#2E2A4F';
             const bounds = [];
 
@@ -66,7 +69,7 @@ document.addEventListener('alpine:init', () => {
                 const label = document.createElement('div');
                 label.textContent = `${point.name} (${point.distance} km)`;
 
-                L.circleMarker([point.lat, point.lng], { radius: 9, color: ink, weight: 2, fillColor: marker, fillOpacity: 0.9 })
+                L.circleMarker([point.lat, point.lng], { radius: 9, color: ink, weight: 2, fillColor: colours[point.tone] || colours.screen, fillOpacity: 0.95 })
                     .bindPopup(label)
                     .addTo(this.map);
                 bounds.push([point.lat, point.lng]);
@@ -121,6 +124,29 @@ document.addEventListener('alpine:init', () => {
                 },
                 { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 },
             );
+        },
+    }));
+
+    /**
+     * Learning Hub: remember which guide is on screen so the "jump to" chips can light it up.
+     * Usage: <div x-data="learnSpy">… <article data-spy="id"> …</div>
+     */
+    window.Alpine.data('learnSpy', () => ({
+        active: '',
+        init() {
+            if (! ('IntersectionObserver' in window)) {
+                return;
+            }
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        this.active = entry.target.dataset.spy;
+                    }
+                });
+            }, { rootMargin: '-35% 0px -60% 0px' });
+
+            this.$el.querySelectorAll('[data-spy]').forEach((element) => observer.observe(element));
         },
     }));
 

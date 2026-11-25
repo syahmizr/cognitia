@@ -21,7 +21,7 @@
                         [route('home').'#features', __('Features')],
                         [route('home').'#privacy', __('Privacy')],
                         [route('home').'#faq', __('FAQ')],
-                        [route('about-screening'), __('About the screening')],
+                        [route('learn.index'), __('Learning Hub')],
                         [route('help'), __('Help centre')],
                     ] as [$url, $label])
                         <a href="{{ $url }}" class="rounded-lg px-3 py-2 text-sm font-medium text-ink-muted transition hover:bg-surface-sunken hover:text-ink">{{ $label }}</a>
@@ -53,7 +53,7 @@
                         [route('home').'#features', __('Features')],
                         [route('home').'#privacy', __('Privacy')],
                         [route('home').'#faq', __('FAQ')],
-                        [route('about-screening'), __('About the screening')],
+                        [route('learn.index'), __('Learning Hub')],
                         [route('help'), __('Help centre')],
                     ] as [$url, $label])
                         <a href="{{ $url }}" @click="open = false" class="rounded-lg px-3 py-3 text-base font-medium text-ink-soft hover:bg-surface-sunken">{{ $label }}</a>
@@ -114,7 +114,7 @@
                     </div>
                     @foreach ([
                         __('Product') => [[route('home').'#how-it-works', __('How it works')], [route('home').'#features', __('Features')], [route('home').'#faq', __('FAQ')]],
-                        __('Learn') => [[route('about-screening'), __('About the screening')], [route('help'), __('Help centre')], [route('home').'#privacy', __('Privacy & security')], [route('home').'#screening', __('Screening process')]],
+                        __('Learn') => [[route('learn.index'), __('Learning Hub')], [route('learn.show', 'understanding-screening'), __('About the screening')], [route('help'), __('Help centre')], [route('home').'#privacy', __('Privacy & security')], [route('home').'#screening', __('Screening process')]],
                         __('Account') => [[route('login'), __('Log in')], [route('register'), __('Create an account')]],
                     ] as $heading => $links)
                         <div>

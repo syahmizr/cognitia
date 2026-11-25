@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ChildReportController;
+use App\Http\Controllers\LearningHubController;
 use App\Http\Controllers\LocaleController;
 use App\Livewire\Appointments\AppointmentIndex;
 use App\Livewire\Assessments\AssessmentIndex;
@@ -21,11 +22,17 @@ use App\Livewire\Reports\ChildReport;
 use App\Livewire\Screening\ScreeningOverview;
 use App\Livewire\Screening\ScreeningQuestionnaire;
 use App\Livewire\Support\FindSupport;
+use App\Support\LearningHub;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
 
-Route::view('about-screening', 'about-screening')->name('about-screening');
+// The public Learning Hub. "About the screening" now lives inside it as one section.
+Route::get('learn', [LearningHubController::class, 'index'])->name('learn.index');
+Route::get('learn/{section}', [LearningHubController::class, 'show'])
+    ->whereIn('section', LearningHub::slugs())
+    ->name('learn.show');
+Route::permanentRedirect('about-screening', 'learn/understanding-screening')->name('about-screening');
 Route::view('help', 'help')->name('help');
 Route::post('locale', LocaleController::class)->name('locale.update');
 

@@ -37,18 +37,14 @@
                     </flux:sidebar.item>
                     <flux:sidebar.item icon="chat-bubble-bottom-center-text" :href="route('admin.observation-prompts')" :current="request()->routeIs('admin.observation-prompts')" wire:navigate>
                         {{ __('Observation prompts') }}
-                    </flux:sidebar.item>
-                    <flux:sidebar.item icon="map-pin" :href="route('admin.support-providers')" :current="request()->routeIs('admin.support-providers')" wire:navigate>
-                        {{ __('Support directory') }}
-                    </flux:sidebar.item>
-                </flux:sidebar.group>
+                    </flux:sidebar.item>                </flux:sidebar.group>
             </flux:sidebar.nav>
 
             <flux:spacer />
 
             <flux:sidebar.nav>
-                <flux:sidebar.item icon="book-open" :href="route('about-screening')">
-                    {{ __('About the screening') }}
+                <flux:sidebar.item icon="book-open" :href="route('learn.index')">
+                    {{ __('Learning Hub') }}
                 </flux:sidebar.item>
                 <flux:sidebar.item icon="cog-6-tooth" :href="route('profile.edit')" :current="request()->routeIs('profile.edit', 'security.edit', 'appearance.edit')" wire:navigate>
                     {{ __('Settings') }}

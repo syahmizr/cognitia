@@ -14,7 +14,7 @@
                 </p>
                 <div class="mt-8 flex flex-wrap gap-3">
                     <flux:button :href="route('register')" variant="primary" icon-trailing="arrow-right">{{ __('Create a free account') }}</flux:button>
-                    <flux:button href="#how-it-works">{{ __('Learn how it works') }}</flux:button>
+                    <flux:button :href="route('learn.index')" icon="book-open">{{ __('Explore the Learning Hub') }}</flux:button>
                 </div>
                 <ul class="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-[0.9375rem] text-ink-soft">
                     @foreach ([['shield-check', __('Parent-controlled access')], ['scale', __('Transparent IF–THEN rules')], ['no-symbol', __('Not a diagnostic tool')]] as [$icon, $label])
@@ -112,7 +112,7 @@
             <div class="lg:sticky lg:top-28">
                 <h2 class="text-3xl text-ink sm:text-4xl">{{ __('A preliminary result is a starting point, not a diagnosis') }}</h2>
                 <p class="mt-4 text-lg leading-relaxed text-ink-soft">{{ __('Cognitia uses the M-CHAT-R/F, a published parent-report screening instrument for toddlers aged 16 to 30 months. Screening tools are designed to find as many children as possible who might need support, so many children who screen positive do not have ASD. Only a qualified professional can diagnose ASD.') }}</p>
-                <flux:button :href="route('about-screening')" class="mt-6" icon-trailing="arrow-right">{{ __('Learn about the screening') }}</flux:button>
+                <flux:button :href="route('learn.show', 'understanding-screening')" class="mt-6" icon-trailing="arrow-right">{{ __('Learn about the screening') }}</flux:button>
             </div>
 
             <ol class="space-y-4">
@@ -201,6 +201,32 @@
         </div>
     </section>
 
+    {{-- The public Learning Hub --}}
+    <section id="learn" x-data="reveal" class="c-reveal scroll-mt-20 bg-signal-soft py-20 sm:py-24">
+        <div class="mx-auto max-w-6xl px-4 sm:px-6">
+            <div class="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
+                <div class="max-w-2xl">
+                    <h2 class="text-3xl text-ink sm:text-4xl">{{ __('Learn first, no account needed') }}</h2>
+                    <p class="mt-4 text-lg leading-relaxed text-ink-soft">{{ __('The Learning Hub explains autism, child development, screening and what happens next in plain words, from trusted health sources.') }}</p>
+                </div>
+                <flux:button :href="route('learn.index')" variant="primary" icon-trailing="arrow-right">{{ __('Open the Learning Hub') }}</flux:button>
+            </div>
+            <ul class="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach (\App\Support\LearningHub::sections() as $learnSection)
+                    <li>
+                        <a href="{{ route('learn.show', $learnSection['slug']) }}" class="c-card-link group flex h-full items-center gap-4 p-4">
+                            <span class="flex size-14 shrink-0 items-center justify-center rounded-2xl {{ $learnSection['tint'] }}"><x-illustration :name="$learnSection['art']" class="size-9 transition group-hover:scale-110" /></span>
+                            <span class="min-w-0">
+                                <span class="block font-display text-lg leading-tight text-ink">{{ $learnSection['title'] }}</span>
+                                <span class="mt-0.5 block text-sm text-ink-soft">{{ $learnSection['summary'] }}</span>
+                            </span>
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+        </div>
+    </section>
+
     {{-- FAQ --}}
     <section id="faq" x-data="reveal" class="c-reveal scroll-mt-20 py-20 sm:py-24">
         <div class="mx-auto max-w-3xl px-4 sm:px-6">
@@ -235,7 +261,7 @@
                 <p class="mt-4 text-lg leading-relaxed text-ink-soft">{{ __('Create your account, add your child\'s profile, and complete the screening at your own pace.') }}</p>
                 <div class="mt-8 flex flex-wrap gap-3">
                     <flux:button :href="route('register')" variant="primary" icon-trailing="arrow-right">{{ __('Create an account') }}</flux:button>
-                    <flux:button :href="route('about-screening')">{{ __('Learn about the screening') }}</flux:button>
+                    <flux:button :href="route('learn.index')">{{ __('Explore the Learning Hub') }}</flux:button>
                 </div>
             </div>
             <img data-parallax-photo src="{{ asset('images/landing/bike.jpg') }}" width="900" height="1349" loading="lazy"

@@ -20,7 +20,7 @@
             ]],
             ['id' => 'appointments', 'title' => __('Appointments and reports'), 'art' => 'calendar', 'tint' => 'bg-child-soft', 'items' => [
                 [__('Does Cognitia book appointments?'), __('No. Cognitia does not book clinic, hospital or government appointments. Book with the clinic yourself, then record the date in Cognitia to get reminders and a place for the results.')],
-                [__('How do I find autism-related support near me?'), __('Parents can open Screening, then Find support. Search by postcode, district or your location (optional). Only services our team has checked on an official register are listed, each with the evidence for it. Always contact the provider to confirm services, fees and referral requirements.')],
+                [__('How do I find autism-related support near me?'), __('Parents can open Screening, then Find support. Search by postcode, district, town or your location (optional). Places come from the Ministry of Health facility list and are grouped into two steps: step 1, a first check at a clinic, and step 2, a specialist assessment at a hospital, which usually needs a referral. Always contact the provider to confirm services, fees and referral requirements.')],
                 [__('What is in the PDF report?'), __('Your child\'s details, the official screening results, recorded appointments and, if you choose, observations and screening answers. Each part is labelled with where it came from. It is meant to be given to a doctor or therapist.')],
             ]],
             ['id' => 'privacy', 'title' => __('Privacy and your account'), 'art' => 'shield-check', 'tint' => 'bg-signal-soft', 'items' => [
@@ -101,10 +101,10 @@
             <section class="flex flex-col items-start gap-4 rounded-[1.5rem] bg-surface-muted p-6 sm:flex-row sm:items-center">
                 <x-illustration name="book-open" class="size-14 shrink-0" />
                 <div class="min-w-0 flex-1">
-                    <h2 class="text-xl text-ink">{{ __('How the screening works') }}</h2>
-                    <p class="mt-1 text-ink-soft">{{ __('Read how Cognitia uses the M-CHAT-R and how results are produced.') }}</p>
+                    <h2 class="text-xl text-ink">{{ __('Learn about autism and screening') }}</h2>
+                    <p class="mt-1 text-ink-soft">{{ __('The Learning Hub explains autism, child development, the M-CHAT-R/F and what happens next, with sources.') }}</p>
                 </div>
-                <flux:button :href="route('about-screening')">{{ __('About the screening') }}</flux:button>
+                <flux:button :href="route('learn.index')">{{ __('Open the Learning Hub') }}</flux:button>
             </section>
 
             <x-screening-disclaimer />
