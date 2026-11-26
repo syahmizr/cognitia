@@ -5,13 +5,15 @@
 @php
     $user = auth()->user();
     $membership = $user->activeMembership?->loadMissing('child');
+    // With the child switcher in the bar, phones show only the logo mark so everything fits.
+    $hasSeveralChildren = ! $user->isAdmin() && $user->activeMemberships()->count() > 1;
 
     /** @var array<int, array{label: string, icon: string, tone: string, url: string, active: bool, tabs: array<int, array{label: string, icon: string, tone: string, url: string, active: bool}>}> $sections */
     $sections = [];
 
     if ($membership?->isParent()) {
         $sections = [
-            ['label' => __('Home'), 'icon' => 'home', 'tone' => 'home', 'url' => route('dashboard'), 'active' => request()->routeIs('dashboard'), 'tabs' => []],
+            ['label' => __('Home'), 'icon' => 'home', 'tone' => 'home', 'url' => route('dashboard'), 'active' => request()->routeIs('dashboard', 'family.*'), 'tabs' => []],
             ['label' => __('Screening'), 'tone' => 'screen', 'icon' => 'clipboard-document-check', 'url' => route('screening.create'), 'active' => request()->routeIs('screening.*', 'assessments.*', 'support.*'), 'tabs' => [
                 ['label' => __('Start a screening'), 'icon' => 'clipboard-document-check', 'url' => route('screening.create'), 'active' => request()->routeIs('screening.*')],
                 ['label' => __('Results'), 'icon' => 'chart-bar', 'url' => route('assessments.index'), 'active' => request()->routeIs('assessments.*')],
@@ -31,7 +33,7 @@
         ];
     } elseif ($membership) {
         $sections = [
-            ['label' => __('Home'), 'icon' => 'home', 'tone' => 'home', 'url' => route('dashboard'), 'active' => request()->routeIs('dashboard'), 'tabs' => []],
+            ['label' => __('Home'), 'icon' => 'home', 'tone' => 'home', 'url' => route('dashboard'), 'active' => request()->routeIs('dashboard', 'family.*'), 'tabs' => []],
             ['label' => __('My observations'), 'tone' => 'obs', 'icon' => 'document-text', 'url' => route('observations.index'), 'active' => request()->routeIs('observations.*'), 'tabs' => []],
         ];
     }
@@ -64,8 +66,8 @@
         <a href="#main" class="sr-only z-50 rounded-full bg-primary px-5 py-2.5 font-medium text-on-primary focus:not-sr-only focus:fixed focus:start-4 focus:top-4">{{ __('Skip to content') }}</a>
 
         <header data-app-chrome class="sticky top-0 z-30 border-b border-line bg-canvas/90 backdrop-blur-md">
-            <div class="mx-auto flex h-[4.5rem] w-full max-w-6xl items-center gap-6 px-4 sm:px-6 lg:px-8">
-                <x-app-logo href="{{ route('dashboard') }}" wire:navigate :aria-label="__('Cognitia home')" />
+            <div class="mx-auto flex h-[4.5rem] w-full max-w-6xl items-center gap-3 px-4 sm:gap-6 sm:px-6 lg:px-8">
+                <x-app-logo href="{{ route('dashboard') }}" wire:navigate :aria-label="__('Cognitia home')" @class(['max-sm:[&>div:last-child]:hidden' => $hasSeveralChildren]) />
 
                 @if (count($sections) > 1)
                     <nav data-tour="nav" aria-label="{{ __('Main') }}" class="hidden items-center gap-1 lg:flex">
@@ -84,9 +86,11 @@
                 @endif
 
                 <div class="ms-auto flex items-center gap-1">
+                    <x-child-switcher />
                     <livewire:notification-centre />
                     <x-language-switch data-tour="language" />
-                    <x-theme-switcher />
+                    {{-- On phones the theme choice stays under Settings, Appearance, so the bar fits. --}}
+                    <div class="max-sm:hidden"><x-theme-switcher /></div>
                     <x-user-menu />
                 </div>
             </div>

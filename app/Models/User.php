@@ -8,12 +8,13 @@ use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 
@@ -40,6 +41,16 @@ class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, TwoFactorAuthenticatable;
+
+    /**
+     * The session key holding the child chosen with the child switcher.
+     */
+    public const CURRENT_CHILD_SESSION_KEY = 'current_child_id';
+
+    /**
+     * The session key set once the user has explicitly chosen a child in this session.
+     */
+    public const CHILD_CHOSEN_SESSION_KEY = 'current_child_chosen';
 
     /**
      * The model's default attribute values.
@@ -82,7 +93,15 @@ class User extends Authenticatable implements MustVerifyEmail
             return __('Administrator');
         }
 
-        return $this->activeMembership?->role->label() ?? __('Not linked');
+        $roles = $this->activeMemberships()->get()->map(fn (ChildMember $membership): string => $membership->role->label())->unique();
+
+        return match ($roles->count()) {
+            0 => __('Not linked'),
+            1 => $this->activeMemberships()->count() > 1
+                ? __(':role of :count children', ['role' => $roles->first(), 'count' => $this->activeMemberships()->count()])
+                : (string) $roles->first(),
+            default => $roles->implode(', '),
+        };
     }
 
     /**
@@ -96,17 +115,72 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
-     * Get the user's single active child membership.
+     * Get every child the user is currently linked to, as parent or observer.
      *
-     * @return HasOne<ChildMember, $this>
+     * @return HasMany<ChildMember, $this>
      */
-    public function activeMembership(): HasOne
+    public function activeMemberships(): HasMany
     {
-        return $this->hasOne(ChildMember::class)->where('status', MembershipStatus::Active);
+        return $this->hasMany(ChildMember::class)->where('status', MembershipStatus::Active);
     }
 
     /**
-     * Get the one child the user is currently linked to.
+     * The membership of the child the user is working with now: the one chosen in this session,
+     * otherwise the first child they are the parent of, otherwise their first observer link.
+     *
+     * A chosen child is only honoured while the membership is still active, so revoking access
+     * takes effect on the next request.
+     *
+     * @return Attribute<ChildMember|null, never>
+     */
+    protected function activeMembership(): Attribute
+    {
+        return Attribute::get(fn (): ?ChildMember => $this->currentMembership())->shouldCache();
+    }
+
+    /**
+     * Work out the current membership (see activeMembership).
+     */
+    public function currentMembership(): ?ChildMember
+    {
+        if ($this->getKey() === null || $this->isAdmin()) {
+            return null;
+        }
+
+        $memberships = ChildMember::query()
+            ->where('user_id', $this->getKey())
+            ->where('status', MembershipStatus::Active)
+            ->orderByRaw("case when role = 'parent' then 0 else 1 end")
+            ->orderBy('id')
+            ->get();
+
+        $chosen = Auth::id() === $this->getKey() ? (int) session(self::CURRENT_CHILD_SESSION_KEY) : 0;
+
+        return $memberships->firstWhere('child_profile_id', $chosen) ?? $memberships->first();
+    }
+
+    /**
+     * Forget the cached current membership, after switching child or joining a new one.
+     */
+    public function forgetCurrentMembership(): void
+    {
+        unset($this->attributeCastCache['activeMembership']);
+    }
+
+    /**
+     * The user's active membership of the given child, if any.
+     */
+    public function membershipFor(ChildProfile $child): ?ChildMember
+    {
+        return ChildMember::query()
+            ->where('user_id', $this->getKey())
+            ->where('child_profile_id', $child->getKey())
+            ->where('status', MembershipStatus::Active)
+            ->first();
+    }
+
+    /**
+     * Get the child the user is currently working with.
      */
     public function child(): ?ChildProfile
     {
@@ -138,11 +212,12 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
-     * Determine whether the user is the primary parent of the given child.
+     * Determine whether the user is the primary parent of the given child. Checked against the
+     * database for that child, never inferred from the current child.
      */
     public function isParentOf(ChildProfile $child): bool
     {
-        return $this->isParent() && $this->activeMembership?->child_profile_id === $child->id;
+        return $this->membershipFor($child)?->role === ChildMemberRole::Parent;
     }
 
     /**
@@ -150,15 +225,16 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function isMemberOf(ChildProfile $child): bool
     {
-        return $this->activeMembership?->child_profile_id === $child->id;
+        return $this->membershipFor($child) !== null;
     }
 
     /**
-     * Determine whether the user may still be linked to a child.
+     * Determine whether the user may be linked to a child: to any new child, or to the given one
+     * when they are not already a member of it. Administrators are never linked.
      */
-    public function canJoinChild(): bool
+    public function canJoinChild(?ChildProfile $child = null): bool
     {
-        return ! $this->isAdmin() && ! $this->activeMembership()->exists();
+        return ! $this->isAdmin() && ($child === null || ! $this->isMemberOf($child));
     }
 
     /**

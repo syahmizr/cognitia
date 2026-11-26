@@ -60,7 +60,7 @@
                         <li class="flex items-center gap-3"><x-icon-circle :icon="$icon" :tone="$tone" size="sm" />{{ $point }}</li>
                     @endforeach
                 </ul>
-                <p class="mt-5 text-sm text-ink-muted">{{ __('Each account is linked to one child. If you have more than one child, use a separate account for each.') }}</p>
+                <p class="mt-5 text-sm text-ink-muted">{{ __('Have more than one child? You can add each of them to the same account, with a separate record for every child.') }}</p>
                 <div class="mt-auto pt-6">
                     <flux:button :href="route('child.create')" variant="primary" icon="plus" wire:navigate>{{ __('Create child profile') }}</flux:button>
                 </div>

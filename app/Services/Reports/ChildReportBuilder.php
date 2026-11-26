@@ -63,7 +63,7 @@ class ChildReportBuilder
         return [
             'reference' => sprintf('COG-%05d-%s', $child->id, $generatedAt->format('Ymd-Hi')),
             'periodLabel' => $days === null ? __('All records') : __('Last :days days (from :date)', ['days' => $days, 'date' => $since?->format('j M Y')]),
-            'relationship' => $parent->activeMembership?->relationship_label ?: __('Parent'),
+            'relationship' => $parent->membershipFor($child)?->relationship_label ?: __('Parent'),
             'child' => $child,
             'ageInMonths' => $child->ageInMonths(),
             'generatedAt' => $generatedAt,

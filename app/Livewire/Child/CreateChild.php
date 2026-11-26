@@ -3,6 +3,7 @@
 namespace App\Livewire\Child;
 
 use App\Actions\Children\CreateChildProfile;
+use App\Actions\Children\SwitchChild;
 use App\Enums\ChildSex;
 use App\Livewire\Concerns\Celebrates;
 use App\Livewire\Concerns\ResolvesLinkedChild;
@@ -30,7 +31,7 @@ class CreateChild extends Component
     public bool $consent = false;
 
     /**
-     * Redirect users who are already linked to a child.
+     * Redirect accounts that cannot be a child's parent (administrators).
      */
     public function mount(): void
     {
@@ -55,13 +56,15 @@ class CreateChild extends Component
             'consent.accepted' => __('You must give consent before Cognitia can store your child\'s information.'),
         ]);
 
-        $createChildProfile->handle($this->user(), [
+        $child = $createChildProfile->handle($this->user(), [
             'display_name' => $this->display_name,
             'date_of_birth' => $this->date_of_birth,
             'sex' => $this->sex ?: null,
             'care_setting' => $this->care_setting ?: null,
             'developmental_notes' => $this->developmental_notes ?: null,
         ]);
+
+        app(SwitchChild::class)->handle($this->user(), $child);
 
         $this->celebrate(__('Welcome! :name\'s profile is ready.', ['name' => $this->display_name]), redirecting: true);
 

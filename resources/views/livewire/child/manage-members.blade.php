@@ -91,7 +91,7 @@
             </div>
         </div>
         <p class="mt-3 max-w-prose text-sm text-ink-muted">
-            {{ __('Observers can only see the child\'s name and age, and only their own observations. They cannot see the screening results, your notes, or other observers\' reports. Each observer account can be linked to one child only.') }}
+            {{ __('Observers can only see the child\'s name and age, and only their own observations. They cannot see the screening results, your notes, or other observers\' reports. If an observer helps with more than one of your children, invite them separately for each child.') }}
         </p>
     </section>
 

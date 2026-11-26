@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ChildReportController;
+use App\Http\Controllers\CurrentChildController;
 use App\Http\Controllers\LearningHubController;
 use App\Http\Controllers\LocaleController;
 use App\Livewire\Appointments\AppointmentIndex;
@@ -12,6 +13,7 @@ use App\Livewire\Child\EditChild;
 use App\Livewire\Child\ManageMembers;
 use App\Livewire\Child\ShowChild;
 use App\Livewire\Dashboard;
+use App\Livewire\Family\FamilyOverview;
 use App\Livewire\History\DevelopmentalHistory;
 use App\Livewire\Invitations\ReviewInvitation;
 use App\Livewire\Observations\CompareObservations;
@@ -41,14 +43,18 @@ Route::post('locale', LocaleController::class)->name('locale.update');
 | Parent and observer area
 |--------------------------------------------------------------------------
 |
-| Child routes never carry a child identifier. Every non-administrator account is
-| linked to at most one child, so the child is always resolved from the signed-in
-| user's active membership. This removes the IDOR surface for child records.
+| Child routes do not carry a child identifier. An account can be linked to several
+| children; the pages work with the current child, which is chosen through
+| family.switch and checked against the user's active memberships every time.
 |
 */
 
 Route::middleware(['auth', 'verified', 'member'])->group(function () {
     Route::livewire('dashboard', Dashboard::class)->name('dashboard');
+    Route::livewire('family', FamilyOverview::class)->name('family.index');
+    Route::post('family/{child}/open', CurrentChildController::class)
+        ->middleware('throttle:30,1')
+        ->name('family.switch');
 
     Route::livewire('child', ShowChild::class)->name('child.show');
     Route::livewire('child/create', CreateChild::class)->name('child.create');

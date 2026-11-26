@@ -3,6 +3,7 @@
 namespace App\Actions\Observations;
 
 use App\Models\AuditLog;
+use App\Models\ChildProfile;
 use App\Models\ObservationPrompt;
 use App\Models\ObservationReport;
 use App\Models\User;
@@ -24,9 +25,10 @@ class SubmitObservation
      * @throws AuthorizationException
      * @throws ValidationException
      */
-    public function handle(User $user, array $attributes, array $responsesByPromptId = [], ?ObservationReport $amends = null): ObservationReport
+    public function handle(User $user, array $attributes, array $responsesByPromptId = [], ?ObservationReport $amends = null, ?ChildProfile $child = null): ObservationReport
     {
-        $membership = $user->activeMembership;
+        // The observation always goes to the child the form was opened for, checked again here.
+        $membership = $child !== null ? $user->membershipFor($child) : $user->activeMembership;
 
         if ($membership === null) {
             throw new AuthorizationException(__('You are not linked to a child.'));

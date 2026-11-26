@@ -2,9 +2,11 @@
 
 namespace App\Livewire\Assessments;
 
+use App\Actions\Children\SwitchChild;
 use App\Models\Assessment;
 use App\Services\Screening\FollowupTracker;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -24,6 +26,7 @@ class ShowAssessment extends Component
     public function mount(Assessment $assessment): void
     {
         $this->authorize('view', $assessment);
+        app(SwitchChild::class)->handle(Auth::user(), $assessment->child);
 
         $this->assessment = $assessment;
 

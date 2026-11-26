@@ -274,7 +274,7 @@
                     [__('Can caregivers or educators complete the screening?'), __('No. The M-CHAT-R and the AQ-Child are both parent-report questionnaires, so only the parent completes them. Caregivers and educators contribute separate observations, which are never added to any score.')],
                     [__('Who can see my child\'s information?'), __('Only you, the parent, see the full profile, all observations and every screening result. Observers see the child\'s name and age and their own observations. Administrators see anonymous statistics only.')],
                     [__('Does Cognitia use artificial intelligence?'), __('No. Cognitia is a rule-based expert system. Results come from published IF–THEN rules, and every result shows exactly which rules were applied.')],
-                    [__('What if I have more than one child to screen?'), __('Each account is linked to one child, so use a separate account for each child.')],
+                    [__('What if I have more than one child to screen?'), __('Add every child to the same account. Each child, twins included, has a separate profile, screenings and observations, and you switch between them from the top bar.')],
                 ] as [$question, $answer])
                     <details class="c-help rounded-2xl border border-line bg-surface" @if ($loop->first) open @endif>
                         <summary class="flex min-h-14 cursor-pointer items-center gap-4 rounded-2xl px-5 py-3 font-medium text-ink hover:bg-surface-muted">

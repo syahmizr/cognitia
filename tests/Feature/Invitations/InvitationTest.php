@@ -96,16 +96,6 @@ test('an invitation cannot be accepted', function (Closure $makeInvitee, Closure
         fn () => User::factory()->create(['email' => 'teacher@example.com']),
         fn ($factory, $child) => $factory->revoked()->create(['child_profile_id' => $child->id, 'email' => 'teacher@example.com']),
     ],
-    'by an account already linked to another child' => [
-        function () {
-            [, $otherChild] = parentWithChild();
-            $user = observerOf($otherChild);
-            $user->update(['email' => 'teacher@example.com']);
-
-            return $user;
-        },
-        fn ($factory, $child) => $factory->create(['child_profile_id' => $child->id, 'email' => 'teacher@example.com']),
-    ],
     'by an administrator' => [
         fn () => User::factory()->admin()->create(['email' => 'teacher@example.com']),
         fn ($factory, $child) => $factory->create(['child_profile_id' => $child->id, 'email' => 'teacher@example.com']),

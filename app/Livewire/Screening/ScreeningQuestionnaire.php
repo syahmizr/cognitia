@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Screening;
 
+use App\Actions\Children\SwitchChild;
 use App\Actions\Screening\CompleteScreening;
 use App\Actions\Screening\SaveScreeningAnswer;
 use App\Enums\AnswerValue;
@@ -12,6 +13,7 @@ use App\Models\AssessmentResponse;
 use App\Models\ChecklistItem;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
@@ -52,6 +54,7 @@ class ScreeningQuestionnaire extends Component
         }
 
         $this->authorize('continue', $assessment);
+        app(SwitchChild::class)->handle(Auth::user(), $assessment->child);
 
         $answered = $this->answers();
         $firstUnanswered = $this->items()->search(fn (ChecklistItem $item): bool => ! isset($answered[$item->id]));

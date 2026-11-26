@@ -63,27 +63,38 @@ test('a child profile cannot be created without parental consent', function () {
     expect(ChildProfile::count())->toBe(0);
 });
 
-test('a parent is redirected away from creating a second child profile', function () {
+test('a parent can open the form to add another child', function () {
     [$parent] = parentWithChild();
 
-    Livewire::actingAs($parent)->test(CreateChild::class)->assertRedirect(route('dashboard'));
+    Livewire::actingAs($parent)->test(CreateChild::class)->assertNoRedirect();
 });
 
-test('a linked account cannot create a second child profile', function () {
-    [$parent] = parentWithChild();
+test('a parent can create a second child profile on the same account', function () {
+    [$parent, $first] = parentWithChild();
 
-    app(CreateChildProfile::class)->handle($parent, [
+    $second = app(CreateChildProfile::class)->handle($parent, [
         'display_name' => 'Second child',
+        'date_of_birth' => now()->subMonths(20)->toDateString(),
+    ]);
+
+    expect($parent->isParentOf($first))->toBeTrue()
+        ->and($parent->isParentOf($second))->toBeTrue()
+        ->and($parent->activeMemberships()->count())->toBe(2);
+});
+
+test('an administrator cannot create a child profile', function () {
+    app(CreateChildProfile::class)->handle(User::factory()->admin()->create(), [
+        'display_name' => 'Child',
         'date_of_birth' => now()->subMonths(20)->toDateString(),
     ]);
 })->throws(ValidationException::class);
 
-test('the database rejects a second active child link for the same account', function () {
+test('the database rejects a second active link between the same account and child', function () {
     [, $child] = parentWithChild();
     $observer = observerOf($child);
 
     ChildMember::factory()->create([
-        'child_profile_id' => ChildProfile::factory()->create()->id,
+        'child_profile_id' => $child->id,
         'user_id' => $observer->id,
     ]);
 })->throws(UniqueConstraintViolationException::class);

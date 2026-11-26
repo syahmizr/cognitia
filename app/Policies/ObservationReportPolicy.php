@@ -17,7 +17,7 @@ class ObservationReportPolicy
             return false;
         }
 
-        return $user->isParent() || $report->observer_user_id === $user->id;
+        return $user->isParentOf($report->child) || $report->observer_user_id === $user->id;
     }
 
     /**

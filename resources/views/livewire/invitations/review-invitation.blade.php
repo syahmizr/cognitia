@@ -4,7 +4,7 @@
             $invitation === null => ['x-circle', 'rose', __('Invitation not found'), __('This invitation link is invalid. Please check the link or ask the parent to send a new invitation.')],
             ! $invitation->isAcceptable() => ['clock', 'amber', __('Invitation no longer valid'), __('This invitation has been :status. Please ask the parent to send a new invitation.', ['status' => mb_strtolower($invitation->effectiveStatus()->label())])],
             ! $isForThisAccount => ['envelope', 'amber', __('Different email address'), __('This invitation was sent to a different email address. Log out and sign in (or register) with the invited email address to accept it.')],
-            ! $canJoin => ['link', 'zinc', __('Account already linked'), __('Your account is already linked to a child. Each account can be linked to one child only. Use a different account to accept this invitation.')],
+            ! $canJoin => ['link', 'zinc', __('You already have access'), __('Your account already has access to this child, so this invitation is not needed.')],
             default => null,
         };
     @endphp

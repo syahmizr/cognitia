@@ -39,16 +39,39 @@ class NextStepNotices
             return $this->forUnlinkedUser($user);
         }
 
+        $received = $this->receivedInvitationNotice($user);
+
         if (! $membership->isParent()) {
             $lastReport = $child->observationReports()->where('observer_user_id', $user->id)->latest('submitted_at')->first();
 
-            return $this->forObserver($child, $lastReport);
+            return [...$received, ...$this->forObserver($child, $lastReport)];
         }
 
         $draft = $child->assessments()->inProgress()->with('instrumentVersion')->withCount('responses')->first();
         $pendingInvitations = $child->invitations()->where('status', InvitationStatus::Pending)->where('expires_at', '>', now())->count();
 
-        return $this->forParent($child, $child->ageInMonths(), $draft, $pendingInvitations, $this->newObservationCount($child, $user));
+        return [...$received, ...$this->forParent($child, $child->ageInMonths(), $draft, $pendingInvitations, $this->newObservationCount($child, $user))];
+    }
+
+    /**
+     * A notice for an already-linked account that has been invited to another child.
+     *
+     * @return array<int, Notice>
+     */
+    private function receivedInvitationNotice(User $user): array
+    {
+        $invitations = ChildInvitation::query()
+            ->where('email', mb_strtolower($user->email))
+            ->where('status', InvitationStatus::Pending)
+            ->where('expires_at', '>', now())
+            ->whereNotIn('child_profile_id', $user->activeMemberships()->select('child_profile_id'))
+            ->count();
+
+        if ($invitations === 0) {
+            return [];
+        }
+
+        return [['key' => 'invitation-received', 'icon' => 'envelope-open', 'tone' => 'teal', 'text' => trans_choice('You have :count invitation to observe another child.|You have :count invitations to observe another child.', $invitations), 'action' => __('Review'), 'url' => route('family.index')]];
     }
 
     /**

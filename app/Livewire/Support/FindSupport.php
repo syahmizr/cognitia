@@ -71,7 +71,7 @@ class FindSupport extends Component
      */
     public function mount(): void
     {
-        abort_unless($this->user()->activeMembership?->isParent() ?? false, Response::HTTP_FORBIDDEN);
+        abort_unless($this->linkedMembership()->isParent(), Response::HTTP_FORBIDDEN);
     }
 
     /**

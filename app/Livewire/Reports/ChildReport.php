@@ -42,6 +42,7 @@ class ChildReport extends Component
         return view('livewire.reports.child-report', [
             ...$data,
             'downloadUrl' => route('child.report.download', [
+                'child' => $child->id,
                 'period' => $this->period,
                 'answers' => $this->withAnswers ? 1 : 0,
                 'observations' => $this->withObservations ? 1 : 0,

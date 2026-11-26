@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Actions\Children\SwitchChild;
 use App\Actions\Invitations\AcceptInvitation;
 use App\Actions\Members\RevokeMembership;
 use App\Enums\ChildMemberRole;
@@ -31,6 +32,16 @@ class Dashboard extends Component
     public bool $acknowledged = false;
 
     /**
+     * An account with several children starts at the family overview until one child is chosen.
+     */
+    public function mount(): void
+    {
+        if (! session(User::CHILD_CHOSEN_SESSION_KEY) && $this->user()->activeMemberships()->count() > 1) {
+            $this->redirectRoute('family.index', navigate: true);
+        }
+    }
+
+    /**
      * Accept an invitation addressed to the user's verified email address.
      */
     public function acceptInvitation(int $invitationId, AcceptInvitation $acceptInvitation): void
@@ -43,7 +54,8 @@ class Dashboard extends Component
             ->where('email', mb_strtolower($this->user()->email))
             ->findOrFail($invitationId);
 
-        $acceptInvitation->handle($this->user(), $invitation);
+        $membership = $acceptInvitation->handle($this->user(), $invitation);
+        app(SwitchChild::class)->handle($this->user(), $membership->child);
 
         $this->celebrate(__('You\'re in! Thank you for helping this family.'), redirecting: true);
 
@@ -55,11 +67,14 @@ class Dashboard extends Component
      */
     public function leaveChild(RevokeMembership $revokeMembership): void
     {
-        $membership = $this->user()->activeMembership;
+        $membership = $this->linkedMembership();
 
-        abort_if($membership === null || $membership->isParent(), 403);
+        abort_if($membership->isParent(), 403);
 
         $revokeMembership->handle($membership, $this->user());
+
+        // Any other children the account still has are offered again from the start.
+        session()->forget([User::CURRENT_CHILD_SESSION_KEY, User::CHILD_CHOSEN_SESSION_KEY]);
 
         Flux::toast(text: __('You no longer have access to this child.'));
 
@@ -72,7 +87,9 @@ class Dashboard extends Component
     public function render(): View
     {
         $user = $this->user();
-        $membership = $user->activeMembership?->load('child');
+        $membership = $this->linkedChildId === null && $user->activeMembership === null
+            ? null
+            : $this->linkedMembership()->load('child');
         $child = $membership?->child;
 
         if ($membership === null || $child === null) {

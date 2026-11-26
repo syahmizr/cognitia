@@ -55,7 +55,7 @@ class AcceptInvitation
             });
         } catch (UniqueConstraintViolationException) {
             $exception = ValidationException::withMessages([
-                'invitation' => __('Your account is already linked to a child. Each account can be linked to only one child.'),
+                'invitation' => __('You already have access to this child.'),
             ]);
         } catch (ValidationException $exception) {
             //
@@ -78,7 +78,7 @@ class AcceptInvitation
             $user->isAdmin() => __('Administrator accounts cannot be linked to a child.'),
             ! $user->hasVerifiedEmail() => __('Please verify your email address before accepting an invitation.'),
             Str::lower($user->email) !== $invitation->email => __('This invitation was sent to a different email address. Please log in with the invited email address.'),
-            ! $user->canJoinChild() => __('Your account is already linked to a child. Each account can be linked to only one child.'),
+            ! $user->canJoinChild($invitation->child) => __('You already have access to this child.'),
             default => null,
         };
 

@@ -17,7 +17,8 @@ use Illuminate\Validation\ValidationException;
 class CreateChildProfile
 {
     /**
-     * Create the child profile and make the user its primary parent.
+     * Create the child profile and make the user its primary parent. A parent may add several
+     * children (twins included); each gets its own profile, consent record and membership.
      *
      * @param  array{display_name: string, date_of_birth: string, sex?: string|null, care_setting?: string|null, developmental_notes?: string|null}  $attributes
      *
@@ -27,7 +28,7 @@ class CreateChildProfile
     {
         if (! $user->canJoinChild()) {
             throw ValidationException::withMessages([
-                'display_name' => __('Your account is already linked to a child. Each account can be linked to only one child.'),
+                'display_name' => __('Administrator accounts cannot be linked to a child.'),
             ]);
         }
 
@@ -51,7 +52,7 @@ class CreateChildProfile
             });
         } catch (UniqueConstraintViolationException) {
             throw ValidationException::withMessages([
-                'display_name' => __('Your account is already linked to a child. Each account can be linked to only one child.'),
+                'display_name' => __('The profile could not be created. Please try again.'),
             ]);
         }
     }

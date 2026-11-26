@@ -73,13 +73,13 @@ test('observers, other parents and administrators cannot download the report', f
 });
 
 test('the report page builds a download link from the chosen options', function () {
-    [$parent] = parentWithChild();
+    [$parent, $child] = parentWithChild();
 
     Livewire::actingAs($parent)->test(ChildReport::class)
         ->assertSee('Download PDF')
         ->set('period', '90')
         ->set('withAnswers', false)
-        ->assertSee(e(route('child.report.download', ['period' => '90', 'answers' => 0, 'observations' => 1])), false);
+        ->assertSee(e(route('child.report.download', ['child' => $child->id, 'period' => '90', 'answers' => 0, 'observations' => 1])), false);
 });
 
 test('an invalid report period is rejected', function () {

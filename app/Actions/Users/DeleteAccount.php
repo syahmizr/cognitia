@@ -3,7 +3,9 @@
 namespace App\Actions\Users;
 
 use App\Actions\Children\DeleteChildProfile;
+use App\Enums\ChildMemberRole;
 use App\Models\AuditLog;
+use App\Models\ChildMember;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
@@ -21,11 +23,12 @@ class DeleteAccount
     public function handle(User $user): void
     {
         DB::transaction(function () use ($user): void {
-            $child = $user->isParent() ? $user->child() : null;
-
-            if ($child !== null) {
-                $this->deleteChildProfile->handle($child, $user);
-            }
+            // Every child this user is the primary parent of is deleted with all of its records.
+            $user->activeMemberships()
+                ->where('role', ChildMemberRole::Parent)
+                ->with('child')
+                ->get()
+                ->each(fn (ChildMember $membership) => $this->deleteChildProfile->handle($membership->child, $user));
 
             AuditLog::record('account.deleted', $user, actor: $user);
 

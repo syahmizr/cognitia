@@ -67,7 +67,7 @@ class UserIndex extends Component
     {
         $this->authorize('manage-knowledge-base');
 
-        $query = User::query()->with('activeMembership')->latest();
+        $query = User::query()->withCount('activeMemberships')->latest();
 
         if (trim($this->search) !== '') {
             $term = '%'.trim($this->search).'%';
@@ -76,7 +76,7 @@ class UserIndex extends Component
 
         match (true) {
             $this->role === 'admin' => $query->where('is_admin', true),
-            $this->role === 'unlinked' => $query->where('is_admin', false)->whereDoesntHave('activeMembership'),
+            $this->role === 'unlinked' => $query->where('is_admin', false)->whereDoesntHave('activeMemberships'),
             ChildMemberRole::tryFrom($this->role) !== null => $query->whereHas('memberships', fn (Builder $memberships) => $memberships
                 ->where('status', MembershipStatus::Active)
                 ->where('role', $this->role)),

@@ -2,9 +2,11 @@
 
 namespace App\Livewire\Observations;
 
+use App\Actions\Children\SwitchChild;
 use App\Livewire\Concerns\ResolvesLinkedChild;
 use App\Models\ObservationReport;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -21,6 +23,7 @@ class ShowObservation extends Component
     public function mount(ObservationReport $observationReport): void
     {
         $this->authorize('view', $observationReport);
+        app(SwitchChild::class)->handle(Auth::user(), $observationReport->child);
 
         $this->observationReport = $observationReport;
     }

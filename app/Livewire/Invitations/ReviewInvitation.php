@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Invitations;
 
+use App\Actions\Children\SwitchChild;
 use App\Actions\Invitations\AcceptInvitation;
 use App\Livewire\Concerns\Celebrates;
 use App\Livewire\Concerns\ResolvesLinkedChild;
@@ -39,7 +40,8 @@ class ReviewInvitation extends Component
             'acknowledged.accepted' => __('Please confirm the privacy acknowledgement.'),
         ]);
 
-        $acceptInvitation->handle($this->user(), $this->invitation() ?? abort(404));
+        $membership = $acceptInvitation->handle($this->user(), $this->invitation() ?? abort(404));
+        app(SwitchChild::class)->handle($this->user(), $membership->child);
 
         $this->celebrate(__('You\'re in! Thank you for helping this family.'), redirecting: true);
 
@@ -68,7 +70,7 @@ class ReviewInvitation extends Component
         return view('livewire.invitations.review-invitation', [
             'invitation' => $invitation,
             'isForThisAccount' => $invitation !== null && mb_strtolower($user->email) === $invitation->email,
-            'canJoin' => $user->canJoinChild(),
+            'canJoin' => $invitation === null || $user->canJoinChild($invitation->child),
         ]);
     }
 }

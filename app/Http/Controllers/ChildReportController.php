@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
+use App\Models\ChildProfile;
 use App\Models\User;
 use App\Services\Reports\ChildReportBuilder;
 use Illuminate\Http\Request;
@@ -13,13 +14,17 @@ use Symfony\Component\HttpFoundation\Response;
 class ChildReportController extends Controller
 {
     /**
-     * Download the consolidated PDF report for the parent's child.
+     * Download the consolidated PDF report for one of the parent's children. The child is
+     * named in the link so a report opened in one tab never follows a switch made in another.
      */
     public function __invoke(Request $request, ChildReportBuilder $builder): Response
     {
         /** @var User $user */
         $user = $request->user();
-        $child = $user->child();
+
+        $child = $request->filled('child')
+            ? ChildProfile::query()->find($request->integer('child'))
+            : $user->child();
 
         abort_if($child === null || ! $user->can('viewFull', $child), Response::HTTP_FORBIDDEN);
 

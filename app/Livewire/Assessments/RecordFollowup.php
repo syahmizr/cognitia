@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Assessments;
 
+use App\Actions\Children\SwitchChild;
 use App\Actions\Screening\RecordFollowupResults;
 use App\Enums\FollowupItemResult;
 use App\Livewire\Concerns\ResolvesLinkedChild;
@@ -9,6 +10,7 @@ use App\Models\Assessment;
 use App\Models\AssessmentResponse;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -39,6 +41,7 @@ class RecordFollowup extends Component
     public function mount(Assessment $assessment): void
     {
         $this->authorize('recordFollowup', $assessment);
+        app(SwitchChild::class)->handle(Auth::user(), $assessment->child);
 
         $this->assessment = $assessment;
         $this->interviewed_on = now()->toDateString();

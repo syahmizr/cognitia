@@ -45,7 +45,7 @@ class CreateAdministrator extends Command
         $user = User::query()->where('email', $email)->first();
 
         if ($user !== null) {
-            if ($user->activeMembership()->exists()) {
+            if ($user->activeMemberships()->exists()) {
                 $this->error('This account is linked to a child. Administrators cannot be linked to a child; use a separate account.');
 
                 return self::FAILURE;

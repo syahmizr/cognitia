@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Observations;
 
+use App\Actions\Children\SwitchChild;
 use App\Actions\Observations\SubmitObservation;
 use App\Enums\ChildMemberRole;
 use App\Enums\ObservationEnvironment;
@@ -43,14 +44,24 @@ class CreateObservation extends Component
     /**
      * Prepare the form, optionally as an amendment of the user's own report.
      */
-    public function mount(): void
+    public function mount(SwitchChild $switchChild): void
     {
+        $amendsId = request()->integer('amend');
+
+        // An amendment belongs to the original report's child, whichever child is current.
+        if ($amendsId > 0) {
+            $original = ObservationReport::query()->findOrFail($amendsId);
+            $this->authorize('amend', $original);
+            $switchChild->handle($this->user(), $original->child);
+            $this->linkedChildId = $original->child_profile_id;
+        }
+
         $child = $this->linkedChild();
 
         $this->authorize('view', $child);
 
         $this->observed_on = now()->toDateString();
-        $this->environment = match ($this->user()->activeMembership?->role) {
+        $this->environment = match ($this->linkedMembership()->role) {
             ChildMemberRole::Educator => ObservationEnvironment::ChildcareSchool->value,
             ChildMemberRole::Parent, ChildMemberRole::Caregiver => ObservationEnvironment::Home->value,
             default => '',
@@ -58,8 +69,6 @@ class CreateObservation extends Component
 
         // A moment chosen on the observer's home page arrives as a suggested activity.
         $this->environment_detail = mb_substr(request()->string('activity')->trim()->toString(), 0, 100);
-
-        $amendsId = request()->integer('amend');
 
         if ($amendsId > 0) {
             $original = ObservationReport::with('responses')->findOrFail($amendsId);
@@ -105,7 +114,7 @@ class CreateObservation extends Component
             'environment' => $this->environment,
             'environment_detail' => $this->environment_detail ?: null,
             'content' => $this->content,
-        ], $this->responses, $original);
+        ], $this->responses, $original, $child);
 
         $this->celebrate(__('Saved. Your note is now part of :name\'s Journey.', ['name' => $report->child->display_name]), redirecting: true);
 
