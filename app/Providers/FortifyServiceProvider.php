@@ -96,6 +96,8 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::requestPasswordResetLinkView(fn () => view('livewire.auth.forgot-password'));
 
         Fortify::verifyEmailView(fn () => view('livewire.auth.verify-email'));
+
+        Fortify::twoFactorChallengeView(fn () => view('livewire.auth.two-factor-challenge'));
     }
 
     /**
@@ -107,6 +109,10 @@ class FortifyServiceProvider extends ServiceProvider
             $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
 
             return Limit::perMinute(5)->by($throttleKey);
+        });
+
+        RateLimiter::for('two-factor', function (Request $request) {
+            return Limit::perMinute(5)->by((string) $request->session()->get('login.id'));
         });
     }
 }

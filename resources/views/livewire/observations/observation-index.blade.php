@@ -62,7 +62,7 @@
             <li wire:key="report-{{ $report->id }}">
                 <a href="{{ route('observations.show', $report) }}" wire:navigate class="group relative flex gap-4 overflow-hidden rounded-[1.5rem] border border-line bg-surface p-5 ps-6 transition hover:-translate-y-px hover:border-line-strong hover:shadow-sm">
                     <span class="absolute inset-y-0 start-0 w-1.5 bg-obs" aria-hidden="true"></span>
-                    <span class="flex w-14 shrink-0 flex-col items-center rounded-2xl bg-obs-soft py-2 text-center text-obs-ink max-sm:hidden">
+                    <span class="flex w-14 shrink-0 flex-col items-center justify-center rounded-2xl bg-obs-soft py-2 text-center text-obs-ink max-sm:hidden">
                         <span class="text-xs font-semibold">{{ $report->observed_on->translatedFormat('M') }}</span>
                         <span class="font-display text-2xl leading-tight text-ink tabular-nums">{{ $report->observed_on->format('j') }}</span>
                     </span>
