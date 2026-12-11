@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call(KnowledgeBaseSeeder::class);
         $this->call(SupportSourceSeeder::class);
+        $this->call(LearningLibrarySeeder::class);
 
         if (app()->environment('local')) {
             $this->call(DemoSeeder::class);

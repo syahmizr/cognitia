@@ -16,12 +16,15 @@ use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use Livewire\WithFileUploads;
 
 #[Title('New observation')]
 class CreateObservation extends Component
 {
     use Celebrates;
     use ResolvesLinkedChild;
+    use WithFileUploads;
 
     public string $observed_on = '';
 
@@ -38,8 +41,35 @@ class CreateObservation extends Component
 
     public string $content = '';
 
+    /**
+     * How the observer records what they saw: in writing, or as a voice note.
+     */
+    public string $mode = 'written';
+
+    /**
+     * The voice note, when the observer chose to record one: the observer describing, in their own
+     * words, what the child did.
+     *
+     * @var TemporaryUploadedFile|null
+     */
+    public $voiceNote = null;
+
+    public ?int $voiceNoteSeconds = null;
+
     #[Locked]
     public ?int $amendsId = null;
+
+    /**
+     * The audio formats browsers record in.
+     */
+    public const VOICE_NOTE_TYPES = 'audio/webm,video/webm,audio/ogg,audio/mp4,video/mp4,audio/x-m4a,audio/mpeg,audio/wav,audio/x-wav';
+
+    /**
+     * The longest voice note accepted, in seconds, and its largest size in kilobytes.
+     */
+    public const VOICE_NOTE_MAX_SECONDS = 180;
+
+    public const VOICE_NOTE_MAX_KB = 10240;
 
     /**
      * Prepare the form, optionally as an amendment of the user's own report.
@@ -101,6 +131,13 @@ class CreateObservation extends Component
             'responses' => ['array'],
             'responses.*' => ['nullable', 'string', 'max:2000'],
             'content' => ['nullable', 'string', 'max:5000'],
+            'mode' => ['required', Rule::in(['written', 'voice'])],
+            'voiceNote' => ['exclude_unless:mode,voice', 'required', 'file', 'mimetypes:'.self::VOICE_NOTE_TYPES, 'max:'.self::VOICE_NOTE_MAX_KB],
+            'voiceNoteSeconds' => ['nullable', 'integer', 'min:1', 'max:'.(self::VOICE_NOTE_MAX_SECONDS + 5)],
+        ], [
+            'voiceNote.required' => __('Record your voice note before sending, or choose to write your observation instead.'),
+            'voiceNote.mimetypes' => __('The voice note could not be read. Please record it again.'),
+            'voiceNote.max' => __('The voice note is too long. Keep it under three minutes.'),
         ]);
 
         $original = $this->amendsId ? ObservationReport::findOrFail($this->amendsId) : null;
@@ -114,11 +151,32 @@ class CreateObservation extends Component
             'environment' => $this->environment,
             'environment_detail' => $this->environment_detail ?: null,
             'content' => $this->content,
-        ], $this->responses, $original, $child);
+        ], $this->mode === 'written' ? $this->responses : [], $original, $child,
+            $this->mode === 'voice' ? $this->voiceNote : null,
+            $this->mode === 'voice' ? $this->voiceNoteSeconds : null);
 
         $this->celebrate(__('Saved. Your note is now part of :name\'s Journey.', ['name' => $report->child->display_name]), redirecting: true);
 
         $this->redirectRoute('observations.show', $report, navigate: true);
+    }
+
+    /**
+     * Switching to writing discards any recording, so a voice note is never sent by accident.
+     */
+    public function updatedMode(string $value): void
+    {
+        if ($value !== 'voice') {
+            $this->removeVoiceNote();
+        }
+    }
+
+    /**
+     * Discard the recorded voice note before submitting.
+     */
+    public function removeVoiceNote(): void
+    {
+        $this->voiceNote?->delete();
+        $this->reset('voiceNote', 'voiceNoteSeconds');
     }
 
     /**

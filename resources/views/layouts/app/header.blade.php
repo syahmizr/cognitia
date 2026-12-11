@@ -23,10 +23,10 @@
                 ['label' => __('All observations'), 'icon' => 'document-text', 'url' => route('observations.index'), 'active' => request()->routeIs('observations.index', 'observations.create', 'observations.show')],
                 ['label' => __('Compare observers'), 'icon' => 'arrows-right-left', 'url' => route('observations.compare'), 'active' => request()->routeIs('observations.compare')],
             ]],
-            ['label' => __('My child'), 'tone' => 'child', 'icon' => 'user', 'url' => route('child.show'), 'active' => request()->routeIs('child.show', 'child.edit', 'child.history', 'child.members', 'child.report', 'appointments.*'), 'tabs' => [
+            ['label' => __('My child'), 'tone' => 'child', 'icon' => 'user', 'url' => route('child.show'), 'active' => request()->routeIs('child.show', 'child.edit', 'child.history', 'child.members', 'child.report', 'child.prepare', 'appointments.*'), 'tabs' => [
                 ['label' => __('Overview'), 'icon' => 'user', 'url' => route('child.show'), 'active' => request()->routeIs('child.show', 'child.edit')],
                 ['label' => __('Journey'), 'icon' => 'map', 'url' => route('child.history'), 'active' => request()->routeIs('child.history')],
-                ['label' => __('Appointments'), 'icon' => 'calendar-days', 'url' => route('appointments.index'), 'active' => request()->routeIs('appointments.*')],
+                ['label' => __('Appointments'), 'icon' => 'calendar-days', 'url' => route('appointments.index'), 'active' => request()->routeIs('appointments.*', 'child.prepare')],
                 ['label' => __('Observers & access'), 'icon' => 'user-group', 'url' => route('child.members'), 'active' => request()->routeIs('child.members')],
                 ['label' => __('Report'), 'icon' => 'document-arrow-down', 'url' => route('child.report'), 'active' => request()->routeIs('child.report')],
             ]],
@@ -116,6 +116,10 @@
                 </div>
             @endif
         </header>
+
+        <div data-app-chrome x-data="connection" x-show="! online" x-cloak role="status" class="bg-watch-soft px-4 py-2 text-center text-sm text-ink">
+            {{ __('You are offline. Your child\'s records need a connection; saved Learning Hub pages still open.') }}
+        </div>
 
         <main id="main" wire:transition.navigate class="mx-auto w-full max-w-6xl px-4 pt-8 pb-16 sm:px-6 sm:pt-10 lg:px-8">
             {{ $slot }}

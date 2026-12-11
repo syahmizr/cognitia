@@ -4,8 +4,10 @@ namespace App\Actions\Children;
 
 use App\Models\AuditLog;
 use App\Models\ChildProfile;
+use App\Models\ObservationReport;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class DeleteChildProfile
 {
@@ -25,5 +27,8 @@ class DeleteChildProfile
             $child->invitations()->delete();
             $child->delete();
         });
+
+        // Observations go by cascade, so their voice notes are removed here.
+        Storage::disk(ObservationReport::VOICE_NOTE_DISK)->deleteDirectory('voice-notes/'.$child->id);
     }
 }

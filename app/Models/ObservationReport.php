@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 use LogicException;
 
 /**
@@ -25,6 +26,9 @@ use LogicException;
  * @property ObservationEnvironment $environment
  * @property string|null $environment_detail
  * @property string|null $content
+ * @property string|null $voice_note_path
+ * @property string|null $voice_note_mime
+ * @property int|null $voice_note_seconds
  * @property int|null $supersedes_id
  * @property Carbon $submitted_at
  * @property-read ChildProfile $child
@@ -41,6 +45,9 @@ use LogicException;
     'environment',
     'environment_detail',
     'content',
+    'voice_note_path',
+    'voice_note_mime',
+    'voice_note_seconds',
     'supersedes_id',
     'submitted_at',
 ])]
@@ -57,6 +64,36 @@ class ObservationReport extends Model
         static::updating(function (): never {
             throw new LogicException('Submitted observation reports cannot be modified. Submit an amendment instead.');
         });
+
+        // A report's voice note goes with it.
+        static::deleted(function (ObservationReport $report): void {
+            if ($report->voice_note_path !== null) {
+                Storage::disk(self::VOICE_NOTE_DISK)->delete($report->voice_note_path);
+            }
+        });
+    }
+
+    /**
+     * Voice notes are kept on the private disk and only ever streamed through an authorised route.
+     */
+    public const VOICE_NOTE_DISK = 'local';
+
+    /**
+     * Whether the report has a voice note.
+     */
+    public function hasVoiceNote(): bool
+    {
+        return $this->voice_note_path !== null;
+    }
+
+    /**
+     * The voice note length as minutes and seconds, such as 1:05.
+     */
+    public function voiceNoteLength(): string
+    {
+        $seconds = (int) $this->voice_note_seconds;
+
+        return sprintf('%d:%02d', intdiv($seconds, 60), $seconds % 60);
     }
 
     /**

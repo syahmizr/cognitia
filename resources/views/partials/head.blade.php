@@ -9,6 +9,9 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#2E2A4F">
+<meta name="csrf-token" content="{{ csrf_token() }}">
 
 {{-- Apply the saved text size before the page paints, so it never jumps. --}}
 <script>

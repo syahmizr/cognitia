@@ -55,6 +55,17 @@
                 <flux:button size="sm" variant="ghost" wire:click="setStatus({{ $appointment->id }}, 'cancelled')">{{ __('Cancelled') }}</flux:button>
             @else
                 <flux:button size="sm" variant="ghost" icon="light-bulb" wire:click="toggleGuide({{ $appointment->id }})" aria-expanded="{{ $guideFor === $appointment->id ? 'true' : 'false' }}">{{ __('Prepare') }}</flux:button>
+                @if ($appointment->scheduled_at->isFuture())
+                    <flux:dropdown position="bottom" align="end">
+                        <flux:button size="sm" variant="ghost" icon="calendar-days">{{ __('Add to calendar') }}</flux:button>
+                        <flux:menu>
+                            <flux:menu.item icon="arrow-down-tray" :href="route('appointments.calendar', $appointment)">{{ __('Download calendar file (.ics)') }}</flux:menu.item>
+                            <flux:menu.item icon="arrow-top-right-on-square" :href="app(\App\Services\Appointments\CalendarExport::class)->googleUrl($appointment)" target="_blank" rel="noopener noreferrer">{{ __('Open in Google Calendar') }}</flux:menu.item>
+                            <flux:menu.separator />
+                            <p class="max-w-64 px-2 py-1 text-xs text-ink-muted">{{ __('The event is titled "Appointment" and holds no details about your child.') }}</p>
+                        </flux:menu>
+                    </flux:dropdown>
+                @endif
                 <flux:tooltip :content="__('Edit')">
                     <flux:button size="sm" variant="ghost" icon="pencil" wire:click="edit({{ $appointment->id }})" :aria-label="__('Edit')" />
                 </flux:tooltip>
@@ -88,7 +99,8 @@
                 @endforeach
             </ul>
             <div class="mt-4">
-                <flux:button size="sm" :href="route('child.report')" icon="document-arrow-down" wire:navigate>{{ __('Prepare the report') }}</flux:button>
+                <flux:button size="sm" :href="route('child.prepare', ['appointment' => $appointment->id])" icon="clipboard-document-list" wire:navigate>{{ __('Prepare for your appointment') }}</flux:button>
+                <flux:button size="sm" variant="ghost" :href="route('child.report')" icon="document-arrow-down" wire:navigate>{{ __('Full report') }}</flux:button>
             </div>
         </div>
     @endif

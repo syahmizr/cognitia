@@ -1,9 +1,13 @@
 <?php
 
+use App\Http\Controllers\AppointmentCalendarController;
 use App\Http\Controllers\ChildReportController;
 use App\Http\Controllers\CurrentChildController;
 use App\Http\Controllers\LearningHubController;
+use App\Http\Controllers\LearningLibraryController;
+use App\Http\Controllers\LearningProgressController;
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\ObservationVoiceNoteController;
 use App\Livewire\Appointments\AppointmentIndex;
 use App\Livewire\Assessments\AssessmentIndex;
 use App\Livewire\Assessments\RecordFollowup;
@@ -21,6 +25,7 @@ use App\Livewire\Observations\CreateObservation;
 use App\Livewire\Observations\ObservationIndex;
 use App\Livewire\Observations\ShowObservation;
 use App\Livewire\Reports\ChildReport;
+use App\Livewire\Reports\PreparationPack;
 use App\Livewire\Screening\ScreeningOverview;
 use App\Livewire\Screening\ScreeningQuestionnaire;
 use App\Livewire\Support\FindSupport;
@@ -36,6 +41,15 @@ Route::get('learn/{section}', [LearningHubController::class, 'show'])
     ->name('learn.show');
 Route::permanentRedirect('about-screening', 'learn/understanding-screening')->name('about-screening');
 Route::view('help', 'help')->name('help');
+Route::view('offline', 'offline')->name('offline');
+
+// The parent resource library, activity library and caregiver skills page: public, like the hub.
+Route::get('learn/library', [LearningLibraryController::class, 'resources'])->name('learn.library');
+Route::get('learn/activities', [LearningLibraryController::class, 'activities'])->name('learn.activities');
+Route::get('learn/support-your-child', [LearningLibraryController::class, 'caregiverSkills'])->name('learn.support-your-child');
+Route::post('learn/progress', LearningProgressController::class)
+    ->middleware(['auth', 'throttle:60,1'])
+    ->name('learn.progress');
 Route::post('locale', LocaleController::class)->name('locale.update');
 
 /*
@@ -66,11 +80,18 @@ Route::middleware(['auth', 'verified', 'member'])->group(function () {
         ->middleware('throttle:10,1')
         ->name('child.report.download');
     Route::livewire('appointments', AppointmentIndex::class)->name('appointments.index');
+    Route::get('appointments/{appointment}/calendar.ics', AppointmentCalendarController::class)
+        ->middleware('throttle:30,1')
+        ->name('appointments.calendar');
+    Route::livewire('child/prepare', PreparationPack::class)->name('child.prepare');
 
     Route::livewire('observations', ObservationIndex::class)->name('observations.index');
     Route::livewire('observations/create', CreateObservation::class)->name('observations.create');
     Route::livewire('observations/compare', CompareObservations::class)->name('observations.compare');
     Route::livewire('observations/{observationReport}', ShowObservation::class)->name('observations.show');
+    Route::get('observations/{observationReport}/voice-note', ObservationVoiceNoteController::class)
+        ->middleware('throttle:60,1')
+        ->name('observations.voice-note');
 
     Route::livewire('screening', ScreeningOverview::class)->name('screening.create');
     Route::livewire('screening/{assessment}', ScreeningQuestionnaire::class)->name('screening.show');

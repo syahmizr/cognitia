@@ -79,7 +79,7 @@ final class LearningHub
                 self::articleLink('autism-101', 'what-is-autism'), self::articleLink('autism-101', 'spectrum'), self::articleLink('autism-101', 'misconceptions'),
             ]],
             ['key' => 'growing', 'art' => 'sprout', 'label' => __('Is my child on track?'), 'text' => __('What most children can do at each age, and what to do if yours cannot yet.'), 'links' => [
-                self::articleLink('child-development', 'milestones-by-age'), self::articleLink('child-development', 'act-early'), self::articleLink('child-development', 'tools'),
+                self::articleLink('child-development', 'milestones-by-age'), self::articleLink('child-development', 'act-early'), self::articleLink('child-development', 'what-are-milestones'),
             ]],
             ['key' => 'screening', 'art' => 'clipboard-check', 'label' => __('I\'m thinking about screening'), 'text' => __('What screening is, who the M-CHAT-R/F is for, and what results mean.'), 'links' => [
                 self::articleLink('understanding-screening', 'screening-or-diagnosis'), self::articleLink('understanding-screening', 'mchat'), self::articleLink('understanding-screening', 'results'),
@@ -143,7 +143,6 @@ final class LearningHub
             'cdc-signs' => ['short' => 'CDC', 'publisher' => __('US Centers for Disease Control and Prevention (CDC)'), 'title' => __('Signs and Symptoms of Autism Spectrum Disorder'), 'url' => 'https://www.cdc.gov/autism/signs-symptoms/index.html', 'date' => '2024-05-16', 'kind' => 'dated'],
             'cdc-screening' => ['short' => 'CDC', 'publisher' => __('US Centers for Disease Control and Prevention (CDC)'), 'title' => __('Clinical Screening for Autism Spectrum Disorder'), 'url' => 'https://www.cdc.gov/autism/hcp/diagnosis/screening.html', 'date' => '2026-10-02', 'kind' => 'reviewed'],
             'cdc-milestones' => ['short' => 'CDC', 'publisher' => __('CDC: Learn the Signs. Act Early.'), 'title' => __('Milestones by age'), 'url' => 'https://www.cdc.gov/act-early/milestones/index.html', 'date' => '2026-05-16', 'kind' => 'reviewed'],
-            'cdc-tracker' => ['short' => 'CDC', 'publisher' => __('CDC: Learn the Signs. Act Early.'), 'title' => __('Milestone Tracker app'), 'url' => 'https://www.cdc.gov/act-early/milestones-app/index.html', 'date' => null, 'kind' => 'none'],
             'mchat' => ['short' => 'M-CHAT-R/F', 'publisher' => __('Diana L. Robins, Deborah Fein and Marianne Barton'), 'title' => __('M-CHAT-R/F and its scoring algorithm (© 2009; Bahasa Melayu version, rev. 10 Aug 2018)'), 'url' => 'https://mchatscreen.com', 'date' => null, 'kind' => 'none'],
             'aq-child-malay' => ['short' => 'MJMS', 'publisher' => __('Hashmi, Ah Gang, Sombuling, Md Nawi and Megat Ahmad, Universiti Malaysia Sabah'), 'title' => __('Psychometric properties and factor structure of the Malay autism spectrum quotient: children\'s version (Malaysian Journal of Medical Sciences, 2021)'), 'url' => 'https://doi.org/10.21315/mjms2021.28.6.11', 'date' => '2021-12-22', 'kind' => 'published'],
             'nasom' => ['short' => 'NASOM', 'publisher' => __('National Autism Society of Malaysia (NASOM)'), 'title' => __('Programmes and Learn the Signs'), 'url' => 'https://www.nasom.org.my/learn-the-signs/', 'date' => null, 'kind' => 'none'],
@@ -368,13 +367,6 @@ final class LearningHub
                         ]],
                         ['text', __('If you or the doctor are still concerned, ask for a referral to a specialist who can assess your child further, and ask about early intervention services.')],
                         ['callout', __('In Malaysia, you can start with the doctor at your Klinik Kesihatan or your family doctor.')],
-                    ]],
-                    ['id' => 'tools', 'title' => __('Photos, videos and a milestone app'), 'summary' => __('CDC shows each milestone with a photo or video, and offers a free app.'), 'sources' => ['cdc-milestones', 'cdc-tracker'], 'blocks' => [
-                        ['resources', [
-                            [__('Milestone photos and videos'), __('Short clips and photos that show what each milestone looks like. In English.'), 'https://www.cdc.gov/act-early/milestones/index.html', 'play-circle'],
-                            [__('Milestone Tracker app'), __('A free CDC app for iOS and Android to keep track of milestones and share them with the doctor. In English.'), 'https://www.cdc.gov/act-early/milestones-app/index.html', 'device-phone-mobile'],
-                        ]],
-                        ['text', __('These open on the CDC website. Cognitia does not embed videos, so nothing about your visit is sent to a video service.')],
                     ]],
                 ],
             ],

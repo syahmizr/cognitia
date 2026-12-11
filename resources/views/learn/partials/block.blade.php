@@ -133,9 +133,6 @@
                             </section>
                         @endforeach
                     </div>
-                    <a href="{{ $group['url'] }}" target="_blank" rel="noopener noreferrer" class="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-screen-soft px-4 text-[0.9375rem] font-medium text-ink hover:bg-surface-sunken">
-                        <flux:icon.play-circle variant="mini" class="size-5" aria-hidden="true" />{{ __('See photos and videos for :age on the CDC website', ['age' => $group['age']]) }}<span class="sr-only"> ({{ __('opens in a new tab') }})</span>
-                    </a>
                 </div>
             @endforeach
             <p class="mt-4 text-sm text-ink-muted">{{ __('Most children (75% or more) can do these by the age shown. This is not a test: there is nothing to tick or score. If your child is not doing one or more of these, talk to their doctor.') }}</p>

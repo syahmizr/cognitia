@@ -41,6 +41,16 @@
                     <p class="mt-3 whitespace-pre-line leading-relaxed text-ink">{{ $report->content }}</p>
                 </section>
             @endif
+
+            @if ($report->hasVoiceNote())
+                <section class="px-5 py-5 sm:px-8">
+                    <h2 class="flex items-center gap-2 font-display text-lg text-ink"><flux:icon.microphone variant="mini" class="size-5 text-ink-muted" aria-hidden="true" />{{ __('Voice note') }}</h2>
+                    <audio controls preload="none" class="mt-3 w-full max-w-md" src="{{ route('observations.voice-note', $report) }}">
+                        {{ __('Your browser cannot play this voice note.') }}
+                    </audio>
+                    <p class="mt-2 text-sm text-ink-muted">{{ __(':length, recorded by :name. Private to the parent and the observer.', ['length' => $report->voiceNoteLength(), 'name' => $report->observer_name]) }}</p>
+                </section>
+            @endif
         </div>
     </article>
 

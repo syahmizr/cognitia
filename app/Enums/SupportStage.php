@@ -11,6 +11,7 @@ enum SupportStage: string
     case SpecialistAssessment = 'specialist_assessment';
     case AlliedHealth = 'allied_health';
     case EarlyIntervention = 'early_intervention';
+    case CommunitySupport = 'community_support';
 
     /**
      * Get the human readable label for the stage.
@@ -18,6 +19,7 @@ enum SupportStage: string
     public function label(): string
     {
         return match ($this) {
+            self::CommunitySupport => __('Community and family support'),
             self::InitialScreening => __('Initial developmental screening'),
             self::SpecialistAssessment => __('Specialist assessment'),
             self::AlliedHealth => __('Allied health support'),
@@ -35,6 +37,7 @@ enum SupportStage: string
             self::SpecialistAssessment => __('Assessment by a specialist. This usually needs a referral from a doctor.'),
             self::AlliedHealth => __('Therapy and support such as speech, occupational therapy, psychology and hearing.'),
             self::EarlyIntervention => __('Programmes that support young children\'s development and their families.'),
+            self::CommunitySupport => __('Welfare, community rehabilitation and family support. These are not healthcare or diagnostic services.'),
         };
     }
 
@@ -48,6 +51,7 @@ enum SupportStage: string
             self::SpecialistAssessment => 'clipboard-check',
             self::AlliedHealth => 'message-circle-more',
             self::EarlyIntervention => 'sprout',
+            self::CommunitySupport => 'users',
         };
     }
 }

@@ -17,7 +17,9 @@
     </div>
 </div>
 
-<div class="mt-6 space-y-4 text-[1.0625rem] leading-relaxed text-ink-soft">
+<x-read-aloud :target="'#'.$article['id'].'-readable'" class="mt-5" />
+
+<div id="{{ $article['id'] }}-readable" data-read-prefix="{{ $article['title'] }}. {{ $article['summary'] }}" class="mt-6 space-y-4 text-[1.0625rem] leading-relaxed text-ink-soft">
     @foreach ($article['blocks'] as $block)
         @include('learn.partials.block', ['block' => $block])
     @endforeach

@@ -37,7 +37,17 @@
                     </flux:sidebar.item>
                     <flux:sidebar.item icon="chat-bubble-bottom-center-text" :href="route('admin.observation-prompts')" :current="request()->routeIs('admin.observation-prompts')" wire:navigate>
                         {{ __('Observation prompts') }}
-                    </flux:sidebar.item>                </flux:sidebar.group>
+                    </flux:sidebar.item>
+                </flux:sidebar.group>
+
+                <flux:sidebar.group :heading="__('Family support content')" class="grid">
+                    <flux:sidebar.item icon="map-pin" :href="route('admin.support-directory')" :current="request()->routeIs('admin.support-directory')" wire:navigate>
+                        {{ __('Support directory') }}
+                    </flux:sidebar.item>
+                    <flux:sidebar.item icon="book-open" :href="route('admin.library')" :current="request()->routeIs('admin.library')" wire:navigate>
+                        {{ __('Resources and activities') }}
+                    </flux:sidebar.item>
+                </flux:sidebar.group>
             </flux:sidebar.nav>
 
             <flux:spacer />

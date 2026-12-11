@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\LearningResource;
 use App\Models\User;
 use App\Support\LearningHub;
 use Illuminate\Contracts\View\View;
@@ -61,6 +62,9 @@ class LearningHubController extends Controller
             'nextSection' => LearningHub::section($current['next']),
             'previousSection' => $position > 0 ? LearningHub::section($slugs[$position - 1]) : null,
             'accountStep' => $this->accountStep($section, $request->user()),
+            'developmentResources' => $section === 'child-development'
+                ? LearningResource::query()->published()->where('collection', LearningResource::CHILD_DEVELOPMENT)->get()
+                : collect(),
             'checkedOn' => LearningHub::CHECKED_ON,
         ]);
     }

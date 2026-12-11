@@ -10,7 +10,7 @@
     $startStep = match (true) {
         $errors->has('observed_on') => 1,
         $errors->has('environment') || $errors->has('environment_detail') => 2,
-        $errors->has('responses.*') => 3,
+        $errors->has('responses.*') || $errors->has('voiceNote') || $errors->has('mode') => 3,
         $errors->has('content') => 4,
         default => 1,
     };
@@ -120,25 +120,50 @@
         <section x-show="step === 3" x-cloak aria-labelledby="step3-heading" class="space-y-5">
             <div>
                 <h2 id="step3-heading" x-ref="step3" tabindex="-1" class="text-xl text-ink focus:outline-none">{{ __('What did you observe?') }}</h2>
-                <p class="mt-1 text-[0.9375rem] text-ink-soft">{{ __('Answer the areas that apply; leave the others blank. Describe what the child did rather than drawing conclusions. These observations add context for the parent and professionals and are not scored.') }}</p>
+                <p class="mt-1 text-[0.9375rem] text-ink-soft">{{ __('Describe what the child did rather than drawing conclusions. Observations add context for the parent and professionals and are not scored.') }}</p>
             </div>
 
-            @forelse ($prompts as $prompt)
-                <div wire:key="prompt-{{ $prompt->id }}" class="rounded-2xl bg-surface-muted p-4">
-                    <flux:textarea wire:model="responses.{{ $prompt->id }}" rows="3"
-                        :label="$prompt->area"
-                        :description="$prompt->prompt.($prompt->help_text ? ' '.$prompt->help_text : '')" />
-                    <flux:error name="responses.{{ $prompt->id }}" />
+            <fieldset>
+                <legend class="mb-3 font-medium text-ink">{{ __('How would you like to record it?') }}</legend>
+                <div class="grid gap-3 sm:grid-cols-2">
+                    @foreach ([
+                        ['written', 'pencil-square', __('Write it'), __('Answer short questions about play, communication and behaviour.')],
+                        ['voice', 'microphone', __('Record a voice note'), __('Describe what you saw in your own voice, up to three minutes.')],
+                    ] as [$value, $icon, $title, $text])
+                        <label wire:key="mode-{{ $value }}" class="flex cursor-pointer gap-3 rounded-2xl border-2 border-line bg-surface p-4 transition-colors hover:border-line-strong has-checked:border-primary has-checked:bg-obs-soft has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus">
+                            <input type="radio" wire:model.live="mode" value="{{ $value }}" class="sr-only" />
+                            <x-icon-circle :icon="$icon" tone="obs" />
+                            <span class="min-w-0">
+                                <span class="block font-medium text-ink">{{ $title }}</span>
+                                <span class="mt-0.5 block text-sm text-ink-soft">{{ $text }}</span>
+                            </span>
+                        </label>
+                    @endforeach
                 </div>
-            @empty
-                <p class="text-ink-muted">{{ __('No structured prompts are configured; use the general notes below.') }}</p>
-            @endforelse
+                <flux:error name="mode" />
+            </fieldset>
+
+            @if ($mode === 'voice')
+                <x-voice-note wire:key="voice-recorder" />
+            @else
+                <p class="text-[0.9375rem] text-ink-soft">{{ __('Answer the areas that apply; leave the others blank.') }}</p>
+                @forelse ($prompts as $prompt)
+                    <div wire:key="prompt-{{ $prompt->id }}" class="rounded-2xl bg-surface-muted p-4">
+                        <flux:textarea wire:model="responses.{{ $prompt->id }}" rows="3"
+                            :label="$prompt->area"
+                            :description="$prompt->prompt.($prompt->help_text ? ' '.$prompt->help_text : '')" />
+                        <flux:error name="responses.{{ $prompt->id }}" />
+                    </div>
+                @empty
+                    <p class="text-ink-muted">{{ __('No structured prompts are configured; use the general notes in the next step.') }}</p>
+                @endforelse
+            @endif
         </section>
 
         {{-- 4. Anything else --}}
         <section x-show="step === 4" x-cloak aria-labelledby="step4-heading" class="space-y-5">
             <h2 id="step4-heading" x-ref="step4" tabindex="-1" class="text-xl text-ink focus:outline-none">{{ __('Anything else to add?') }}</h2>
-            <flux:textarea wire:model="content" :label="__('General notes (optional)')" rows="5" />
+            <flux:textarea wire:model="content" :label="$mode === 'voice' ? __('Written notes to go with your voice note (optional)') : __('General notes (optional)')" rows="5" />
             <flux:error name="content" />
 
             <div class="rounded-2xl bg-child-soft p-4">
@@ -177,6 +202,16 @@
                 <div class="p-4" x-show="($wire.content || '').trim() !== ''">
                     <dt class="text-sm text-ink-muted">{{ __('General notes') }}</dt>
                     <dd class="mt-1 whitespace-pre-line text-ink" x-text="$wire.content"></dd>
+                </div>
+                <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 p-4">
+                    <dt class="text-sm text-ink-muted">{{ __('Recorded as') }}</dt>
+                    <dd class="font-medium text-ink">
+                        @if ($mode === 'voice')
+                            <span x-text="$wire.voiceNoteSeconds ? @js(__('Voice note')) : @js(__('Voice note (not recorded yet)'))"></span>
+                        @else
+                            {{ __('Written observation') }}
+                        @endif
+                    </dd>
                 </div>
             </dl>
 

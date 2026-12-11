@@ -30,6 +30,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $state
  * @property string|null $phone
  * @property string|null $website
+ * @property string|null $operating_hours
+ * @property string|null $services_summary
  * @property float|null $latitude
  * @property float|null $longitude
  * @property ProviderVerification $verification_status
@@ -41,7 +43,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property bool $is_active
  * @property-read SupportSource $source
  */
-#[Fillable(['support_source_id', 'external_ref', 'name', 'provider_type', 'facility_type_raw', 'address', 'postcode', 'district', 'state', 'phone', 'website', 'latitude', 'longitude', 'verification_status', 'register_name', 'register_number', 'verified_at', 'verified_by_user_id', 'notes', 'is_active'])]
+#[Fillable(['support_source_id', 'external_ref', 'name', 'provider_type', 'facility_type_raw', 'address', 'postcode', 'district', 'state', 'phone', 'website', 'operating_hours', 'services_summary', 'latitude', 'longitude', 'verification_status', 'register_name', 'register_number', 'verified_at', 'verified_by_user_id', 'notes', 'is_active'])]
 class SupportProvider extends Model
 {
     /** @use HasFactory<SupportProviderFactory> */
@@ -82,6 +84,24 @@ class SupportProvider extends Model
     public function services(): HasMany
     {
         return $this->hasMany(SupportProviderService::class);
+    }
+
+    /**
+     * Get the correction reports families sent about this listing.
+     *
+     * @return HasMany<SupportProviderCorrection, $this>
+     */
+    public function corrections(): HasMany
+    {
+        return $this->hasMany(SupportProviderCorrection::class);
+    }
+
+    /**
+     * Whether the listing is community or welfare support rather than healthcare.
+     */
+    public function isCommunity(): bool
+    {
+        return $this->provider_type->isCommunity();
     }
 
     /**

@@ -2,6 +2,8 @@
  * Small interface behaviours shared by every page. Livewire ships Alpine, so the
  * helpers register on its init event instead of importing Alpine again.
  */
+import './family-support';
+
 document.documentElement.dataset.motion = 'on';
 
 document.addEventListener('alpine:init', () => {
@@ -61,6 +63,8 @@ document.addEventListener('alpine:init', () => {
             const colours = {
                 screen: style.getPropertyValue('--color-screen').trim() || '#5AA9E6',
                 child: style.getPropertyValue('--color-child').trim() || '#F6B93B',
+                obs: style.getPropertyValue('--color-obs').trim() || '#7BC8A4',
+                signal: style.getPropertyValue('--color-signal').trim() || '#C9B6F2',
             };
             const ink = style.getPropertyValue('--color-primary').trim() || '#2E2A4F';
             const bounds = [];

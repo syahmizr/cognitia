@@ -12,6 +12,10 @@
                 </p>
                 <h1 class="mt-5 text-4xl leading-[1.05] text-ink sm:text-6xl">{{ __('Learning Hub') }}</h1>
                 <p class="mt-5 max-w-xl text-lg leading-relaxed text-ink-soft sm:text-xl">{{ __('Short, plain-language guides about autism, how young children grow and what to do if you are worried. Written from trusted health sources for Malaysian families.') }}</p>
+                <div class="mt-5 flex flex-wrap gap-2">
+                    <x-offline-save :url="route('learn.index')" :title="__('Learning Hub')" />
+                    <x-share-links :url="route('learn.index')" :title="__('Learning Hub')" />
+                </div>
                 <x-learn-search :index="$searchIndex" class="mt-8 max-w-xl" />
             </div>
 
@@ -71,6 +75,67 @@
         </div>
     </section>
 
+    {{-- Your learning: progress, recommended next topic, saved and recent items (kept in the account, or in this browser for visitors) --}}
+    @php
+        $sectionList = collect($sections)->map(fn (array $section): array => ['slug' => $section['slug'], 'title' => $section['title'], 'url' => route('learn.show', $section['slug'])])->values();
+    @endphp
+    <section aria-labelledby="your-learning-heading" class="mx-auto max-w-6xl px-4 pb-16 sm:px-6"
+        x-data="{ sections: @js($sectionList),
+            get read() { return this.sections.filter((s) => $store.learning.has('viewed', 'section', s.slug)); },
+            get next() { return this.sections.find((s) => ! $store.learning.has('viewed', 'section', s.slug)); } }">
+        <div class="grid gap-6 rounded-[2.5rem] bg-surface p-6 shadow-xs sm:p-10 lg:grid-cols-3">
+            <div>
+                <h2 id="your-learning-heading" class="text-2xl text-ink">{{ __('Your learning') }}</h2>
+                <p class="mt-2 text-ink-soft" x-text="@js(__('You have opened :read of :total topics.')).replace(':read', read.length).replace(':total', sections.length)"></p>
+                <div class="mt-3 h-2 overflow-hidden rounded-full bg-surface-muted" role="progressbar" aria-valuemin="0" :aria-valuemax="sections.length" :aria-valuenow="read.length" aria-label="{{ __('Topics opened') }}">
+                    <div class="h-full rounded-full bg-signal transition-all" :style="`width: ${Math.round(read.length / sections.length * 100)}%`"></div>
+                </div>
+                <template x-if="next">
+                    <a :href="next.url" class="c-card-link mt-4 flex items-center gap-3 p-3">
+                        <span class="min-w-0 flex-1"><span class="block text-sm text-ink-muted">{{ __('Recommended next') }}</span><span class="block font-medium text-ink" x-text="next.title"></span></span>
+                        <flux:icon.arrow-right variant="micro" class="size-4 text-ink-muted rtl:rotate-180" aria-hidden="true" />
+                    </a>
+                </template>
+                <p class="mt-3 text-xs text-ink-muted">
+                    @auth {{ __('Saved to your account.') }} @else {{ __('Kept only in this browser. Nothing about your child is stored.') }} @endauth
+                </p>
+            </div>
+            <div>
+                <h3 class="font-display text-lg text-ink">{{ __('Saved') }}</h3>
+                <ul class="mt-2 space-y-1.5" x-show="$store.learning.items.saved.length > 0">
+                    <template x-for="item in $store.learning.items.saved.slice(0, 6)" :key="item.type + item.key">
+                        <li><a :href="item.url" class="font-medium text-ink underline decoration-line underline-offset-4 hover:decoration-ink" x-text="item.title"></a></li>
+                    </template>
+                </ul>
+                <p class="mt-2 text-sm text-ink-muted" x-show="$store.learning.items.saved.length === 0">{{ __('Use "Save" on a topic, resource or activity to keep it here.') }}</p>
+            </div>
+            <div>
+                <h3 class="font-display text-lg text-ink">{{ __('Recently viewed') }}</h3>
+                <ul class="mt-2 space-y-1.5" x-show="$store.learning.items.viewed.length > 0">
+                    <template x-for="item in $store.learning.items.viewed.slice(0, 6)" :key="item.type + item.key">
+                        <li><a :href="item.url" class="font-medium text-ink underline decoration-line underline-offset-4 hover:decoration-ink" x-text="item.title"></a></li>
+                    </template>
+                </ul>
+                <p class="mt-2 text-sm text-ink-muted" x-show="$store.learning.items.viewed.length === 0">{{ __('Topics you open appear here.') }}</p>
+            </div>
+        </div>
+
+        <ul class="mt-6 grid gap-4 md:grid-cols-3">
+            @foreach ([
+                [route('learn.support-your-child'), 'heart', 'bg-child-soft', __('Learn how to support your child'), __('WHO Caregiver Skills Training topics, with links to the official materials.')],
+                [route('learn.activities'), 'blocks', 'bg-obs-soft', __('Everyday activities'), __('Simple ideas for play and connection at home, by age.')],
+                [route('learn.library'), 'book-open', 'bg-screen-soft', __('Parent resource library'), __('Trusted pages from WHO, CDC, JKM, NASOM and others.')],
+            ] as [$url, $art, $tint, $title, $text])
+                <li>
+                    <a href="{{ $url }}" class="group flex h-full items-start gap-4 rounded-[1.75rem] {{ $tint }} p-5 transition hover:-translate-y-0.5 hover:shadow-md">
+                        <span class="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-surface"><x-illustration :name="$art" class="size-9" /></span>
+                        <span class="min-w-0"><span class="block font-display text-lg leading-tight text-ink">{{ $title }}</span><span class="mt-1 block text-[0.9375rem] text-ink-soft">{{ $text }}</span></span>
+                    </a>
+                </li>
+            @endforeach
+        </ul>
+    </section>
+
     {{-- Quick facts --}}
     <section aria-labelledby="facts-heading" class="bg-surface py-14">
         <div class="mx-auto max-w-6xl px-4 sm:px-6">
@@ -112,7 +177,9 @@
     </section>
 
     {{-- Words you may hear --}}
-    <section aria-labelledby="words-heading" class="mx-auto max-w-6xl px-4 pb-16 sm:px-6" x-data="{ word: 0 }">
+    <section aria-labelledby="words-heading" class="mx-auto max-w-6xl px-4 pb-16 sm:px-6"
+        x-data="{ word: 0, filter: '', terms: @js(collect($glossary)->pluck('term')->map(fn ($term) => mb_strtolower($term))->all()),
+            shows(index) { return this.filter === '' || this.terms[index].includes(this.filter.toLowerCase()); } }">
         <div class="rounded-[2.5rem] bg-surface p-6 shadow-xs sm:p-10">
             <div class="flex items-start gap-4">
                 <x-illustration name="message-circle-more" class="size-12 shrink-0" />
@@ -121,9 +188,10 @@
                     <p class="mt-1 text-ink-soft">{{ __('Tap a word to see what it means.') }}</p>
                 </div>
             </div>
-            <div class="mt-6 flex flex-wrap gap-2" role="group" aria-label="{{ __('Words you may hear') }}">
+            <flux:input x-model="filter" icon="magnifying-glass" :placeholder="__('Find a word')" :aria-label="__('Find a word')" class="mt-6 max-w-sm" />
+            <div class="mt-4 flex flex-wrap gap-2" role="group" aria-label="{{ __('Words you may hear') }}">
                 @foreach ($glossary as $index => $entry)
-                    <button type="button" x-on:click="word = {{ $index }}" x-bind:aria-pressed="word === {{ $index }}"
+                    <button type="button" x-show="shows({{ $index }})" x-on:click="word = {{ $index }}" x-bind:aria-pressed="word === {{ $index }}"
                         class="inline-flex min-h-11 items-center rounded-full border-2 border-line px-4 text-[0.9375rem] font-medium text-ink-soft transition hover:border-line-strong hover:text-ink aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-on-primary">
                         {{ $entry['term'] }}
                     </button>
@@ -132,6 +200,11 @@
             @foreach ($glossary as $index => $entry)
                 <div x-show="word === {{ $index }}" @if ($index > 0) x-cloak @endif class="mt-5 flex flex-col gap-3 rounded-[1.5rem] bg-surface-muted p-5 sm:flex-row sm:items-center" aria-live="polite">
                     <p class="min-w-0 flex-1 text-ink"><span class="font-display text-lg">{{ $entry['term'] }}:</span> {{ $entry['meaning'] }}</p>
+                    <button type="button" x-data="speakText(@js(app()->getLocale() === 'ms' ? 'ms' : 'en'))" x-show="supported" x-cloak x-on:click="speak(@js($entry['term'].'. '.$entry['meaning']))"
+                        class="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-surface px-3.5 text-sm font-medium text-ink shadow-xs hover:bg-surface-sunken">
+                        <flux:icon.speaker-wave variant="micro" class="size-4" aria-hidden="true" />{{ __('Listen') }}
+                    </button>
+                    <x-learning-save type="term" :key="\Illuminate\Support\Str::slug($entry['term']) ?: 'term-'.$index" :title="$entry['term']" :url="$entry['url']" class="shrink-0" />
                     <a href="{{ $entry['url'] }}" class="inline-flex min-h-11 shrink-0 items-center gap-1.5 font-medium text-ink underline underline-offset-4 hover:decoration-transparent">{{ __('Read more') }}<flux:icon.arrow-right variant="micro" class="size-4 rtl:rotate-180" aria-hidden="true" /></a>
                 </div>
             @endforeach

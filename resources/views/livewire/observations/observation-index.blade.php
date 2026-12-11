@@ -79,7 +79,10 @@
                             <time class="ms-auto text-sm text-ink-muted sm:hidden" datetime="{{ $report->observed_on->toDateString() }}">{{ $report->observed_on->translatedFormat('j M Y') }}</time>
                         </div>
                         <p class="mt-1 flex items-center gap-1.5 text-sm text-ink-muted"><flux:icon :name="$report->environment->icon()" variant="micro" class="size-4" aria-hidden="true" />{{ $report->environment->label() }}@if ($report->environment_detail), {{ $report->environment_detail }}@endif</p>
-                        <p class="mt-2 line-clamp-2 text-[0.9375rem] leading-relaxed text-ink-soft">{{ $report->responses->first()?->response ?? $report->content }}</p>
+                        <p class="mt-2 line-clamp-2 text-[0.9375rem] leading-relaxed text-ink-soft">{{ $report->responses->first()?->response ?? $report->content ?? ($report->hasVoiceNote() ? __('Voice note (:length)', ['length' => $report->voiceNoteLength()]) : '') }}</p>
+                        @if ($report->hasVoiceNote() && ($report->responses->isNotEmpty() || $report->content))
+                            <p class="mt-1 flex items-center gap-1.5 text-sm text-ink-muted"><flux:icon.microphone variant="micro" class="size-4" aria-hidden="true" />{{ __('Voice note (:length)', ['length' => $report->voiceNoteLength()]) }}</p>
+                        @endif
                         @if ($report->responses_count > 0)
                             <ul class="mt-3 flex flex-wrap gap-1.5">
                                 @foreach ($report->responses as $response)

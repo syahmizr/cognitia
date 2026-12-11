@@ -16,7 +16,8 @@
 
     <x-learn-nav :sections="$sections" :index="$searchIndex" :current="$section['slug']" progress />
 
-    <div x-data="learnSpy" class="contents">
+    <div x-data="learnSpy" class="contents"
+        x-init="$store.learning.viewed({ type: 'section', key: @js($section['slug']), title: @js($section['title']), url: @js(route('learn.show', $section['slug'], false)) })">
         {{-- Section hero with every guide one tap away --}}
         <section class="{{ $section['tint'] }}">
             <div class="mx-auto grid max-w-6xl items-center gap-8 px-4 py-8 sm:px-6 sm:py-12 lg:grid-cols-[1.25fr_0.75fr]">
@@ -35,6 +36,11 @@
                             @endforeach
                         </ul>
                     </nav>
+                    <div class="mt-5 flex flex-wrap gap-2">
+                        <x-learning-save type="section" :key="$section['slug']" :title="$section['title']" :url="route('learn.show', $section['slug'], false)" />
+                        <x-offline-save :url="route('learn.show', $section['slug'])" :title="$section['title']" />
+                        <x-share-links :url="route('learn.show', $section['slug'])" :title="$section['title']" />
+                    </div>
                 </div>
                 <div class="relative mx-auto w-full max-w-xs max-lg:hidden" aria-hidden="true">
                     @if (isset(\App\Support\Scenes::find($section['scene'])['image']) || ! $section['photo'])
@@ -65,6 +71,25 @@
                     </article>
                 @endif
             @endforeach
+
+            @if ($developmentResources->isNotEmpty())
+                <section aria-labelledby="cdc-resources-heading" class="rounded-[2rem] bg-surface p-6 shadow-xs sm:p-10">
+                    <h2 id="cdc-resources-heading" class="text-2xl text-ink">{{ __('More from CDC: Learn the Signs. Act Early.') }}</h2>
+                    <p class="mt-2 text-ink-soft">{{ __('Free resources from the US Centers for Disease Control and Prevention. They describe typical development and the American system; they are not Malaysian clinical standards, and nothing here scores your child.') }}</p>
+                    <ul class="mt-5 grid gap-3 sm:grid-cols-2">
+                        @foreach ($developmentResources as $resource)
+                            <li>
+                                <a href="{{ $resource->url }}" target="_blank" rel="noopener noreferrer" class="c-card-link flex h-full flex-col gap-1 p-4">
+                                    <span class="flex items-center gap-2 font-medium text-ink">{{ $resource->localized('title') }}<flux:icon.arrow-top-right-on-square variant="micro" class="size-4 text-ink-muted" aria-hidden="true" /></span>
+                                    <span class="text-sm text-ink-soft">{{ $resource->localized('description') }}</span>
+                                    <span class="mt-1 text-xs text-ink-muted">{{ __('Source: CDC') }} · {{ __('Link checked :date', ['date' => $resource->verified_on->translatedFormat('j M Y')]) }}</span>
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
+                    <p class="mt-4 text-xs text-ink-muted">{{ __('Linking to CDC does not imply endorsement by CDC or HHS. The materials are free on the CDC website.') }}</p>
+                </section>
+            @endif
 
             {{-- The private feature this section leads to --}}
             @if ($accountStep)

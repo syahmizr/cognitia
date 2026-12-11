@@ -74,6 +74,16 @@ class AuditEvents
             'support_provider.updated' => ['label' => __('Edited a support directory listing'), 'icon' => 'pencil-square', 'tone' => 'screening'],
             'support_provider.shown' => ['label' => __('Showed a support directory listing'), 'icon' => 'eye', 'tone' => 'screening'],
             'support_provider.hidden' => ['label' => __('Hid a support directory listing'), 'icon' => 'eye-slash', 'tone' => 'paper'],
+            'support_provider.verified' => ['label' => __('Verified a support directory listing'), 'icon' => 'shield-check', 'tone' => 'done'],
+            'support_provider.imported' => ['label' => __('Imported support directory listings from a CSV file'), 'icon' => 'arrow-up-tray', 'tone' => 'screening'],
+            'support_source.saved' => ['label' => __('Saved a support directory source'), 'icon' => 'book-open', 'tone' => 'screening'],
+            'support_correction.reported' => ['label' => __('Reported a problem with a directory listing'), 'icon' => 'flag', 'tone' => 'watch'],
+            'support_correction.reviewed' => ['label' => __('Reviewed a directory correction report'), 'icon' => 'check', 'tone' => 'done'],
+
+            'learning_resource.saved' => ['label' => __('Saved a library resource'), 'icon' => 'book-open', 'tone' => 'home'],
+            'parent_activity.saved' => ['label' => __('Saved a parent activity'), 'icon' => 'puzzle-piece', 'tone' => 'home'],
+            'appointment.calendar_exported' => ['label' => __('Added an appointment to a calendar'), 'icon' => 'calendar', 'tone' => 'child'],
+            'preparation_pack.downloaded' => ['label' => __('Downloaded an appointment preparation pack'), 'icon' => 'document-arrow-down', 'tone' => 'child'],
         ];
     }
 

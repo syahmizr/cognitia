@@ -25,6 +25,12 @@ class SupportSourceSeeder extends Seeder
             ['moh-allied-health-register', 'Ministry of Health: Allied Health Practitioner register', 'https://mhps.moh.gov.my/SEARCH/', 'Check the registration of allied health practitioners such as therapists.', SourcePermission::LinkOnly, true],
             ['mash-directory', 'MASH: Find a Professional', 'https://mash.org.my/directories/', 'Speech-language therapists and audiologists who are members of the Malaysian Association of Speech-Language and Hearing.', SourcePermission::LinkOnly, false],
             ['necic-directories', 'NECIC: resources and directories', 'https://necicmalaysia.org/resources-directories/', 'Links to early intervention directories. NECIC states these providers have not been vetted.', SourcePermission::LinkOnly, false],
+            // JKM publishes these lists as web pages only (no download, all rights reserved), so they are linked, not copied.
+            ['jkm-pdk', 'JKM: Community Rehabilitation Programme (PDK) centres', 'https://www.jkm.gov.my/main/location/pdk', 'The Social Welfare Department\'s list of PDK centres, searchable by state and district. PDK centres are community programmes, not diagnostic services.', SourcePermission::LinkOnly, false],
+            ['jkm-pkmd', 'JKM: District Social Welfare Offices (PKMD)', 'https://www.jkm.gov.my/main/location/pejabat-kebajikan-masyarakat-daerah', 'Contact details for each district welfare office, for OKU registration and welfare assistance.', SourcePermission::LinkOnly, false],
+            ['jkm-oku-services', 'JKM: Services for persons with disabilities (OKU)', 'https://www.jkm.gov.my/main/submenu/orangkurangupaya?menu=Orang%20Kurang%20Upaya', 'OKU registration, PDK, the one-stop service centres (PKS), Taman Sinar Harapan and the autism learning fee subsidy.', SourcePermission::LinkOnly, false],
+            ['nasom', 'NASOM: National Autism Society of Malaysia', 'https://www.nasom.org.my/', 'A non-profit society running early intervention and other programmes for autistic people since 1986.', SourcePermission::LinkOnly, false],
+            ['mscp-directory', 'MSCP: Find a Clinical Psychologist', 'https://mscp.my/', 'The Malaysian Society of Clinical Psychology\'s directory of clinical psychologists.', SourcePermission::LinkOnly, false],
         ];
 
         foreach ($sources as [$key, $name, $url, $description, $permission, $isRegister]) {

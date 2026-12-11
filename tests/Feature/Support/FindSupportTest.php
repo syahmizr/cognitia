@@ -141,5 +141,7 @@ test('official registers and directories are offered as links', function () {
     $this->actingAs($parent)->get(route('support.index'))
         ->assertSee('MASH: Find a Professional')
         ->assertSee('National Specialist Register')
-        ->assertDontSee('MSCP');
+        ->assertSee('MSCP: Find a Clinical Psychologist')
+        ->assertSee('JKM: Community Rehabilitation Programme (PDK) centres')
+        ->assertSee('They are not healthcare services and do not assess or diagnose autism.');
 });

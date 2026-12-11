@@ -70,6 +70,11 @@
             </div>
         </header>
 
+        <x-learning-state />
+        <div x-data="connection" x-show="! online" x-cloak role="status" class="bg-watch-soft px-4 py-2 text-center text-sm text-ink">
+            {{ __('You are offline. Learning Hub pages you saved still open.') }}
+        </div>
+
         <main id="main">
             {{ $slot }}
         </main>

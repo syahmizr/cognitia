@@ -25,6 +25,14 @@
                         </a>
                     </li>
                 @endforeach
+                @foreach ([['library', 'learn.library', 'book-open', __('Library')], ['activities', 'learn.activities', 'puzzle-piece', __('Activities')], ['support-your-child', 'learn.support-your-child', 'heart', __('Support your child')]] as [$key, $route, $icon, $label])
+                    <li class="snap-start">
+                        <a href="{{ route($route) }}" @if ($current === $key) aria-current="page" @endif
+                            class="flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-medium whitespace-nowrap text-ink-soft transition-colors hover:bg-surface-muted hover:text-ink aria-[current=page]:bg-primary aria-[current=page]:text-on-primary">
+                            <flux:icon :name="$icon" variant="micro" class="size-4" aria-hidden="true" />{{ $label }}
+                        </a>
+                    </li>
+                @endforeach
             </ul>
         </nav>
         <button type="button" x-on:click="searching = ! searching; $nextTick(() => searching && $refs.panel.querySelector('input').focus())"

@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -115,7 +116,27 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
-     * Get every child the user is currently linked to, as parent or observer.
+     * Get the directory places the user saved.
+     *
+     * @return BelongsToMany<SupportProvider, $this>
+     */
+    public function savedSupportProviders(): BelongsToMany
+    {
+        return $this->belongsToMany(SupportProvider::class, 'saved_support_providers')->withTimestamps();
+    }
+
+    /**
+     * Get the Learning Hub items the user saved, viewed or finished.
+     *
+     * @return HasMany<LearningActivity, $this>
+     */
+    public function learningActivities(): HasMany
+    {
+        return $this->hasMany(LearningActivity::class);
+    }
+
+    /**
+     * Get the user's active memberships, one per linked child.
      *
      * @return HasMany<ChildMember, $this>
      */

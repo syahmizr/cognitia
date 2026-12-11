@@ -8,6 +8,22 @@
     $typeLabels = [
         'clinic' => __('Klinik Kesihatan and child health clinics'),
         'hospital' => __('Hospitals with specialist services'),
+        'paediatrics' => __('Paediatricians and developmental paediatrics'),
+        'psychology' => __('Clinical psychologists'),
+        'speech' => __('Speech-language therapists'),
+        'occupational' => __('Occupational therapists'),
+        'audiology' => __('Audiologists'),
+        'early_intervention' => __('Early intervention centres'),
+        'pdk' => __('PDK community rehabilitation'),
+        'pks' => __('PKS one-stop centres'),
+        'community' => __('Welfare offices and community organisations'),
+    ];
+    $stageNotes = [
+        'initial_screening' => __('A usual first stop to discuss developmental concerns. Ask whether developmental screening is available and whether you need a referral.'),
+        'specialist_assessment' => __('Specialist assessment is usually arranged here by referral. Ask whether paediatric, developmental or child psychiatry assessment is available.'),
+        'allied_health' => __('Therapy and assessment support. Ask whether they see young children and whether you need a referral.'),
+        'early_intervention' => __('A programme for young children and families. Ask about places, fees and whether a diagnosis is needed.'),
+        'community_support' => __('Community or welfare support, not a healthcare or diagnostic service. It cannot assess or diagnose autism.'),
     ];
 
     // Each step has its own look: step 1 is warm marigold ("start here"), step 2 is sky ("specialist").
@@ -43,6 +59,42 @@
             'solid' => 'bg-screen',
             'ink' => 'text-screen-ink',
             'ring' => 'has-checked:border-screen-ink',
+        ],
+        'allied_health' => [
+            'number' => 3,
+            'title' => __('Therapy and support'),
+            'where' => __('Therapists, psychologists and hearing services'),
+            'flag' => __('Some need a referral'),
+            'flagIcon' => 'document-text',
+            'icon' => 'chat-bubble-left-ellipsis',
+            'tone' => 'obs',
+            'soft' => 'bg-obs-soft',
+            'solid' => 'bg-obs',
+            'ink' => 'text-obs-ink',
+        ],
+        'early_intervention' => [
+            'number' => 4,
+            'title' => __('Early intervention'),
+            'where' => __('Programmes for young children and families'),
+            'flag' => __('Ask the centre'),
+            'flagIcon' => 'information-circle',
+            'icon' => 'sparkles',
+            'tone' => 'obs',
+            'soft' => 'bg-obs-soft',
+            'solid' => 'bg-obs',
+            'ink' => 'text-obs-ink',
+        ],
+        'community_support' => [
+            'number' => null,
+            'title' => __('Community and family support'),
+            'where' => __('Not a healthcare or diagnostic service'),
+            'flag' => __('Community support'),
+            'flagIcon' => 'users',
+            'icon' => 'user-group',
+            'tone' => 'home',
+            'soft' => 'bg-signal-soft',
+            'solid' => 'bg-signal',
+            'ink' => 'text-ink-soft',
         ],
     ];
 @endphp
@@ -166,10 +218,20 @@
             </div>
         </fieldset>
 
-        <div class="flex flex-wrap items-center gap-3">
-            <fieldset class="contents">
-                <legend class="sr-only">{{ __('Type of place') }}</legend>
-                @foreach ($typeFilters as $key => $specialties)
+        <div class="flex flex-col gap-4">
+            <fieldset class="flex flex-wrap items-center gap-3">
+                <legend class="mb-2 w-full text-sm font-medium text-ink-muted">{{ __('Healthcare') }}</legend>
+                @foreach (collect($typeFilters)->except($communityFilters) as $key => $specialties)
+                    <label wire:key="type-{{ $key }}" class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-2 border-dashed border-line-strong px-4 text-[0.9375rem] font-medium text-ink-muted transition-colors select-none hover:text-ink has-checked:border-solid has-checked:border-primary has-checked:bg-surface has-checked:text-ink has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus">
+                        <input type="checkbox" value="{{ $key }}" wire:model.live="types" class="sr-only">
+                        <flux:icon :name="$specialties[0]->icon()" variant="micro" class="size-4" aria-hidden="true" />
+                        {{ $typeLabels[$key] }}
+                    </label>
+                @endforeach
+            </fieldset>
+            <fieldset class="flex flex-wrap items-center gap-3">
+                <legend class="mb-2 w-full text-sm font-medium text-ink-muted">{{ __('Community support (not healthcare)') }}</legend>
+                @foreach (collect($typeFilters)->only($communityFilters) as $key => $specialties)
                     <label wire:key="type-{{ $key }}" class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-2 border-dashed border-line-strong px-4 text-[0.9375rem] font-medium text-ink-muted transition-colors select-none hover:text-ink has-checked:border-solid has-checked:border-primary has-checked:bg-surface has-checked:text-ink has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus">
                         <input type="checkbox" value="{{ $key }}" wire:model.live="types" class="sr-only">
                         <flux:icon :name="$specialties[0]->icon()" variant="micro" class="size-4" aria-hidden="true" />
@@ -237,7 +299,13 @@
                                 @php $step = $steps[$stageValue]; @endphp
                                 <section aria-labelledby="group-{{ $stageValue }}" wire:key="group-{{ $stageValue }}">
                                     <header class="flex items-center gap-3 rounded-2xl {{ $step['soft'] }} px-4 py-3">
-                                        <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary font-display text-lg text-on-primary">{{ $step['number'] }}</span>
+                                        <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary font-display text-lg text-on-primary">
+                                            @if ($step['number'])
+                                                {{ $step['number'] }}
+                                            @else
+                                                <flux:icon.user-group variant="micro" class="size-4" aria-hidden="true" />
+                                            @endif
+                                        </span>
                                         <div class="min-w-0">
                                             <h3 id="group-{{ $stageValue }}" class="font-display text-lg leading-tight text-ink">{{ $step['title'] }}</h3>
                                             <p class="text-sm {{ $step['ink'] }}">{{ $step['where'] }} · {{ trans_choice(':count place|:count places', $rows->count()) }}</p>
@@ -267,17 +335,17 @@
                                                         </div>
 
                                                         <p class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-                                                            <span class="inline-flex items-center gap-1.5 rounded-md {{ $step['soft'] }} px-2 py-0.5 font-medium {{ $step['ink'] }}">{{ __('Step :n', ['n' => $step['number']]) }}: {{ $step['title'] }}</span>
+                                                            <span class="inline-flex items-center gap-1.5 rounded-md {{ $step['soft'] }} px-2 py-0.5 font-medium {{ $step['ink'] }}">{{ $step['number'] ? __('Step :n', ['n' => $step['number']]).': ' : '' }}{{ $step['title'] }}</span>
                                                             <span class="inline-flex items-center gap-1.5 font-medium {{ $step['ink'] }}"><flux:icon :name="$step['flagIcon']" variant="micro" class="size-4" aria-hidden="true" />{{ $step['flag'] }}</span>
                                                         </p>
 
                                                         <p class="mt-2 text-[0.9375rem] text-ink-soft">
-                                                            {{ $stageValue === 'specialist_assessment'
-                                                                ? __('Specialist assessment is usually arranged here by referral. Ask whether paediatric, developmental or child psychiatry assessment is available.')
-                                                                : __('A usual first stop to discuss developmental concerns. Ask whether developmental screening is available and whether you need a referral.') }}
+                                                            {{ $stageNotes[$stageValue] }}
                                                         </p>
-                                                        @if ($service)
-                                                            <p class="mt-1 text-xs text-ink-muted">{{ $service->specialty->label() }}. {{ __('Services offered are not stated in the MoH list.') }}</p>
+                                                        @if ($provider->services_summary)
+                                                            <p class="mt-1 text-sm text-ink-soft"><span class="font-medium text-ink">{{ __('Services listed:') }}</span> {{ $provider->services_summary }}</p>
+                                                        @elseif ($service)
+                                                            <p class="mt-1 text-xs text-ink-muted">{{ $provider->services->map(fn ($item) => $item->specialty->label())->implode(', ') }}. {{ $provider->source->key === \App\Models\SupportSource::MOH ? __('Services offered are not stated in the MoH list.') : __('Services offered are not stated in the source.') }}</p>
                                                         @endif
 
                                                         <dl class="mt-4 grid gap-x-6 gap-y-2 text-[0.9375rem] sm:grid-cols-2">
@@ -291,6 +359,13 @@
                                                                 <flux:icon.phone variant="micro" class="mt-1 size-4 shrink-0 text-ink-muted" aria-hidden="true" />
                                                                 <dd class="text-ink-soft">{{ $provider->phone ?? __('Phone not listed in the source') }}</dd>
                                                             </div>
+                                                            @if ($provider->operating_hours)
+                                                                <div class="flex gap-2">
+                                                                    <dt class="sr-only">{{ __('Opening hours') }}</dt>
+                                                                    <flux:icon.clock variant="micro" class="mt-1 size-4 shrink-0 text-ink-muted" aria-hidden="true" />
+                                                                    <dd class="text-ink-soft">{{ $provider->operating_hours }}</dd>
+                                                                </div>
+                                                            @endif
                                                         </dl>
                                                         <p class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-muted">
                                                             <x-status :tone="$provider->verification_status->tone()" :label="$provider->verification_status->label()" />
@@ -306,6 +381,14 @@
                                                         <flux:button size="sm" variant="primary" icon="phone" href="tel:{{ $tel }}">{{ __('Call') }}</flux:button>
                                                     @endif
                                                     <flux:button size="sm" icon="map" :href="$directions" target="_blank" rel="noopener noreferrer">{{ __('Directions') }}<span class="sr-only"> ({{ __('opens Google Maps in a new tab') }})</span></flux:button>
+                                                    @if ($provider->website)
+                                                        <flux:button size="sm" icon="globe-alt" :href="$provider->website" target="_blank" rel="noopener noreferrer">{{ __('Website') }}<span class="sr-only"> ({{ __('opens in a new tab') }})</span></flux:button>
+                                                    @endif
+                                                    @php $isSaved = in_array($provider->id, $savedIds, true); @endphp
+                                                    <flux:button size="sm" :icon="$isSaved ? 'bookmark-slash' : 'bookmark'" wire:click="toggleSaved({{ $provider->id }})" :aria-pressed="$isSaved ? 'true' : 'false'">{{ $isSaved ? __('Saved') : __('Save') }}</flux:button>
+                                                    <flux:modal.trigger name="report-provider">
+                                                        <flux:button size="sm" variant="ghost" icon="flag" wire:click="startReport({{ $provider->id }})">{{ __('Report a problem') }}</flux:button>
+                                                    </flux:modal.trigger>
                                                 </div>
                                             </li>
                                         @endforeach
@@ -334,6 +417,29 @@
             </div>
         @endif
     </section>
+
+    {{-- Places the parent saved --}}
+    @if ($savedProviders->isNotEmpty())
+        <section aria-labelledby="saved-heading" class="rounded-[1.75rem] border border-line bg-surface p-5 sm:p-6">
+            <h2 id="saved-heading" class="flex items-center gap-2 text-xl text-ink"><flux:icon.bookmark variant="mini" class="size-5 text-ink-muted" aria-hidden="true" />{{ __('Your saved places') }}</h2>
+            <ul class="mt-3 divide-y divide-line">
+                @foreach ($savedProviders as $saved)
+                    <li wire:key="saved-{{ $saved->id }}" class="flex flex-wrap items-center justify-between gap-3 py-3">
+                        <div class="min-w-0">
+                            <p class="font-medium text-ink">{{ $saved->name }}</p>
+                            <p class="text-sm text-ink-muted">{{ $saved->provider_type->label() }}@if ($saved->phone) · {{ $saved->phone }}@endif</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            @if ($saved->phone)
+                                <flux:button size="sm" icon="phone" href="tel:{{ preg_replace('/[^\d+]/', '', $saved->phone) }}">{{ __('Call') }}</flux:button>
+                            @endif
+                            <flux:button size="sm" variant="ghost" icon="bookmark-slash" wire:click="toggleSaved({{ $saved->id }})">{{ __('Remove') }}</flux:button>
+                        </div>
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
 
     {{-- Who can help --}}
     <section aria-labelledby="who-heading">
@@ -370,6 +476,51 @@
             @endforeach
         </ul>
     </section>
+
+    {{-- Community and welfare support, linked rather than copied --}}
+    @if ($communityDirectories->isNotEmpty())
+        <section aria-labelledby="community-heading" class="rounded-[1.75rem] bg-signal-soft p-5 sm:p-8">
+            <h2 id="community-heading" class="text-xl text-ink">{{ __('Community and family support') }}</h2>
+            <p class="mt-1 max-w-[65ch] text-ink-soft">{{ __('Welfare and community services can help with daily life, OKU registration and support for your family. They are not healthcare services and do not assess or diagnose autism.') }}</p>
+            <ul class="mt-4 grid gap-3 md:grid-cols-2">
+                @foreach ($communityDirectories as $directory)
+                    <li wire:key="community-{{ $directory->id }}" class="flex flex-col gap-2">
+                        <a href="{{ $directory->url }}" target="_blank" rel="noopener noreferrer" class="c-card-link flex flex-1 gap-3 p-4">
+                            <x-icon-circle icon="user-group" tone="paper" />
+                            <span class="min-w-0">
+                                <span class="flex flex-wrap items-center gap-x-2 font-medium text-ink">{{ $directory->name }}<flux:icon.arrow-top-right-on-square variant="micro" class="size-4 text-ink-muted" aria-hidden="true" /></span>
+                                <span class="mt-0.5 block text-sm text-ink-soft">{{ $directory->description }}</span>
+                                <span class="mt-1 block text-xs text-ink-muted">{{ __('Official list on the publisher\'s website. Cognitia links to it and does not copy it.') }}</span>
+                            </span>
+                        </a>
+                        <x-share-links :url="$directory->url" :title="$directory->name" />
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
+
+    <flux:modal name="report-provider" class="w-full max-w-lg">
+        <form wire:submit="submitReport" class="space-y-5">
+            <div>
+                <flux:heading size="lg">{{ __('Report a problem with this listing') }}</flux:heading>
+                @if ($reportingProvider)
+                    <flux:text class="mt-1">{{ $reportingProvider->name }}</flux:text>
+                @endif
+                <flux:text class="mt-2">{{ __('An administrator checks every report before changing the directory. Please do not include any information about your child.') }}</flux:text>
+            </div>
+            <flux:radio.group wire:model="reportIssue" :label="__('What is wrong?')">
+                @foreach ($issues as $issue)
+                    <flux:radio :value="$issue->value" :label="$issue->label()" />
+                @endforeach
+            </flux:radio.group>
+            <flux:textarea wire:model="reportDetails" :label="__('Details (optional)')" :placeholder="__('For example, the correct phone number.')" rows="3" maxlength="1000" />
+            <div class="flex justify-end gap-2">
+                <flux:modal.close><flux:button variant="ghost">{{ __('Cancel') }}</flux:button></flux:modal.close>
+                <flux:button type="submit" variant="primary" icon="paper-airplane">{{ __('Send report') }}</flux:button>
+            </div>
+        </form>
+    </flux:modal>
 
     <p class="text-xs text-ink-muted">
         {{ __('Government facility data: Ministry of Health Malaysia (Kementerian Kesihatan Malaysia), public facilities list. Map data © OpenStreetMap contributors. Cognitia does not book appointments or make clinical recommendations.') }}

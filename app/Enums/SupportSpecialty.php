@@ -19,6 +19,10 @@ enum SupportSpecialty: string
     case Audiology = 'audiology';
     case EarlyInterventionCentre = 'early_intervention_centre';
     case OtherDevelopmentalSupport = 'other_developmental_support';
+    case CommunityRehabilitation = 'community_rehabilitation';
+    case DisabilityServiceCentre = 'disability_service_centre';
+    case WelfareServices = 'welfare_services';
+    case FamilySupportOrganisation = 'family_support_organisation';
 
     /**
      * Get the human readable label for the specialty.
@@ -37,6 +41,10 @@ enum SupportSpecialty: string
             self::Audiology => __('Audiologist'),
             self::EarlyInterventionCentre => __('Early intervention centre'),
             self::OtherDevelopmentalSupport => __('Other developmental support'),
+            self::CommunityRehabilitation => __('Community rehabilitation (PDK)'),
+            self::DisabilityServiceCentre => __('Disability one-stop service (PKS)'),
+            self::WelfareServices => __('Social welfare services'),
+            self::FamilySupportOrganisation => __('Family and community support organisation'),
         };
     }
 
@@ -47,7 +55,16 @@ enum SupportSpecialty: string
      */
     public function isAutismRelated(): bool
     {
-        return ! in_array($this, [self::GeneralChildHealth, self::HospitalSpecialistServices, self::Paediatrics], true);
+        return ! in_array($this, [self::GeneralChildHealth, self::HospitalSpecialistServices, self::Paediatrics], true) && ! $this->isCommunity();
+    }
+
+    /**
+     * Whether the service is community or welfare support rather than healthcare. Such a
+     * listing is never presented as a place that assesses or diagnoses autism.
+     */
+    public function isCommunity(): bool
+    {
+        return in_array($this, [self::CommunityRehabilitation, self::DisabilityServiceCentre, self::WelfareServices, self::FamilySupportOrganisation], true);
     }
 
     /**
@@ -75,6 +92,10 @@ enum SupportSpecialty: string
             self::Audiology => __('Checks hearing, which is usually part of assessing communication or autism concerns.'),
             self::EarlyInterventionCentre => __('Structured programmes for young children with developmental needs, often with family involvement.'),
             self::OtherDevelopmentalSupport => __('Other services that support children\'s development and their families.'),
+            self::CommunityRehabilitation => __('A Social Welfare Department community programme for children and adults with disabilities, run with families and local volunteers. Not a diagnostic service.'),
+            self::DisabilityServiceCentre => __('A Social Welfare Department one-stop centre for disability services and information. Not a healthcare service.'),
+            self::WelfareServices => __('Social welfare support such as disability (OKU) registration and assistance schemes.'),
+            self::FamilySupportOrganisation => __('A community organisation offering information, parent groups or programmes. Check what it provides before visiting.'),
             default => __('General health care; ask whether developmental services are available.'),
         };
     }
@@ -89,6 +110,7 @@ enum SupportSpecialty: string
             self::HospitalSpecialistServices, self::Paediatrics, self::DevelopmentalPaediatrics, self::ChildPsychiatry => SupportStage::SpecialistAssessment,
             self::ClinicalPsychology, self::SpeechLanguageTherapy, self::OccupationalTherapy, self::Audiology => SupportStage::AlliedHealth,
             self::EarlyInterventionCentre, self::OtherDevelopmentalSupport => SupportStage::EarlyIntervention,
+            self::CommunityRehabilitation, self::DisabilityServiceCentre, self::WelfareServices, self::FamilySupportOrganisation => SupportStage::CommunitySupport,
         };
     }
 
@@ -106,6 +128,9 @@ enum SupportSpecialty: string
             self::OccupationalTherapy => 'squares-2x2',
             self::Audiology => 'bell',
             self::EarlyInterventionCentre, self::OtherDevelopmentalSupport => 'sparkles',
+            self::CommunityRehabilitation, self::DisabilityServiceCentre => 'home-modern',
+            self::WelfareServices => 'building-office-2',
+            self::FamilySupportOrganisation => 'user-group',
         };
     }
 }
