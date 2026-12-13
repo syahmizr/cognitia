@@ -133,7 +133,7 @@ class NextStep
             return $this->step(
                 kind: 'start',
                 title: __('Start :name\'s AQ-Child screening', ['name' => $name]),
-                text: __(':count statements about everyday behaviour, each with four answer choices, in Bahasa Melayu. Your answers are saved as you go.', ['count' => $instrument->items()->count()]),
+                text: __(':count statements about everyday behaviour, each with four answer choices. Your answers are saved as you go.', ['count' => $instrument->items()->count()]),
                 action: __('Start screening'),
                 url: route('screening.create'),
                 illustration: 'clipboard-check',

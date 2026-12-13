@@ -144,7 +144,7 @@
     <div class="notice">
         <span class="label">{{ __('Note to the professional.') }}</span>
         {{ __('Cognitia is a rule-based screening support system. M-CHAT-R results were produced from the parent\'s answers using the published M-CHAT-R/F scoring algorithm (Robins, Fein & Barton, 2009), reproduced with the authors\' permission. Observations are supplementary records written independently by the persons named; they are not part of the M-CHAT-R and were never added to its score. The source of every record is stated. Nothing in this report constitutes a diagnosis.') }}
-        @if ($hasAqChild) {{ __('AQ-Child results were produced from the parent\'s answers to the 41-item Malay AQ-Child (item set and cut-off from Hashmi et al., 2021), scoring each item 0 to 3 in the direction of the original AQ-Child scoring key (Autism Research Centre, 2008). They are never combined with M-CHAT-R results.') }}@endif
+        @if ($hasAqChild) {{ __('AQ-Child results were produced from the parent\'s answers to the 41-item AQ-Child (item set and cut-off from Hashmi et al., 2021), scoring each item 0 to 3 in the direction of the original AQ-Child scoring key (Autism Research Centre, 2008). They are never combined with M-CHAT-R results.') }}@endif
     </div>
 
     {{-- C. Summary of findings --}}
@@ -198,7 +198,7 @@
             @php($snapshot = $assessment->result_snapshot)
             @if ($assessment->isAqChild())
                 <div class="record long">
-                    <div class="source"><strong>{{ __('Source:') }}</strong> {{ __('Malay AQ-Child (41 items) · parent report, completed by :name (parent)', ['name' => $assessment->completedBy?->name ?? __('former account')]) }}</div>
+                    <div class="source"><strong>{{ __('Source:') }}</strong> {{ __('AQ-Child (41 items) · parent report, completed by :name (parent)', ['name' => $assessment->completedBy?->name ?? __('former account')]) }}</div>
                     <div class="record-title">D{{ $loop->iteration }}. {{ __('Screening of :date (age :age months)', ['date' => $assessment->completed_at?->translatedFormat('j F Y'), 'age' => $assessment->child_age_months]) }}</div>
                     <table class="kv compact">
                         <tr><th>{{ __('Instrument') }}</th><td>{{ $snapshot['instrument']['name'] }} · {{ $snapshot['instrument']['version_label'] }} · {{ __('Bahasa Melayu') }}</td></tr>

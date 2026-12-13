@@ -22,7 +22,8 @@ use Livewire\Livewire;
 
 beforeEach(function () {
     $this->seed(KnowledgeBaseSeeder::class);
-    $this->aqChild = InstrumentVersion::query()->where('code', InstrumentVersion::AQ_CHILD)->firstOrFail();
+    $this->aqChild = InstrumentVersion::query()->where('code', InstrumentVersion::AQ_CHILD)->where('language', 'ms')->firstOrFail();
+    $this->aqChildEnglish = InstrumentVersion::query()->where('code', InstrumentVersion::AQ_CHILD)->where('language', 'en')->firstOrFail();
 });
 
 /**
@@ -216,4 +217,71 @@ test('an AQ-Child result page shows the score, the cut-off and the screening dis
         ->assertSee('At or above the cut-off')
         ->assertSee('This is not a diagnosis')
         ->assertDontSee('Medium risk');
+});
+
+test('the English AQ-Child has the same 41 items, numbers and scoring directions as the Malay one, in the English wording of the form', function () {
+    $malay = $this->aqChild->items()->get();
+    $english = $this->aqChildEnglish->items()->get();
+
+    expect($english->pluck('source_item_number')->all())->toBe($malay->pluck('source_item_number')->all())
+        ->and($english->pluck('scoring_direction')->all())->toBe($malay->pluck('scoring_direction')->all())
+        ->and($english->pluck('question_text')->all())->toBe(array_values(AqChild::englishItems()))
+        ->and($english->firstWhere('source_item_number', 1)->question_text)->toBe('S/he prefers to do things with others rather than on her/his own.')
+        ->and($english->firstWhere('source_item_number', 46)->question_text)->toBe('New situations make him/her anxious.')
+        ->and($this->aqChildEnglish->scoring_config)->toBe($this->aqChild->scoring_config)
+        ->and($this->aqChildEnglish->status)->toBe(VersionStatus::Draft)
+        ->and(app(InstrumentVersionValidator::class)->problems($this->aqChildEnglish))->toBe([]);
+});
+
+test('both AQ-Child languages can be active together, and the parent starts the one they choose', function (string $language, string $firstStatement, string $firstLabel) {
+    activateAqChild($this->aqChild);
+    activateAqChild($this->aqChildEnglish);
+    [$parent, $child] = parentWithChild(96);
+
+    Livewire::actingAs($parent)->test(ScreeningOverview::class)
+        ->set('language', $language)
+        ->set('confirmed', true)
+        ->call('start')
+        ->assertHasNoErrors();
+
+    $draft = $child->assessments()->inProgress()->firstOrFail();
+
+    expect($draft->instrumentVersion->language)->toBe($language);
+
+    Livewire::actingAs($parent)->test(ScreeningQuestionnaire::class, ['assessment' => $draft])
+        ->assertSee($firstStatement)
+        ->assertSee($firstLabel);
+})->with([
+    'English' => ['en', 'S/he prefers to do things with others rather than on her/his own.', 'Definitely Disagree'],
+    'Bahasa Melayu' => ['ms', 'Anak anda lebih suka melakukan perkara dengan orang lain', 'Sangat Tidak Setuju'],
+]);
+
+test('the AQ-Child language offered follows the active versions and an inactive language is refused', function () {
+    activateAqChild($this->aqChild);
+    [$parent] = parentWithChild(96);
+    app()->setLocale('en');
+
+    Livewire::actingAs($parent)->test(ScreeningOverview::class)
+        ->assertSet('language', 'ms')
+        ->set('language', 'en')
+        ->set('confirmed', true)
+        ->call('start')
+        ->assertHasErrors('language');
+});
+
+test('an English AQ-Child result is scored like the Malay one and its result page names the language', function () {
+    activateAqChild($this->aqChildEnglish);
+    [$parent, $child] = parentWithChild(96);
+    $draft = app(StartScreening::class)->handle($parent, $child, InstrumentVersion::AQ_CHILD, 'en');
+    answerAqChild($draft, 21);
+    $result = app(CompleteScreening::class)->handle($parent, $draft)->refresh();
+
+    expect($result->total_score)->toBe(63)
+        ->and($result->reachedAqCutOff())->toBeTrue()
+        ->and($result->result_snapshot['instrument']['language'])->toBe('en');
+
+    $this->actingAs($parent)->get(route('assessments.show', $result))
+        ->assertOk()
+        ->assertSee('English')
+        ->assertSeeText('63/123');
 });

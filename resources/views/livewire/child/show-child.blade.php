@@ -114,7 +114,7 @@
                 @endif
                 @if ($assessments->isEmpty())
                     <x-empty-state class="mt-4" illustration="clipboard-check" :heading="__('No completed screenings yet.')"
-                        :description="! $isEligible ? __('No screening questionnaire is available at this age.') : ($instrument->usesLikert() ? __('The AQ-Child has :count statements, answered in Bahasa Melayu.', ['count' => $instrument->items()->count()]) : __('The M-CHAT-R takes about 5 minutes.'))">
+                        :description="! $isEligible ? __('No screening questionnaire is available at this age.') : ($instrument->usesLikert() ? __('The AQ-Child has :count statements.', ['count' => $instrument->items()->count()]) : __('The M-CHAT-R takes about 5 minutes.'))">
                         @if ($isEligible)
                             <flux:button :href="route('screening.create')" size="sm" wire:navigate>{{ __('Begin the :instrument', ['instrument' => $instrument->shortName()]) }}</flux:button>
                         @endif

@@ -486,7 +486,7 @@ final class LearningHub
                     ['id' => 'questionnaire', 'title' => __('What the questionnaires are like'), 'summary' => __('The M-CHAT-R has 20 Yes/No questions; the AQ-Child has 41 statements with four answer choices.'), 'sources' => ['mchat', 'aq-child-malay', 'cognitia'], 'blocks' => [
                         ['compare', [
                             ['M-CHAT-R', __('20 Yes/No questions about how your toddler usually behaves, in Bahasa Melayu or English. It takes about 5 minutes.'), 'clipboard-document-check', 'screening'],
-                            ['AQ-Child', __('41 statements about your child, in Bahasa Melayu. For each one you choose Sangat Setuju, Setuju, Tidak Setuju or Sangat Tidak Setuju.'), 'book-open', 'observation'],
+                            ['AQ-Child', __('41 statements about your child, in Bahasa Melayu or English. For each one you choose from definitely agree to definitely disagree (Sangat Setuju to Sangat Tidak Setuju in Bahasa Melayu).'), 'book-open', 'observation'],
                         ]],
                         ['text', __('For both, your answers are saved as you go, so you can stop and continue later. Answer about what your child usually does.')],
                         ['text', __('The questions are shown only inside a parent account, because the answers belong to your child\'s private record.')],

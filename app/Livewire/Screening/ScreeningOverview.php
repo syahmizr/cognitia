@@ -17,8 +17,9 @@ use Livewire\Component;
 
 /**
  * The screening start page. Works out which instrument fits the child's age (the M-CHAT-R
- * for toddlers, the AQ-Child for school-age children), lets the parent choose the M-CHAT-R
- * questionnaire language, and never offers an instrument outside its age range.
+ * for toddlers, the AQ-Child for school-age children), lets the parent choose the
+ * questionnaire language when the instrument has more than one active, and never offers an
+ * instrument outside its age range.
  */
 #[Title('Screening')]
 class ScreeningOverview extends Component
@@ -28,7 +29,7 @@ class ScreeningOverview extends Component
     public bool $confirmed = false;
 
     /**
-     * The questionnaire language chosen for the M-CHAT-R ("ms" or "en").
+     * The questionnaire language chosen for the instrument ("ms" or "en").
      */
     public string $language = 'ms';
 
@@ -39,7 +40,7 @@ class ScreeningOverview extends Component
     {
         $this->authorize('screen', $this->linkedChild());
 
-        $languages = InstrumentVersion::activeVersionsOf(InstrumentVersion::MCHAT_R)->pluck('language');
+        $languages = InstrumentVersion::activeVersionsOf($this->instrumentCodeForAge($this->linkedChild()->ageInMonths()))->pluck('language');
         $this->language = $languages->contains(app()->getLocale()) ? app()->getLocale() : ($languages->first() ?? 'ms');
     }
 
@@ -57,18 +58,15 @@ class ScreeningOverview extends Component
         $code = $this->instrumentCodeForAge($child->ageInMonths());
 
         if (! $hasDraft) {
-            // The language choice applies to the M-CHAT-R only; the AQ-Child is in Bahasa Melayu only.
             $this->validate([
                 'confirmed' => ['accepted'],
-                'language' => $code === InstrumentVersion::MCHAT_R
-                    ? [Rule::in(InstrumentVersion::activeVersionsOf($code)->pluck('language')->all() ?: ['ms'])]
-                    : ['nullable'],
+                'language' => [Rule::in(InstrumentVersion::activeVersionsOf($code)->pluck('language')->all() ?: ['ms'])],
             ], [
                 'confirmed.accepted' => __('Please confirm before starting the screening.'),
             ]);
         }
 
-        $assessment = $startScreening->handle($this->user(), $child, $code, $code === InstrumentVersion::MCHAT_R ? $this->language : 'ms');
+        $assessment = $startScreening->handle($this->user(), $child, $code, $this->language);
 
         $this->redirectRoute('screening.show', $assessment, navigate: true);
     }
@@ -108,7 +106,8 @@ class ScreeningOverview extends Component
 
         $mchatVersions = InstrumentVersion::activeVersionsOf(InstrumentVersion::MCHAT_R);
         $mchat = $mchatVersions->firstWhere('language', $this->language) ?? $mchatVersions->first();
-        $aqChild = InstrumentVersion::active(InstrumentVersion::AQ_CHILD);
+        $aqVersions = InstrumentVersion::activeVersionsOf(InstrumentVersion::AQ_CHILD);
+        $aqChild = $aqVersions->firstWhere('language', $this->language) ?? $aqVersions->first();
         $aqPrepared = $aqChild === null && InstrumentVersion::query()->where('code', InstrumentVersion::AQ_CHILD)->exists();
 
         $code = $this->instrumentCodeForAge($ageInMonths);
@@ -125,6 +124,7 @@ class ScreeningOverview extends Component
             'mchat' => $mchat,
             'mchatVersions' => $mchatVersions,
             'aqChild' => $aqChild,
+            'aqVersions' => $aqVersions,
             'aqPrepared' => $aqPrepared,
             'aqFrom' => app(ScreeningInstruments::class)->ageRange(InstrumentVersion::AQ_CHILD)[0],
             'aqTo' => app(ScreeningInstruments::class)->ageRange(InstrumentVersion::AQ_CHILD)[1],

@@ -27,6 +27,24 @@ enum LikertAnswer: string
     }
 
     /**
+     * The response label as printed on the AQ-Child form in the given questionnaire language
+     * ("ms" or "en"), which can differ from the interface language.
+     */
+    public function labelIn(string $language): string
+    {
+        if ($language !== 'en') {
+            return $this->label();
+        }
+
+        return match ($this) {
+            self::DefinitelyAgree => 'Definitely Agree',
+            self::SlightlyAgree => 'Slightly Agree',
+            self::SlightlyDisagree => 'Slightly Disagree',
+            self::DefinitelyDisagree => 'Definitely Disagree',
+        };
+    }
+
+    /**
      * The position on the scale, from 0 (definitely agree) to 3 (definitely disagree).
      */
     public function position(): int

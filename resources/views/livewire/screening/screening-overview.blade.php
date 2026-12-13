@@ -8,6 +8,8 @@
     $draftInstrument = $draft?->instrumentVersion;
     $languageNames = ['ms' => __('Bahasa Melayu'), 'en' => __('English')];
     $mchatLanguages = $mchatVersions->map(fn ($version) => $languageNames[$version->language] ?? strtoupper($version->language))->implode(', ');
+    $aqLanguages = $aqVersions->map(fn ($version) => $languageNames[$version->language] ?? strtoupper($version->language))->implode(', ');
+    $languageVersions = $isAq ? $aqVersions : $mchatVersions;
 
     $statusFor = function (bool $available, int $from, int $to) use ($ageInMonths): array {
         return match (true) {
@@ -69,9 +71,9 @@
                     ],
                     [
                         'swatch' => $aqChild ? 'bg-child' : 'border-2 border-dashed border-child', 'tint' => 'bg-child-soft', 'art' => 'book-open', 'current' => $isAq,
-                        'name' => 'AQ-Child', 'full' => __('Autism Spectrum Quotient: Children\'s Version, Malay 41-item version'),
+                        'name' => 'AQ-Child', 'full' => __('Autism Spectrum Quotient: Children\'s Version, 41-item version'),
                         'age' => __(':min to :max years', ['min' => intdiv($aqFrom, 12), 'max' => intdiv($aqTo, 12)]),
-                        'facts' => [trans_choice(':count question|:count questions', $aqItemCount), __('Four answer choices'), __('Bahasa Melayu only')],
+                        'facts' => [trans_choice(':count question|:count questions', $aqItemCount), __('Four answer choices'), $aqLanguages ?: __('Bahasa Melayu')],
                         'about' => $aqChild
                             ? __('For school-age children. A parent chooses how much they agree with each statement about the child.')
                             : __('For school-age children. The questions are ready; it will open once its scoring has been confirmed.'),
@@ -215,12 +217,12 @@
             </div>
 
             <form wire:submit="start" class="space-y-5 border-t border-line bg-surface-muted p-5 sm:p-8">
-                @if (! $isAq && $mchatVersions->count() > 1)
+                @if ($languageVersions->count() > 1)
                     <fieldset>
                         <legend class="font-medium text-ink">{{ __('Questionnaire language') }}</legend>
-                        <p class="mt-1 text-sm text-ink-muted">{{ __('Both are the official M-CHAT-R and are scored the same way. The language stays the same until you submit.') }}</p>
+                        <p class="mt-1 text-sm text-ink-muted">{{ $isAq ? __('Both have the same 41 statements and are scored the same way. The language stays the same until you submit.') : __('Both are the official M-CHAT-R and are scored the same way. The language stays the same until you submit.') }}</p>
                         <div class="mt-3 grid gap-2 sm:grid-cols-2">
-                            @foreach ($mchatVersions as $version)
+                            @foreach ($languageVersions as $version)
                                 <label class="flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl border-2 border-line bg-surface px-4 transition-colors has-checked:border-primary has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus">
                                     <input type="radio" wire:model.live="language" value="{{ $version->language }}" class="size-4 accent-[var(--color-primary)]">
                                     <span class="font-medium text-ink">{{ $languageNames[$version->language] ?? strtoupper($version->language) }}</span>
@@ -230,7 +232,7 @@
                         <flux:error name="language" />
                     </fieldset>
                 @elseif ($isAq)
-                    <p class="flex items-center gap-2 text-sm text-ink-muted"><flux:icon.language variant="micro" class="size-4" aria-hidden="true" />{{ __('The AQ-Child questions are in Bahasa Melayu only.') }}</p>
+                    <p class="flex items-center gap-2 text-sm text-ink-muted"><flux:icon.language variant="micro" class="size-4" aria-hidden="true" />{{ __('The AQ-Child questions are in :language.', ['language' => $aqLanguages]) }}</p>
                 @endif
                 <flux:checkbox wire:model="confirmed" :label="__('I am :name\'s parent and I will answer about my child\'s usual behaviour.', ['name' => $child->display_name])" />
                 <flux:error name="confirmed" />

@@ -2,7 +2,7 @@
     @php
         $isLikert = $instrument->usesLikert();
         $questionLanguage = $instrument->language;
-        $labelFor = fn ($option): string => $option instanceof \App\Enums\AnswerValue ? $option->labelIn($questionLanguage) : $option->label();
+        $labelFor = fn ($option): string => $option->labelIn($questionLanguage);
         $total = $items->count();
         $percent = $total ? (int) round($answeredCount / $total * 100) : 0;
         $encouragement = match (true) {

@@ -32,6 +32,7 @@ class KnowledgeBaseSeeder extends Seeder
             $this->seedInstrument();
             $this->seedEnglishInstrument();
             AqChild::seedDraft();
+            AqChild::seedEnglishDraft();
             $this->seedRuleSet();
             $this->seedObservationPrompts();
         });

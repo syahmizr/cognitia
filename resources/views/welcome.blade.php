@@ -128,11 +128,11 @@
                         'bands' => [['low', __('Low risk'), '0–2'], ['med', __('Medium risk'), '3–7'], ['high', __('High risk'), '8–20']],
                     ],
                     [
-                        'name' => 'AQ-Child', 'full' => __('Autism Spectrum Quotient: Children\'s Version, Malay 41-item version'),
+                        'name' => 'AQ-Child', 'full' => __('Autism Spectrum Quotient: Children\'s Version, 41-item version'),
                         'age' => __('Children aged 6 to 12 years'), 'art' => 'book-open', 'swatch' => 'bg-child', 'tint' => 'bg-child-soft',
-                        'facts' => [__('41 statements'), __('Four answer choices'), __('Bahasa Melayu')],
+                        'facts' => [__('41 statements'), __('Four answer choices'), __('Bahasa Melayu').', '.__('English')],
                         'steps' => [
-                            [__('Parent questionnaire'), __('41 statements about the child, each answered from Sangat Setuju to Sangat Tidak Setuju, one at a time and saved as you go.')],
+                            [__('Parent questionnaire'), __('41 statements about the child, each answered from definitely agree to definitely disagree, one at a time and saved as you go.')],
                             [__('Item scoring'), __('Each answer scores 0 to 3 according to the published scoring key. The total runs from 0 to 123.')],
                             [__('Cut-off'), __('A total of 63 or more reaches the cut-off reported for the Malay version. There is no Follow-Up interview.')],
                         ],
@@ -270,7 +270,7 @@
             <div class="mt-10 space-y-3">
                 @foreach ([
                     [__('Does Cognitia diagnose autism?'), __('No. Cognitia provides preliminary screening support only. A screening result can suggest that a professional evaluation would help, but only a qualified healthcare professional can diagnose ASD.')],
-                    [__('Which questionnaire will my child use?'), __('The M-CHAT-R/F for toddlers aged 16 to 30 months, or the Malay AQ-Child for children aged 6 to 12 years. Cognitia picks the one that fits your child\'s age. At other ages Cognitia does not produce a screening result, but observations can still be recorded.')],
+                    [__('Which questionnaire will my child use?'), __('The M-CHAT-R/F for toddlers aged 16 to 30 months, or the AQ-Child for children aged 6 to 12 years. Cognitia picks the one that fits your child\'s age. At other ages Cognitia does not produce a screening result, but observations can still be recorded.')],
                     [__('Can caregivers or educators complete the screening?'), __('No. The M-CHAT-R and the AQ-Child are both parent-report questionnaires, so only the parent completes them. Caregivers and educators contribute separate observations, which are never added to any score.')],
                     [__('Who can see my child\'s information?'), __('Only you, the parent, see the full profile, all observations and every screening result. Observers see the child\'s name and age and their own observations. Administrators see anonymous statistics only.')],
                     [__('Does Cognitia use artificial intelligence?'), __('No. Cognitia is a rule-based expert system. Results come from published IF–THEN rules, and every result shows exactly which rules were applied.')],

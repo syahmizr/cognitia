@@ -22,7 +22,7 @@
             <p class="mt-2 text-ink-soft">{{ __(':name, :age months, completed :date.', ['name' => $assessment->child->display_name, 'age' => $assessment->child_age_months, 'date' => $assessment->completed_at?->translatedFormat('j M Y')]) }}</p>
             <ul class="mt-3 flex flex-wrap gap-1.5">
                 <li><x-meta>AQ-Child</x-meta></li>
-                <li><x-meta>{{ __('Bahasa Melayu') }}</x-meta></li>
+                <li><x-meta>{{ $assessment->instrumentVersion->languageName() }}</x-meta></li>
                 <li><x-meta>{{ $snapshot['instrument']['version_label'] }}</x-meta></li>
             </ul>
         </div>
@@ -33,9 +33,9 @@
             <h2 class="mt-3 font-display text-2xl text-ink sm:text-3xl">{{ $reached ? __('The score reached the AQ-Child cut-off') : __('The score is below the AQ-Child cut-off') }}</h2>
             <p class="mt-1 text-sm font-medium text-ink-muted">{{ __('What this result means') }}</p>
             @if ($reached)
-                <p class="mt-2 max-w-prose text-lg leading-relaxed text-ink">{{ __('The total score is at or above :cutOff, the cut-off reported for this Malay 41-item version. In the study that validated it, 95% of children with an autism diagnosis scored at or above the cut-off, compared with 1.5% of other children. This is not a diagnosis: only an assessment by a qualified professional can tell whether a child is autistic. Please share this result with a doctor.', ['cutOff' => $cutOff]) }}</p>
+                <p class="mt-2 max-w-prose text-lg leading-relaxed text-ink">{{ __('The total score is at or above :cutOff, the cut-off reported in the Malay validation study of this 41-item questionnaire. In that study, 95% of children with an autism diagnosis scored at or above the cut-off, compared with 1.5% of other children. This is not a diagnosis: only an assessment by a qualified professional can tell whether a child is autistic. Please share this result with a doctor.', ['cutOff' => $cutOff]) }}</p>
             @else
-                <p class="mt-2 max-w-prose text-lg leading-relaxed text-ink">{{ __('The total score is below :cutOff, the cut-off reported for this Malay 41-item version. A score below the cut-off does not rule out autism or other developmental differences. If you, a teacher or anyone else is still concerned, please talk to a qualified professional.', ['cutOff' => $cutOff]) }}</p>
+                <p class="mt-2 max-w-prose text-lg leading-relaxed text-ink">{{ __('The total score is below :cutOff, the cut-off reported in the Malay validation study of this 41-item questionnaire. A score below the cut-off does not rule out autism or other developmental differences. If you, a teacher or anyone else is still concerned, please talk to a qualified professional.', ['cutOff' => $cutOff]) }}</p>
             @endif
         </div>
 

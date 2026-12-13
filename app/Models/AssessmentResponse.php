@@ -72,7 +72,7 @@ class AssessmentResponse extends Model
 
         return match (true) {
             $value instanceof AnswerValue => $value->labelIn($language),
-            $value instanceof LikertAnswer => $value->label(),
+            $value instanceof LikertAnswer => $value->labelIn($language),
             default => '',
         };
     }
