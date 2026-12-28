@@ -5,8 +5,9 @@
 @php
     $user = auth()->user();
     $membership = $user->activeMembership?->loadMissing('child');
-    // With the child switcher in the bar, phones show only the logo mark so everything fits.
-    $hasSeveralChildren = ! $user->isAdmin() && $user->activeMemberships()->count() > 1;
+    // The child switcher sits in the bar whenever there is a current child, so phones show only
+    // the logo mark then (not the wordmark) so everything still fits.
+    $hasActiveChild = ! $user->isAdmin() && $membership !== null;
 
     /** @var array<int, array{label: string, icon: string, tone: string, url: string, active: bool, tabs: array<int, array{label: string, icon: string, tone: string, url: string, active: bool}>}> $sections */
     $sections = [];
@@ -67,7 +68,7 @@
 
         <header data-app-chrome class="sticky top-0 z-30 border-b border-line bg-canvas/90 backdrop-blur-md">
             <div class="mx-auto flex h-[4.5rem] w-full max-w-6xl items-center gap-3 px-4 sm:gap-6 sm:px-6 lg:px-8">
-                <x-app-logo href="{{ route('dashboard') }}" wire:navigate :aria-label="__('Cognitia home')" @class(['max-sm:[&>div:last-child]:hidden' => $hasSeveralChildren]) />
+                <x-app-logo href="{{ route('dashboard') }}" wire:navigate :aria-label="__('Cognitia home')" @class(['max-sm:[&>div:last-child]:hidden' => $hasActiveChild]) />
 
                 @if (count($sections) > 1)
                     <nav data-tour="nav" aria-label="{{ __('Main') }}" class="hidden items-center gap-1 lg:flex">

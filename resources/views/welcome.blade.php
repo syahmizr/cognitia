@@ -8,7 +8,7 @@
         </div>
         <div class="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pt-10 pb-20 sm:px-6 lg:grid-cols-[1fr_1.05fr] lg:pt-16 lg:pb-28">
             <div>
-                <h1 class="text-[2.75rem] leading-[1.05] text-red-600 sm:text-6xl">{{ __('Understanding every child, together.') }}</h1>
+                <h1 class="text-[2.75rem] leading-[1.05] text-ink sm:text-6xl">{{ __('Understanding every child, together.') }}</h1>
                 <p class="mt-6 max-w-xl text-lg leading-relaxed text-ink-soft">
                     {{ __('A structured platform that brings together screening information and developmental observations from the people who know your child best.') }}
                 </p>

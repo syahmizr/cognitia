@@ -42,8 +42,33 @@ test('a parent with one child goes straight to that child\'s dashboard', functio
 
     $this->actingAs($parent)->get(route('dashboard'))
         ->assertOk()
-        ->assertSee($child->display_name)
-        ->assertDontSee(route('family.index'));
+        ->assertSee($child->display_name);
+});
+
+test('a parent with only one child can still reach "add a child" from the dashboard', function () {
+    [$parent] = parentWithChild();
+
+    $this->actingAs($parent)->get(route('dashboard'))
+        ->assertOk()
+        ->assertSee(route('child.create'))
+        ->assertSee(route('family.index'));
+});
+
+test('an observer can also reach "add a child" to start their own child\'s record', function () {
+    [, $child] = parentWithChild();
+    $observer = observerOf($child);
+
+    $this->actingAs($observer)->get(route('dashboard'))
+        ->assertOk()
+        ->assertSee(route('child.create'));
+});
+
+test('an administrator never sees "add a child"', function () {
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($admin)->get(route('admin.dashboard'))
+        ->assertOk()
+        ->assertDontSee(route('child.create'));
 });
 
 test('a parent with two children starts at the family overview, which lists both', function () {

@@ -44,3 +44,7 @@ yarn-error.log
 # Unreviewed photos dropped in for design review (only the README is kept)
 /photos-inbox/*
 !/photos-inbox/README.md
+
+# Local-only screenshot capture tooling (browser profile, not part of the app)
+/capture/.profile/
+/capture/shots/
