@@ -5,7 +5,7 @@
     </flux:breadcrumbs>
 
     <x-page-header :eyebrow="__('Knowledge base')" :heading="$version->name"
-        :subheading="__('Version :version · :language · ages :min–:max months', ['version' => $version->version_label, 'language' => strtoupper($version->language), 'min' => $version->min_age_months, 'max' => $version->max_age_months])">
+        :subheading="__('Version :version · :language · ages :range', ['version' => $version->version_label, 'language' => strtoupper($version->language), 'range' => $version->ageRangeLabel()])">
         <x-slot:actions>
             <x-meta>{{ $version->status->label() }}</x-meta>
             @if ($version->isEditable())

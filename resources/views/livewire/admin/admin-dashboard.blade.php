@@ -107,7 +107,7 @@
             </div>
             @if ($activeInstrument)
                 <p class="mt-4 text-sm font-medium text-ink">{{ $activeInstrument->name }}</p>
-                <p class="mt-1 text-sm text-ink-muted">{{ __('Version :version · :language · ages :min–:max months', ['version' => $activeInstrument->version_label, 'language' => strtoupper($activeInstrument->language), 'min' => $activeInstrument->min_age_months, 'max' => $activeInstrument->max_age_months]) }}</p>
+                <p class="mt-1 text-sm text-ink-muted">{{ __('Version :version · :language · ages :range', ['version' => $activeInstrument->version_label, 'language' => strtoupper($activeInstrument->language), 'range' => $activeInstrument->ageRangeLabel()]) }}</p>
                 <div class="mt-3">
                     @if ($activeInstrument->permission_reference)
                         <x-meta>{{ __('Electronic-use permission recorded') }}</x-meta>

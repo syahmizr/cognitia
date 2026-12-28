@@ -186,7 +186,9 @@ test('an observer can open only the child they were invited to', function () {
 
     $this->actingAs($observer)->post(route('family.switch', $sibling))->assertForbidden();
     $this->get(route('observations.show', $siblingReport))->assertForbidden();
-    $this->get(route('family.index'))->assertDontSee($sibling->display_name);
+    // Assert on the sibling's own route, not their display name: two factory-generated
+    // children can coincidentally share a first name, which would make this flaky.
+    $this->get(route('family.index'))->assertDontSee(route('family.switch', $sibling));
 
     expect($observer->isMemberOf($sibling))->toBeFalse();
 });

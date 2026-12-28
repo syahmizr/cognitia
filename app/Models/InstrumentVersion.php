@@ -153,6 +153,19 @@ class InstrumentVersion extends Model
     }
 
     /**
+     * The instrument's age range in the unit that reads naturally for it: whole years for
+     * the AQ-Child (ages 6 to 12), months for the M-CHAT-R (ages 16 to 30 months).
+     */
+    public function ageRangeLabel(): string
+    {
+        if ($this->code === self::AQ_CHILD) {
+            return __(':min–:max years', ['min' => intdiv($this->min_age_months, 12), 'max' => intdiv($this->max_age_months, 12)]);
+        }
+
+        return __(':min–:max months', ['min' => $this->min_age_months, 'max' => $this->max_age_months]);
+    }
+
+    /**
      * The questionnaire language in words, in the interface language.
      */
     public function languageName(): string
