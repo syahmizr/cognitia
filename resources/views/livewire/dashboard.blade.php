@@ -40,7 +40,6 @@
 
                             <form wire:submit="acceptInvitation({{ $invitation->id }})" class="space-y-4">
                                 <flux:checkbox wire:model="acknowledged" :label="__('I have read and agree to the privacy acknowledgement.')" />
-                                <flux:error name="acknowledged" />
                                 <flux:error name="invitation" />
                                 <flux:button type="submit" variant="primary" icon="check">{{ __('Accept invitation') }}</flux:button>
                             </form>

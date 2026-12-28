@@ -212,7 +212,6 @@
 
             <flux:textarea wire:model="notes" :label="__('Notes and questions to ask (optional)')" rows="2" />
             <flux:textarea wire:model="outcome_notes" :label="__('What happened / next steps (optional)')" rows="2" />
-            <flux:error name="assessment_id" />
 
             @if ($formType)
                 <div class="rounded-2xl bg-child-soft p-4 text-[0.9375rem] text-ink-soft">

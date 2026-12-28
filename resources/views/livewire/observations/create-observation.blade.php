@@ -164,7 +164,6 @@
         <section x-show="step === 4" x-cloak aria-labelledby="step4-heading" class="space-y-5">
             <h2 id="step4-heading" x-ref="step4" tabindex="-1" class="text-xl text-ink focus:outline-none">{{ __('Anything else to add?') }}</h2>
             <flux:textarea wire:model="content" :label="$mode === 'voice' ? __('Written notes to go with your voice note (optional)') : __('General notes (optional)')" rows="5" />
-            <flux:error name="content" />
 
             <div class="rounded-2xl bg-child-soft p-4">
                 <p class="flex items-center gap-2 font-medium text-ink"><x-illustration name="lightbulb" class="size-7" />{{ __('Writing a useful observation') }}</p>

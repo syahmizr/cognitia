@@ -42,7 +42,6 @@
             </div>
 
             <flux:checkbox wire:model="confirmed" :label="__('These results come from the M-CHAT-R/F Follow-Up interview conducted by a professional.')" />
-            <flux:error name="confirmed" />
         </div>
 
         <div class="flex justify-end gap-2">

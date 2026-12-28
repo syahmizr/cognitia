@@ -235,7 +235,6 @@
                     <p class="flex items-center gap-2 text-sm text-ink-muted"><flux:icon.language variant="micro" class="size-4" aria-hidden="true" />{{ __('The AQ-Child questions are in :language.', ['language' => $aqLanguages]) }}</p>
                 @endif
                 <flux:checkbox wire:model="confirmed" :label="__('I am :name\'s parent and I will answer about my child\'s usual behaviour.', ['name' => $child->display_name])" />
-                <flux:error name="confirmed" />
                 <flux:button type="submit" variant="primary" icon="play">{{ __('Start screening') }}</flux:button>
             </form>
         </section>

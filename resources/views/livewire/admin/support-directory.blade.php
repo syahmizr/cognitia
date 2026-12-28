@@ -117,7 +117,6 @@
                     <flux:select.option :value="$source->id">{{ $source->name }} ({{ $source->permission_status->label() }})</flux:select.option>
                 @endforeach
             </flux:select>
-            <flux:error name="importSourceId" />
 
             <flux:field>
                 <flux:label>{{ __('CSV file') }}</flux:label>
