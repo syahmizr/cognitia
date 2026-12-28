@@ -21,14 +21,36 @@ use App\Models\ChildProfile;
 use App\Models\InstrumentVersion;
 use App\Models\ObservationPrompt;
 use App\Models\User;
+use Illuminate\Support\Facades\Hash;
 
 /**
  * Builds the fictional demonstration families used by both the initial install seeder
  * (DemoSeeder) and the cognitia:reset-demo-content command, so the two stay identical
  * instead of drifting apart. Every name and observation here is fictional.
+ *
+ * Users are created directly rather than through User::factory(), which calls fake()
+ * from fakerphp/faker: a dev-only dependency not installed in a production image built
+ * with `composer install --no-dev`.
  */
 class DemoContentBuilder
 {
+    /**
+     * Create a demonstration account with the standard password, "password".
+     */
+    public function createUser(string $name, string $email, bool $admin = false): User
+    {
+        $user = new User;
+        $user->forceFill([
+            'name' => $name,
+            'email' => $email,
+            'email_verified_at' => now(),
+            'password' => Hash::make('password'),
+            'is_admin' => $admin,
+        ])->save();
+
+        return $user;
+    }
+
     /**
      * Create Adam's family: his parent, an accepted educator and caregiver, a pending
      * observer invitation, three observations, one completed M-CHAT-R/F screening and
@@ -36,11 +58,11 @@ class DemoContentBuilder
      */
     public function buildAdamFamily(): void
     {
-        $parent = User::factory()->create(['name' => 'Aisyah Rahman', 'email' => 'parent@cognitia.test']);
-        $educator = User::factory()->create(['name' => 'Cikgu Farah', 'email' => 'educator@cognitia.test']);
-        $caregiver = User::factory()->create(['name' => 'Puan Rosnah', 'email' => 'caregiver@cognitia.test']);
-        User::factory()->create(['name' => 'Encik Hakim', 'email' => 'observer@cognitia.test']);
-        User::factory()->create(['name' => 'New Parent', 'email' => 'newparent@cognitia.test']);
+        $parent = $this->createUser('Aisyah Rahman', 'parent@cognitia.test');
+        $educator = $this->createUser('Cikgu Farah', 'educator@cognitia.test');
+        $caregiver = $this->createUser('Puan Rosnah', 'caregiver@cognitia.test');
+        $this->createUser('Encik Hakim', 'observer@cognitia.test');
+        $this->createUser('New Parent', 'newparent@cognitia.test');
 
         $child = app(CreateChildProfile::class)->handle($parent, [
             'display_name' => 'Adam',
@@ -120,7 +142,7 @@ class DemoContentBuilder
      */
     public function buildAqParentFamily(): void
     {
-        $parent = User::factory()->create(['name' => 'Nurul Aziz', 'email' => 'aqparent@cognitia.test']);
+        $parent = $this->createUser('Nurul Aziz', 'aqparent@cognitia.test');
 
         $child = app(CreateChildProfile::class)->handle($parent, [
             'display_name' => 'Aina',
@@ -139,7 +161,7 @@ class DemoContentBuilder
      */
     public function buildTwinsFamily(): void
     {
-        $parent = User::factory()->create(['name' => 'Nurul Huda', 'email' => 'twins@cognitia.test']);
+        $parent = $this->createUser('Nurul Huda', 'twins@cognitia.test');
         $dateOfBirth = now()->subMonths(20)->subDays(3)->toDateString();
 
         app(CreateChildProfile::class)->handle($parent, [

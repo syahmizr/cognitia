@@ -23,9 +23,9 @@ class DemoSeeder extends Seeder
         }
 
         DB::transaction(function (): void {
-            User::factory()->admin()->create(['name' => 'System Administrator', 'email' => 'admin@cognitia.test']);
-
-            app(DemoContentBuilder::class)->buildAdamFamily();
+            $builder = app(DemoContentBuilder::class);
+            $builder->createUser('System Administrator', 'admin@cognitia.test', admin: true);
+            $builder->buildAdamFamily();
         });
     }
 }
