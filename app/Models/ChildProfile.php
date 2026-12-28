@@ -120,4 +120,16 @@ class ChildProfile extends Model
     {
         return (int) floor($this->date_of_birth->diffInMonths($at ?? now()));
     }
+
+    /**
+     * The child's age in words: months while under two years old, since that is how the
+     * M-CHAT-R's own age range reads, and whole years from two years old on, since that is
+     * how both ordinary speech and the AQ-Child's age range read.
+     */
+    public static function ageLabel(int $ageInMonths): string
+    {
+        return $ageInMonths < 24
+            ? trans_choice(':count month old|:count months old', $ageInMonths)
+            : trans_choice(':count year old|:count years old', intdiv($ageInMonths, 12));
+    }
 }

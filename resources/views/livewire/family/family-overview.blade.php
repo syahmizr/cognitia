@@ -56,7 +56,7 @@
                             <x-child-avatar :child="$child" size="lg" />
                             <div class="min-w-0">
                                 <h3 class="truncate font-display text-xl font-bold text-ink">{{ $child->display_name }}</h3>
-                                <p class="text-sm text-ink-muted">{{ __(':age months old', ['age' => $card['ageInMonths']]) }}</p>
+                                <p class="text-sm text-ink-muted">{{ \App\Models\ChildProfile::ageLabel($card['ageInMonths']) }}</p>
                                 @if ($isCurrent)
                                     <p class="mt-1 text-sm font-medium text-child-ink">{{ __('Open now') }}</p>
                                 @endif
@@ -120,7 +120,7 @@
                                 <x-child-avatar :child="$child" size="md" />
                                 <div class="min-w-0">
                                     <h3 class="truncate font-display text-lg font-bold text-ink">{{ $child->display_name }}</h3>
-                                    <p class="text-sm text-ink-muted">{{ __(':age months old', ['age' => $card['ageInMonths']]) }}</p>
+                                    <p class="text-sm text-ink-muted">{{ \App\Models\ChildProfile::ageLabel($card['ageInMonths']) }}</p>
                                 </div>
                             </div>
                             <div class="mt-4 flex flex-wrap items-center gap-2 text-sm text-ink-muted">

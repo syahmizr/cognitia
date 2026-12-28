@@ -27,7 +27,7 @@
     <h2>{{ __('Child') }}</h2>
     <table class="pp-kv">
         <tr><th>{{ __('Name') }}</th><td>{{ $child->display_name }}</td></tr>
-        <tr><th>{{ __('Date of birth') }}</th><td>{{ $child->date_of_birth->translatedFormat('j F Y') }} ({{ __(':age months old', ['age' => $ageInMonths]) }})</td></tr>
+        <tr><th>{{ __('Date of birth') }}</th><td>{{ $child->date_of_birth->translatedFormat('j F Y') }} ({{ \App\Models\ChildProfile::ageLabel($ageInMonths) }})</td></tr>
         @if ($child->care_setting)<tr><th>{{ __('Care setting') }}</th><td>{{ $child->care_setting }}</td></tr>@endif
         @if ($child->developmental_notes)<tr><th>{{ __('Parent\'s notes') }}</th><td>{{ $child->developmental_notes }}</td></tr>@endif
     </table>

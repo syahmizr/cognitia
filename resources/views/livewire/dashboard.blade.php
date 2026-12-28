@@ -102,7 +102,7 @@
                     <x-child-avatar :child="$child" size="md" class="ring-4 ring-surface sm:hidden" />
                     <div class="min-w-0">
                         <h1 id="welcome-heading" class="text-2xl text-ink sm:text-4xl">{{ $greeting }}, {{ $firstName }}</h1>
-                        <p class="mt-1 text-base text-ink-soft sm:mt-1.5 sm:text-lg">{{ __('Here is what is happening with :name, :age months old.', ['name' => $child->display_name, 'age' => $ageInMonths]) }}</p>
+                        <p class="mt-1 text-base text-ink-soft sm:mt-1.5 sm:text-lg">{{ __('Here is what is happening with :name, :age.', ['name' => $child->display_name, 'age' => \App\Models\ChildProfile::ageLabel($ageInMonths)]) }}</p>
                         <a href="{{ route('child.show') }}" wire:navigate class="mt-1 inline-flex min-h-11 items-center gap-1 font-medium text-child-ink underline decoration-2 underline-offset-4 hover:decoration-transparent sm:mt-3">
                             {{ __('View :name\'s profile', ['name' => $child->display_name]) }}
                             <flux:icon.chevron-right variant="micro" class="size-4" aria-hidden="true" />
@@ -408,7 +408,7 @@
                         <x-child-avatar :child="$child" size="md" />
                         <div class="min-w-0">
                             <h2 id="child-heading" class="text-xl text-ink">{{ $child->display_name }}</h2>
-                            <p class="text-sm text-ink-muted">{{ __(':age months old', ['age' => $ageInMonths]) }}</p>
+                            <p class="text-sm text-ink-muted">{{ \App\Models\ChildProfile::ageLabel($ageInMonths) }}</p>
                         </div>
                     </div>
                     <dl class="c-ruled mt-4">

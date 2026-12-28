@@ -68,19 +68,19 @@ class StartScreening
     public static function ineligibleMessage(InstrumentVersion $instrument, ChildProfile $child, int $ageInMonths): string
     {
         if ($instrument->code === InstrumentVersion::AQ_CHILD) {
-            return __('The AQ-Child is used only for children aged :min to :max years. :name is :age months old, so it cannot be used now.', [
+            return __('The AQ-Child is used only for children aged :min to :max years. :name is :age, so it cannot be used now.', [
                 'min' => intdiv($instrument->min_age_months, 12),
                 'max' => intdiv($instrument->max_age_months, 12),
                 'name' => $child->display_name,
-                'age' => $ageInMonths,
+                'age' => ChildProfile::ageLabel($ageInMonths),
             ]);
         }
 
-        return __('The M-CHAT-R is valid only for children aged :min to :max months. :name is :age months old, so it cannot be used now.', [
+        return __('The M-CHAT-R is valid only for children aged :min to :max months. :name is :age, so it cannot be used now.', [
             'min' => $instrument->min_age_months,
             'max' => $instrument->max_age_months,
             'name' => $child->display_name,
-            'age' => $ageInMonths,
+            'age' => ChildProfile::ageLabel($ageInMonths),
         ]);
     }
 }

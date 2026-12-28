@@ -106,7 +106,7 @@
                 <h2 id="month-{{ $month }}" class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                     <span class="font-display text-xl text-ink">{{ $monthStart->translatedFormat('F Y') }}</span>
                     @if ($ageThen >= 0)
-                        <span class="text-sm text-ink-muted">{{ __(':name was :age', ['name' => $child->display_name, 'age' => trans_choice(':count month old|:count months old', $ageThen)]) }}</span>
+                        <span class="text-sm text-ink-muted">{{ __(':name was :age', ['name' => $child->display_name, 'age' => \App\Models\ChildProfile::ageLabel($ageThen)]) }}</span>
                     @endif
                 </h2>
 

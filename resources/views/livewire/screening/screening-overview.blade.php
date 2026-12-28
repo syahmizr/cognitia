@@ -30,7 +30,7 @@
             <x-child-avatar :child="$child" size="lg" class="ring-4 ring-surface max-sm:!size-14" />
             <div class="min-w-0">
                 <h1 id="screening-heading" class="text-3xl text-ink sm:text-4xl">{{ __('Screening for :name', ['name' => $child->display_name]) }}</h1>
-                <p class="mt-2 max-w-prose text-ink-soft">{{ __('A guided, parent-report screening checklist for :name.', ['name' => $child->display_name]) }} {{ __(':name is :age months old.', ['name' => $child->display_name, 'age' => $ageInMonths]) }}</p>
+                <p class="mt-2 max-w-prose text-ink-soft">{{ __('A guided, parent-report screening checklist for :name.', ['name' => $child->display_name]) }} {{ __(':name is :age.', ['name' => $child->display_name, 'age' => \App\Models\ChildProfile::ageLabel($ageInMonths)]) }}</p>
             </div>
         </div>
     </section>
@@ -43,7 +43,7 @@
         <p class="mt-1 max-w-prose text-ink-soft">{{ __('Cognitia has two separate questionnaires for different ages. Each one is scored on its own and their results are never combined.') }}</p>
 
         <div class="mt-5 rounded-[1.5rem] border border-line bg-surface p-5 sm:p-6">
-            <div class="relative pt-9 pb-7" role="img" aria-label="{{ __('Age map: the M-CHAT-R covers :from to :to months and the AQ-Child covers :aqFrom to :aqTo years; :name is :age months old.', ['from' => $mchatFrom, 'to' => $mchatTo, 'aqFrom' => intdiv($aqFrom, 12), 'aqTo' => intdiv($aqTo, 12), 'name' => $child->display_name, 'age' => $ageInMonths]) }}">
+            <div class="relative pt-9 pb-7" role="img" aria-label="{{ __('Age map: the M-CHAT-R covers :from to :to months and the AQ-Child covers :aqFrom to :aqTo years; :name is :age.', ['from' => $mchatFrom, 'to' => $mchatTo, 'aqFrom' => intdiv($aqFrom, 12), 'aqTo' => intdiv($aqTo, 12), 'name' => $child->display_name, 'age' => \App\Models\ChildProfile::ageLabel($ageInMonths)]) }}">
                 {{-- Child marker --}}
                 <span class="absolute top-0 flex -translate-x-1/2 flex-col items-center" style="left: {{ $at($ageInMonths) }}%">
                     <span class="rounded-md bg-primary px-2 py-0.5 text-xs font-medium whitespace-nowrap text-on-primary">{{ $child->display_name }}</span>
@@ -164,10 +164,10 @@
                     <p class="mt-2 max-w-prose text-ink-soft">{{ __('The M-CHAT-R is validated from :min months. :name can be screened from :date. Until then you can record observations, and if you are concerned please speak to a qualified healthcare professional.', ['min' => $mchatFrom, 'name' => $child->display_name, 'date' => $mchatWindow['from']->translatedFormat('j M Y')]) }}</p>
                 @elseif ($ageInMonths > $aqTo)
                     <h2 class="text-xl text-ink">{{ __('No screening questionnaire in Cognitia fits this age') }}</h2>
-                    <p class="mt-2 max-w-prose text-ink-soft">{{ __('Cognitia\'s questionnaires cover :mchatFrom to :mchatTo months (M-CHAT-R) and :aqFrom to :aqTo years (AQ-Child). :name is :age months old. You can still record observations, and if you are concerned about your child\'s development please seek guidance from a qualified healthcare professional.', ['mchatFrom' => $mchatFrom, 'mchatTo' => $mchatTo, 'aqFrom' => intdiv($aqFrom, 12), 'aqTo' => intdiv($aqTo, 12), 'name' => $child->display_name, 'age' => $ageInMonths]) }}</p>
+                    <p class="mt-2 max-w-prose text-ink-soft">{{ __('Cognitia\'s questionnaires cover :mchatFrom to :mchatTo months (M-CHAT-R) and :aqFrom to :aqTo years (AQ-Child). :name is :age. You can still record observations, and if you are concerned about your child\'s development please seek guidance from a qualified healthcare professional.', ['mchatFrom' => $mchatFrom, 'mchatTo' => $mchatTo, 'aqFrom' => intdiv($aqFrom, 12), 'aqTo' => intdiv($aqTo, 12), 'name' => $child->display_name, 'age' => \App\Models\ChildProfile::ageLabel($ageInMonths)]) }}</p>
                 @else
                     <h2 class="text-xl text-ink">{{ __('The M-CHAT-R is not appropriate at this age') }}</h2>
-                    <p class="mt-2 max-w-prose text-ink-soft">{{ __('The M-CHAT-R is validated only for children aged :min to :max months. :name is :age months old, so an official M-CHAT-R result cannot be produced. You can still record observations, and if you are concerned about your child\'s development please seek guidance from a qualified healthcare professional.', ['min' => $mchatFrom, 'max' => $mchatTo, 'name' => $child->display_name, 'age' => $ageInMonths]) }}</p>
+                    <p class="mt-2 max-w-prose text-ink-soft">{{ __('The M-CHAT-R is validated only for children aged :min to :max months. :name is :age, so an official M-CHAT-R result cannot be produced. You can still record observations, and if you are concerned about your child\'s development please seek guidance from a qualified healthcare professional.', ['min' => $mchatFrom, 'max' => $mchatTo, 'name' => $child->display_name, 'age' => \App\Models\ChildProfile::ageLabel($ageInMonths)]) }}</p>
                     <p class="mt-2 max-w-prose text-sm text-ink-muted">{{ __('The AQ-Child can be used from age :min.', ['min' => intdiv($aqFrom, 12)]) }}</p>
                 @endif
                 <flux:button :href="route('observations.create')" variant="primary" icon="pencil-square" class="mt-5" wire:navigate>{{ __('Record an observation') }}</flux:button>

@@ -84,13 +84,13 @@ class ScreeningInstruments
         return match (true) {
             $ageInMonths < $mchatFrom => __('The M-CHAT-R can be used from :min months. You can still note what you see in everyday moments.', ['min' => $mchatFrom]),
             $this->codeForAge($ageInMonths) === InstrumentVersion::AQ_CHILD => __('The AQ-Child for children aged :min to :max years is not available yet. You can still note what you see in everyday moments.', ['min' => intdiv($aqFrom, 12), 'max' => intdiv($aqTo, 12)]),
-            default => __('Cognitia\'s questionnaires cover :mchatFrom to :mchatTo months (M-CHAT-R) and :aqFrom to :aqTo years (AQ-Child); :name is :age months old. You can still note what you see in everyday moments.', [
+            default => __('Cognitia\'s questionnaires cover :mchatFrom to :mchatTo months (M-CHAT-R) and :aqFrom to :aqTo years (AQ-Child); :name is :age. You can still note what you see in everyday moments.', [
                 'mchatFrom' => $mchatFrom,
                 'mchatTo' => $mchatTo,
                 'aqFrom' => intdiv($aqFrom, 12),
                 'aqTo' => intdiv($aqTo, 12),
                 'name' => $child->display_name,
-                'age' => $ageInMonths,
+                'age' => ChildProfile::ageLabel($ageInMonths),
             ]),
         };
     }

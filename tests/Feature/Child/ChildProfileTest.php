@@ -167,3 +167,23 @@ test('administrators are redirected away from the child area', function () {
         ->get(route('dashboard'))
         ->assertRedirect(route('admin.dashboard'));
 });
+
+test('a child\'s age reads in months while under two, then in whole years', function () {
+    expect(ChildProfile::ageLabel(0))->toBe('0 months old')
+        ->and(ChildProfile::ageLabel(1))->toBe('1 month old')
+        ->and(ChildProfile::ageLabel(22))->toBe('22 months old')
+        ->and(ChildProfile::ageLabel(23))->toBe('23 months old')
+        ->and(ChildProfile::ageLabel(24))->toBe('2 years old')
+        ->and(ChildProfile::ageLabel(29))->toBe('2 years old')
+        ->and(ChildProfile::ageLabel(96))->toBe('8 years old')
+        ->and(ChildProfile::ageLabel(12))->toBe('12 months old');
+});
+
+test('a school-aged child\'s age shows in years on their dashboard, not raw months', function () {
+    [$parent, $child] = parentWithChild(96);
+
+    $this->actingAs($parent)->get(route('dashboard'))
+        ->assertOk()
+        ->assertSeeText('8 years old')
+        ->assertDontSeeText('96 months old');
+});
