@@ -38,7 +38,6 @@
                 {{ __('Cognitia stores your child\'s profile, your screening answers and observations from people you invite. This information is used only to provide preliminary screening support to you. You can delete the profile and all related records at any time. Cognitia does not provide a medical diagnosis.') }}
             </p>
             <flux:checkbox wire:model="consent" :label="__('I am the child\'s parent or legal guardian and I consent to Cognitia processing this information.')" />
-            <flux:error name="consent" />
         </section>
 
         <div class="flex justify-end gap-2">
